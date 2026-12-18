@@ -92,3 +92,26 @@ func TestConfiguredLargePromptReachesModelWithoutSummary(t *testing.T) {
 		t.Fatalf("calls=%d", calls)
 	}
 }
+
+// TestConfiguredContext300kOrchestration — P1: 300k context budgeting without
+// inventing a live GPU run. Verifies US_CONTEXT_TOKENS=300000 produces a
+// coherent prompt/output reservation (live DeepSeek/Mix-256G still AC-12).
+func TestConfiguredContext300kOrchestration(t *testing.T) {
+	t.Setenv("US_CONTEXT_TOKENS", "300000")
+	t.Setenv("US_OUTPUT_TOKENS", "")
+	got := resolveContextLimits("a100", "test")
+	if got.promptBytes+got.outputTokens+512 != 300000 {
+		t.Fatalf("budget math %+v", got)
+	}
+	if got.outputTokens != 8192 { // capped in limitsForContext
+		t.Fatalf("output cap %+v", got)
+	}
+	if got.initialBytes >= got.promptBytes || got.initialBytes < 1024 {
+		t.Fatalf("initial reservation %+v", got)
+	}
+	// Long-context splitter must accept the expanded prompt budget.
+	parts := splitLongText(strings.Repeat("bağlam ", 50000), got.promptBytes)
+	if len(parts) < 1 {
+		t.Fatal("expected at least one long-context part under 300k budget")
+	}
+}

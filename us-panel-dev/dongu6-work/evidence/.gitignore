@@ -1,5 +1,6 @@
 windows-build/*.exe
+windows-build-commercial/*.exe
+dongu7-ticari-20261218/packaging/*.exe
 go_test_race_verbose.log
 linux-build/us-panel-linux-amd64
 local-admin-credentials.txt
-windows-build-commercial/*.exe

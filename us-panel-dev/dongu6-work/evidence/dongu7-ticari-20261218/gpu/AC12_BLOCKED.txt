@@ -1,0 +1,19 @@
+AC-12 Real text GPU inference (DeepSeek / Mix-256G) — BLOCKED
+checked_utc=2026-12-18T13:00:00Z
+timezone=Europe/Istanbul
+branch=cursor/dongu7-ticari-42c7
+
+standing_yes=paid GPU start (Project preferences) — still cannot start without credentials
+cursor-cloud list-available-secrets: secrets=[]
+CLOUD_AGENT_INJECTED_SECRET_NAMES=token1,HOSTINGER_API_TOKEN
+No GOOGLE_APPLICATION_CREDENTIALS / GCP SA / ADC.
+Did NOT invent secrets or bind fake values.
+Did NOT drop to a smaller unauthorized model.
+
+required_for_PASS:
+  - GCP / ds-a100 credentials available to this Project
+  - Panel → real model → SSE → file apply proof on DeepSeek/Mix-256G
+  - No mock HTTP 200 counted as inference
+
+result=BLOCKED
+commercial_ready=false

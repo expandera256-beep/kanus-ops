@@ -1,0 +1,19 @@
+product=KAN.US US Panel
+artifact=US_1453.exe
+channel=commercial
+commercial_ready=false
+claim=RECONSTRUCTED_NOT_ORIGINAL_DOT12
+git_sha=fe1a2ca
+r13bPatchSHA=8f58a54dc9f9675e9be68972e9a6964843fd6b10bc729bffa5769987414ef35d
+embeddedGatewayURL=https://api.kanus.org
+embeddedLicenseURL=https://api.kanus.org
+shopifyOrdersPaidHook=https://api.kanus.org/webhooks/shopify/orders-paid
+shopFront=https://shop.kanus.org
+site=https://kanus.org
+files:
+  US_1453.exe size=8814592 sha256=eef5e087d9c871893f9366b57b0ca26bacbebdda9e175d028ffe2c8dbc6e9138
+  US_1453-windows-386.exe size=8250880 sha256=4b843ecacfe8a9222e8ebaf7454b38ed2350d35ab583d7307098d9bba50b952a
+notes:
+  - No Shopify/HMAC/API secrets in EXE (HTTPS public URLs only).
+  - Native Windows WebView2 smoke required before commercial_ready.
+  - Owner unlimited bridge is never paid-customer proof.

@@ -1,0 +1,14 @@
+AC-10 Canlı .12 SHA HTTPS — re-verified this cycle
+checked_utc=2026-12-18T12:56:00Z
+timezone=Europe/Istanbul
+branch=cursor/dongu7-ticari-42c7
+
+index_html_sha256=78aac6c9620370af4fd481d4b8f09786e6395d4b1f0fe84cc8c103ad6ea66d14
+windows_exe_url=https://kanus.org/downloads/US-panel-2026.11.06.12-attachments-windows-amd64-7a826392097b.exe
+windows_exe_sha256=7a826392097bb2de86819c081a8b2610467780efb1e61540592afb5816bc9917
+windows_exe_bytes=14245376
+sha256sums_txt_url=https://kanus.org/downloads/SHA256SUMS.txt
+sha256sums_txt_matches_exe=PASS
+result=PASS
+note=Fresh download+sha256 this turn; not copied from prior PASS claim alone.
+commercial_ready=false

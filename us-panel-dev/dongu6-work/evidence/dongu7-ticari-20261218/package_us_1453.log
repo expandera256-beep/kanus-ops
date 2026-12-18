@@ -1,0 +1,32 @@
+Building commercial GOOS=windows GOARCH=amd64 -> /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-amd64.exe
+go: downloading github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808
+go: downloading github.com/jchv/go-winloader v0.0.0-20250406163304-c1995be93bd1
+eef5e087d9c871893f9366b57b0ca26bacbebdda9e175d028ffe2c8dbc6e9138  /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-amd64.exe
+8814592 /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-amd64.exe
+Building commercial GOOS=windows GOARCH=386 -> /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-386.exe
+4b843ecacfe8a9222e8ebaf7454b38ed2350d35ab583d7307098d9bba50b952a  /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-386.exe
+8250880 /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-386.exe
+Commercial Windows builds OK under /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial
+Packaged under /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/dongu7-ticari-20261218/packaging
+eef5e087d9c871893f9366b57b0ca26bacbebdda9e175d028ffe2c8dbc6e9138  US_1453.exe
+4b843ecacfe8a9222e8ebaf7454b38ed2350d35ab583d7307098d9bba50b952a  US_1453-windows-386.exe
+a42ceedfac6d2e894cf727defc4e7a73d4c7e8517e84288079acfa61e5fc20e1  BUILD_INFO.txt
+product=KAN.US US Panel
+artifact=US_1453.exe
+channel=commercial
+commercial_ready=false
+claim=RECONSTRUCTED_NOT_ORIGINAL_DOT12
+git_sha=40b8d4f37f4355029d14dbf75d481fab9f6aae53
+r13bPatchSHA=8f58a54dc9f9675e9be68972e9a6964843fd6b10bc729bffa5769987414ef35d
+embeddedGatewayURL=https://api.kanus.org
+embeddedLicenseURL=https://api.kanus.org
+shopifyOrdersPaidHook=https://api.kanus.org/webhooks/shopify/orders-paid
+shopFront=https://shop.kanus.org
+site=https://kanus.org
+files:
+  US_1453.exe size=8814592 sha256=eef5e087d9c871893f9366b57b0ca26bacbebdda9e175d028ffe2c8dbc6e9138
+  US_1453-windows-386.exe size=8250880 sha256=4b843ecacfe8a9222e8ebaf7454b38ed2350d35ab583d7307098d9bba50b952a
+notes:
+  - No Shopify/HMAC/API secrets in EXE (HTTPS public URLs only).
+  - Native Windows WebView2 smoke required before commercial_ready.
+  - Owner unlimited bridge is never paid-customer proof.

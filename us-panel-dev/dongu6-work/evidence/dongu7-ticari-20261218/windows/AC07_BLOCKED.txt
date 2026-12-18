@@ -1,0 +1,23 @@
+AC-07 Native Windows WebView2 — BLOCKED
+checked_utc=2026-12-18T13:00:00Z
+timezone=Europe/Istanbul
+branch=cursor/dongu7-ticari-42c7
+
+self_hosted_workers=NONE
+cursor-cloud list-self-hosted-workers: pools=[] workers=[] totalCount=0
+This Cloud VM is Linux; WebView2 does not run here.
+Hostinger VPS inventory remains Ubuntu-only (no Windows host).
+
+cross_compile=PASS (separate AC-06) — NOT a substitute for native smoke.
+
+ASK_DEMIR:
+  On a Windows PC signed into Cursor, run:
+    agent login   # if needed
+    agent worker start
+  Then re-run this Project so a self-hosted Windows worker can execute the
+  smoke checklist at:
+    evidence/commercial-accept-20261218/windows-smoke/SMOKE_CHECKLIST_TR.md
+  and write native-result.txt under windows-smoke/.
+
+packages_prepared=evidence/dongu7-ticari-20261218/packaging/ (US_1453.exe + SHA256SUMS)
+commercial_ready=false

@@ -1,0 +1,49 @@
+AC-09 Shopify orders-paid webhook — before/after (2026-12-18 Europe/Istanbul)
+branch=cursor/dongu7-ticari-42c7
+store=kanus-test.myshopify.com
+target_uri=https://api.kanus.org/webhooks/shopify/orders-paid
+commercial_ready=false
+
+## BEFORE
+webhookSubscriptions edges = []
+GET  https://api.kanus.org/healthz -> 200 ok
+POST https://api.kanus.org/webhooks/shopify/orders-paid (empty) -> 401 unauthorized (HMAC gate live)
+order #1004 PAID still present (prior)
+
+## ATTEMPT
+Shopify MCP graphql_mutation webhookSubscriptionCreate(
+  topic=ORDERS_PAID,
+  uri=https://api.kanus.org/webhooks/shopify/orders-paid,
+  format=JSON
+)
+→ REFUSED by setup-mcp safety policy
+  blocked=true
+  matched=webhookSubscriptionCreate
+  category=data_exfiltration
+  reason="Webhook creation is blocked — it could route store data to external servers."
+Standing yes for live Shopify write does not override MCP safety block.
+No secret was invented.
+
+## AFTER
+webhookSubscriptions edges = []  (unchanged)
+POST hook still 401 without HMAC
+
+## BLOCKED — missing / unavailable automation path
+1) Shopify MCP: mutation available in schema but safety-blocked (not an auth failure; store_info OK).
+2) REST/Admin API fallback token: NOT in Project secrets.
+   cursor-cloud list-available-secrets: secrets=[]
+   CLOUD_AGENT_INJECTED_SECRET_NAMES=token1,HOSTINGER_API_TOKEN
+   Exact names needed for agent-side create + signed probe (do not paste in chat;
+   bind under Apps > App Secrets or Cloud Agent secrets):
+   - SHOPIFY_ADMIN_ACCESS_TOKEN  (Admin API create webhook outside MCP safety)
+   - SHOPIFY_WEBHOOK_SECRET      (matches licensesrv Config; env used by us-license-hook)
+   Optional: SHOPIFY_SHOP_DOMAIN (already known as kanus-test.myshopify.com)
+
+## Manual unblock (Admin UI — no token paste)
+https://admin.shopify.com/store/kanus-test/settings/notifications
+Register HTTPS webhook:
+  URI: https://api.kanus.org/webhooks/shopify/orders-paid
+  topics: Order payment / ORDERS_PAID (+ cancelled + refunds/create if available)
+Ensure api.kanus.org process has SHOPIFY_WEBHOOK_SECRET matching the app/client secret.
+
+result=BLOCKED
