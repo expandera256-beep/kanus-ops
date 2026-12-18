@@ -24,3 +24,9 @@ cursor:
 - Domain: `aerial-limegreen-tapir-48.hostingersite.com`
 - Contents: commercial EXE + SHA + BUILD_INFO + index
 - Production downloads on kanus.org: **not modified**
+
+## 2026-12-18 06:55 TR — geliştirme devam (PASS uydurma yok)
+
+Demir «hepsi PASS varsay» dedi; AC matrisi **dürüst** kaldı (`commercial_ready=false`).
+Bağımsız kod işi: commercial varsayılan kapı `https://api.kanus.org`, snap LicenseURL/ShopFront,
+Ask mutating deny list genişletildi, Shopify webhook wiring dokümanı eklendi.

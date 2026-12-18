@@ -120,8 +120,9 @@ func (g *ModeGuard) AllowMutatingCommand(cmd string) error {
 	for _, bad := range []string{
 		"rm ", "del ", ">", ">>", "|", ";", "&&", "||",
 		"mv ", "cp ", "chmod", "chown", "git commit", "git push", "git reset",
-		"git checkout", "git merge", "git rebase", "git clean", "write", "tee ",
-		"npm install", "go get", "pip install", "mkdir", "touch ",
+		"git checkout", "git merge", "git rebase", "git clean", "git add", "write", "tee ",
+		"npm install", "npm uninstall", "go get", "pip install", "pip uninstall",
+		"mkdir", "touch ", "truncate ", "dd ", "sed -i", "perl -i",
 	} {
 		if strings.Contains(folded, bad) {
 			return fmt.Errorf("Ask modu salt okunur; komut engellendi")

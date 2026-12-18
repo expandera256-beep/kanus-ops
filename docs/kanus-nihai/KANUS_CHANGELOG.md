@@ -42,3 +42,11 @@ cursor:
 - AC-09: live `api.kanus.org` license hook verified; Shopify MCP blocks webhook create.
 - AC-12: `list-available-secrets=[]` — no GCP SA; remains BLOCKED.
 - `commercial_ready=false` · Overall NO-GO.
+
+### Geliştirme devam (06:55 TR) — PASS uydurma yok
+
+- Commercial default gateway/license → `https://api.kanus.org`
+- Snap: `licenseURL` + `shopFront`
+- Ask mode: ek mutating deny (`git add`, `sed -i`, pip/npm uninstall)
+- Docs: `SHOPIFY_WEBHOOK_WIRING.md`
+- Commercial Windows rebuild SHA amd64 `26fa78b7…` / 386 `f29038f9…`
