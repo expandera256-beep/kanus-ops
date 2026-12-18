@@ -12,17 +12,19 @@ import (
 
 // commercialSnap is exposed to the GUI for status / onboarding.
 type commercialSnap struct {
-	Channel      string `json:"channel"`       // development | commercial
-	Authority    string `json:"authority"`     // accounts | go-hook
-	Required     bool   `json:"required"`
-	SessionReady bool   `json:"sessionReady"`
-	GatewayOK    bool   `json:"gatewayOK"`
-	Gateway      string `json:"gateway"`
-	HintTR       string `json:"hintTR"`
-	HintEN       string `json:"hintEN"`
-	NextStepTR   string `json:"nextStepTR"`
-	NextStepEN   string `json:"nextStepEN"`
-	PlansTR      string `json:"plansTR"`
+	Channel                string `json:"channel"`       // development | commercial
+	Authority              string `json:"authority"`     // accounts | go-hook
+	Required               bool   `json:"required"`
+	SessionReady           bool   `json:"sessionReady"`
+	PaidCustomerReady      bool   `json:"paidCustomerReady"`
+	OwnerBridgeIsPaidProof bool   `json:"ownerBridgeIsPaidProof"` // always false
+	GatewayOK              bool   `json:"gatewayOK"`
+	Gateway                string `json:"gateway"`
+	HintTR                 string `json:"hintTR"`
+	HintEN                 string `json:"hintEN"`
+	NextStepTR             string `json:"nextStepTR"`
+	NextStepEN             string `json:"nextStepEN"`
+	PlansTR                string `json:"plansTR"`
 }
 
 func (s *session) buildCommercialSnap(now time.Time) commercialSnap {
@@ -30,13 +32,15 @@ func (s *session) buildCommercialSnap(now time.Time) commercialSnap {
 	ready := s.commercialSessionReady()
 	gwOK := gw != "" && validateGateway(gw) == nil && strings.HasPrefix(gw, "https://") && !isLoopbackGateway(gw)
 	snap := commercialSnap{
-		Channel:      releaseChannel,
-		Authority:    releaseAuthority,
-		Required:     commercialRequired() || s.commercialOn(),
-		SessionReady: ready,
-		GatewayOK:    gwOK,
-		Gateway:      gw,
-		PlansTR:      pricingSummary(),
+		Channel:                releaseChannel,
+		Authority:              releaseAuthority,
+		Required:               commercialRequired() || s.commercialOn(),
+		SessionReady:           ready,
+		PaidCustomerReady:      s.paidCustomerSessionReady(),
+		OwnerBridgeIsPaidProof: ownerBridgeIsPaidCustomerProof,
+		GatewayOK:              gwOK,
+		Gateway:                gw,
+		PlansTR:                pricingSummary(),
 	}
 	switch {
 	case hookLicenseMode():

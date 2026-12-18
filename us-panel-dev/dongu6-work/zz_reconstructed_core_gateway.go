@@ -161,7 +161,8 @@ func (s *session) modelKey() string {
 		return ""
 	}
 	if commercialRequired() {
-		if s.commercialSessionReady() {
+		// Paid customer session only — local admin / owner unlimited bridge never elevates.
+		if s.paidCustomerSessionReady() {
 			return strings.TrimSpace(s.key)
 		}
 		return ""
@@ -186,7 +187,7 @@ func (s *session) licenseBlock(now time.Time) string {
 		return ""
 	}
 	if commercialRequired() {
-		if !s.commercialSessionReady() {
+		if !s.paidCustomerSessionReady() {
 			return "Ticari sürüm için aktif sunucuda hesap girişi gereklidir."
 		}
 		return ""

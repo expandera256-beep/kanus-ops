@@ -1,0 +1,19 @@
+---
+cursor:
+  subagentId: "bc-a0c0af5d-171c-5102-9808-4213712f8475"
+---
+
+# KAN.US — Cost Report
+
+**Zaman:** 2026-12-18 06:40 Europe/Istanbul  
+**Bu oturumda ücretli harcama:** yok (bilinçli).
+
+| Kalem | Durum | Not |
+|---|---|---|
+| ds-a100 GPU start | **NOT RUN** | Demir onayı gerekir |
+| Canlı Shopify ödeme/iade | **NOT RUN** | Gerçek para yok |
+| Hostinger satın alma / DNS | **NOT RUN** | Onay kapısı |
+| Cloud Agent compute | oturum | Yerel derleme/test |
+| Public HTTPS GET | ücretsiz | Hash doğrulama |
+
+Owner `unlimited=true` köprüsü ücretli müşteri maliyeti/kabulü sayılmaz.

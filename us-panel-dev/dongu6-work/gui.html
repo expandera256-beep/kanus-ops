@@ -630,9 +630,11 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
   </div>
   <div id="inline-k" class="section-card" hidden>
     <strong id="lbl-inline-k">Ctrl+K satır içi düzenleme</strong>
+    <input id="inline-instruction" type="text" placeholder="Talimat (örn. rename Store → OpenStore)">
     <pre id="inline-before" class="file-preview"></pre>
     <pre id="inline-after" class="file-preview"></pre>
     <div class="row">
+      <button type="button" id="btn-inline-run" class="primary sm">Modele gönder</button>
       <button type="button" id="btn-inline-accept" class="success sm">Kabul</button>
       <button type="button" id="btn-inline-reject" class="danger sm">Reddet</button>
     </div>
@@ -642,6 +644,32 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
     <pre id="plan-body" class="file-preview"></pre>
     <button type="button" id="btn-plan-apply" class="primary sm">Planı Uygula</button>
   </div>
+  <div id="checkpoint-card" class="section-card">
+    <strong id="lbl-checkpoint">Kontrol noktaları</strong>
+    <div class="row">
+      <button type="button" id="btn-checkpoint-create" class="sm">Checkpoint al</button>
+      <button type="button" id="btn-checkpoint-list" class="sm">Listele</button>
+      <button type="button" id="btn-diff-unified" class="sm">Birleşik</button>
+      <button type="button" id="btn-diff-side" class="sm">Yan-Yana</button>
+    </div>
+    <input id="checkpoint-id" type="text" placeholder="Checkpoint kimliği">
+    <button type="button" id="btn-checkpoint-restore" class="sm">Bu tura geri dön</button>
+    <pre id="checkpoint-list" class="file-preview">—</pre>
+  </div>
+  <div id="git-mcp-card" class="section-card">
+    <strong id="lbl-git-mcp">Git / MCP</strong>
+    <div class="row">
+      <button type="button" id="btn-git-status" class="sm">Git durum</button>
+      <button type="button" id="btn-git-diff" class="sm">Diff önizle</button>
+      <button type="button" id="btn-git-commit" class="sm">Commit (onaylı)</button>
+      <button type="button" id="btn-mcp-list" class="sm">MCP liste</button>
+      <button type="button" id="btn-checkers" class="sm">Denetleyiciler</button>
+      <button type="button" id="btn-chat-new" class="sm">Yeni sohbet</button>
+      <button type="button" id="btn-chat-save" class="sm">Sohbet kaydet</button>
+    </div>
+    <pre id="git-mcp-out" class="file-preview">—</pre>
+  </div>
+  <p id="sse-status" class="small-muted">SSE: bağlanıyor…</p>
   <p id="credit-meter" class="small-muted">Token / kredi: 0</p>
   <p id="shortcut-guide" class="small-muted">Ctrl+Enter gönder · Ctrl+K satır içi · Ctrl+Shift+P komut · @ bağlam</p>
 
@@ -1322,8 +1350,19 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
   }
   $('#btn-palette').addEventListener('click', () => showPalette(true));
   $('#btn-plan-apply').addEventListener('click', () => {
-    apiAct({ op: 'plan-apply', text: ($('#plan-body').textContent || '') }).catch(() => {});
+    apiAct({ op: 'plan-apply', text: ($('#plan-body').textContent || '') || ($('#prompt-input').value || '') }).catch(() => {});
     setMode('agent');
+  });
+  $('#btn-inline-run').addEventListener('click', () => {
+    const path = (lastState && lastState.openPath) ? lastState.openPath : '';
+    const instruction = ($('#inline-instruction').value || '').trim();
+    apiAct({ op: 'inline-edit', path: path, text: instruction, n: 1 }).then((st) => {
+      if (!st) {
+        $('#inline-after').textContent = ($('#notice-text').textContent || 'Ctrl+K: model bağlı değil');
+        return;
+      }
+      $('#inline-after').textContent = (st.openText || st.notice || '').slice(0, 800);
+    }).catch(() => {});
   });
   $('#btn-inline-accept').addEventListener('click', () => {
     apiAct({ op: 'inline-accept' }).catch(() => {});
@@ -1333,6 +1372,34 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
     apiAct({ op: 'inline-reject' }).catch(() => {});
     $('#inline-k').hidden = true;
   });
+  $('#btn-checkpoint-create').addEventListener('click', () => apiAct({ op: 'checkpoint-create', text: 'manual' }));
+  $('#btn-checkpoint-list').addEventListener('click', () => {
+    apiAct({ op: 'checkpoint-list' }).then((st) => {
+      if (st && st.notice) $('#checkpoint-list').textContent = String(st.notice);
+    });
+  });
+  $('#btn-checkpoint-restore').addEventListener('click', () => {
+    apiAct({ op: 'checkpoint-restore', text: ($('#checkpoint-id').value || '').trim() });
+  });
+  $('#btn-diff-unified').addEventListener('click', () => apiAct({ op: 'diff-view', text: 'unified' }));
+  $('#btn-diff-side').addEventListener('click', () => apiAct({ op: 'diff-view', text: 'side' }));
+  $('#btn-git-status').addEventListener('click', () => {
+    apiAct({ op: 'git-status' }).then((st) => { if (st) $('#git-mcp-out').textContent = st.notice || st.repo || ''; });
+  });
+  $('#btn-git-diff').addEventListener('click', () => {
+    apiAct({ op: 'git-diff' }).then((st) => { if (st) $('#git-mcp-out').textContent = st.review || st.notice || ''; });
+  });
+  $('#btn-git-commit').addEventListener('click', () => {
+    apiAct({ op: 'git-commit', text: '', path: 'confirm' }).then((st) => { if (st) $('#git-mcp-out').textContent = st.notice || ''; });
+  });
+  $('#btn-mcp-list').addEventListener('click', () => {
+    apiAct({ op: 'mcp-list' }).then((st) => { if (st) $('#git-mcp-out').textContent = st.notice || ''; });
+  });
+  $('#btn-checkers').addEventListener('click', () => {
+    apiAct({ op: 'checkers' }).then((st) => { if (st) $('#git-mcp-out').textContent = st.notice || ''; });
+  });
+  $('#btn-chat-new').addEventListener('click', () => apiAct({ op: 'chat-new' }));
+  $('#btn-chat-save').addEventListener('click', () => apiAct({ op: 'chat-save' }));
   document.addEventListener('keydown', (ev) => {
     if (ev.ctrlKey && ev.shiftKey && (ev.key === 'P' || ev.key === 'p')) {
       ev.preventDefault();
@@ -1343,7 +1410,7 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
       $('#inline-k').hidden = false;
       $('#lbl-inline-k').textContent = 'Ctrl+K';
       $('#inline-before').textContent = ($('#file-preview').textContent || '').slice(0, 400);
-      $('#inline-after').textContent = ($('#inline-before').textContent || '') + '\n// ctrl-k';
+      $('#inline-after').textContent = 'Model sonucu bekleniyor — sahte diff yok.';
     }
     if (ev.key === 'Escape') {
       showPalette(false);
@@ -1356,18 +1423,32 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
     if (at >= 0 && v.slice(at).length < 40) {
       $('#at-suggest').hidden = false;
       clearEl($('#at-list'));
-      ['@file', '@folder', '@symbol', '@git', '@terminal', '@errors', '@docs'].forEach((hint) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'sm';
-        b.textContent = hint;
-        b.addEventListener('click', () => {
-          $('#prompt-input').value = v.slice(0, at) + hint + ' ';
-          $('#at-suggest').hidden = true;
-          $('#prompt-input').focus();
+      const prefix = v.slice(at);
+      apiAct({ op: 'at-complete', text: prefix }).then((st) => {
+        clearEl($('#at-list'));
+        let hints = ['@file', '@folder', '@symbol', '@git', '@terminal', '@errors', '@docs'];
+        if (st && typeof st.notice === 'string' && st.notice.indexOf('at:[') === 0) {
+          try {
+            const parsed = JSON.parse(st.notice.slice(3));
+            if (Array.isArray(parsed) && parsed.length) {
+              hints = parsed.map((x) => '@' + (x.kind || 'file') + (x.name ? (':' + x.name) : ''));
+            }
+          } catch (_) {}
+        }
+        hints.forEach((hint) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sm';
+          b.textContent = hint;
+          b.addEventListener('click', () => {
+            $('#prompt-input').value = v.slice(0, at) + hint + ' ';
+            apiAct({ op: 'context-pack', text: $('#prompt-input').value });
+            $('#at-suggest').hidden = true;
+            $('#prompt-input').focus();
+          });
+          $('#at-list').appendChild(b);
         });
-        $('#at-list').appendChild(b);
-      });
+      }).catch(() => {});
     } else {
       $('#at-suggest').hidden = true;
     }
@@ -1381,6 +1462,7 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
   });
   $('#btn-goto').addEventListener('click', () => apiAct({ op: 'goto', text: $('#root-input').value }));
   $('#btn-cancel').addEventListener('click', () => {
+    apiAct({ op: 'cancel-scope' });
     apiAct({ op: 'model-stop' });
     apiAct({ op: 'tests-stop' });
   });
@@ -1399,8 +1481,21 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
     loadProjectMap();
   });
   $('#btn-map-load').addEventListener('click', () => loadProjectMap());
+  let searchTimer = null;
   $('#file-search').addEventListener('input', () => {
     if (lastState) renderFileTree(lastState.files || []);
+    const q = ($('#file-search').value || '').trim();
+    if (searchTimer) clearTimeout(searchTimer);
+    if (!q) return;
+    searchTimer = setTimeout(async () => {
+      try {
+        const res = await fetch('/api/search?q=' + encodeURIComponent(q), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const hits = (data.hits || data.results || []).slice(0, 20).map((h) => h.path || h.Path || String(h));
+        if (hits.length) renderFileTree(hits);
+      } catch (_) {}
+    }, 220);
   });
   $('#btn-attach').addEventListener('click', () => {
     if (lastState && lastState.openPath) apiAct({ op: 'attach', path: lastState.openPath });
@@ -1476,9 +1571,60 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
     }
   });
 
+  let sseLive = false;
+  function connectSSE() {
+    try {
+      const es = new EventSource('/api/events');
+      es.onopen = () => {
+        sseLive = true;
+        $('#sse-status').textContent = 'SSE: bağlı';
+      };
+      es.onerror = () => {
+        sseLive = false;
+        $('#sse-status').textContent = 'SSE: koptu — sorgulamaya düşüldü';
+        es.close();
+      };
+      const onEv = (ev) => {
+        try {
+          const payload = JSON.parse(ev.data);
+          const typ = (payload && payload.Type) || (payload && payload.type) || ev.type || 'event';
+          const data = (payload && (payload.Data !== undefined ? payload.Data : payload.data)) || payload;
+          if (typ === 'model' || typ === 'plan' || typ === 'tool' || typ === 'terminal' || typ === 'repair' || typ === 'debug') {
+            const stream = $('#chat-stream');
+            const row = document.createElement('div');
+            row.className = 'chat-turn';
+            const role = document.createElement('strong');
+            role.textContent = String(typ);
+            const body = document.createElement('pre');
+            body.textContent = typeof data === 'string' ? data : JSON.stringify(data);
+            row.appendChild(role);
+            row.appendChild(body);
+            stream.appendChild(row);
+          }
+          if (typ === 'cancel') {
+            $('#notice-text').textContent = 'İptal edildi (SSE)';
+          }
+          if (lastState && lastState.tokenUsed != null) {
+            const tok = lastState.tokenUsed || 0;
+            $('#credit-meter').textContent = (lang === 'tr' ? 'Token / kredi: ' : 'Tokens / credits: ') + tok + ' / ~' + (tok / 4000).toFixed(3);
+          }
+        } catch (_) {}
+      };
+      ['message', 'model', 'plan', 'tool', 'terminal', 'repair', 'debug', 'cancel', 'checkpoint', 'inline', 'hunk', 'rea', 'trial'].forEach((name) => {
+        es.addEventListener(name, onEv);
+      });
+    } catch (_) {
+      sseLive = false;
+      $('#sse-status').textContent = 'SSE: yok — sorgulama';
+    }
+  }
+  connectSSE();
+
   apiState().catch(() => {});
   setInterval(() => {
-    if (lastState && (lastState.testing || (lastState.terminal && lastState.terminal.running))) {
+    if (!sseLive && lastState && (lastState.testing || (lastState.terminal && lastState.terminal.running))) {
+      apiState().catch(() => {});
+    } else if (!sseLive) {
       apiState().catch(() => {});
     }
   }, 1500);

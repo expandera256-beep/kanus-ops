@@ -1,0 +1,24 @@
+go-winres: Incorrect Usage: flag provided but not defined: -version
+
+NAME:
+   go-winres - A tool for embedding resources in Windows executables
+
+USAGE:
+   go-winres [global options] command [command options] [arguments...]
+
+COMMANDS:
+   init     Create an initial ./winres/winres.json
+   make     Make syso files for the "go build" command
+   simply   Make syso files for the "go build" command (simplified)
+   extract  Extract all resources from an executable
+   patch    Replace resources in an executable file (exe, dll)
+   help, h  Shows a list of commands or help for one command
+
+GLOBAL OPTIONS:
+   --help, -h  show help
+present
+syso: rsrc_windows_386.syso rsrc_windows_amd64.syso 
+icon: us-panel/brand/ico/kanus-us.ico
+manifest: gui asInvoker PerMonitorV2 (via go-winres simply --manifest gui)
+VERSIONINFO: ProductName=US Panel FileVersion=0.7.0
+regen: scripts/gen_winres.sh

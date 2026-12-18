@@ -21,6 +21,46 @@ func (b *brokenStream) Read(p []byte) (int, error) {
 	return 0, errors.New("timeout")
 }
 
+func TestPostCompletionOmitsMaxTokensWhenUnset(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := body["max_tokens"]; ok {
+			t.Fatal("client must not invent max_tokens when unset (model-default)")
+		}
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = w.Write([]byte("data: {\"choices\":[{\"delta\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"))
+	}))
+	defer srv.Close()
+	result := postCompletionContext(context.Background(), srv.URL, "q8", "test-key", "task", programSystem, 0, "", 0, nil, defaultContextLimits())
+	if !result.ok {
+		t.Fatal(result.body)
+	}
+}
+
+func TestPostCompletionSendsPositiveMaxTokens(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			MaxTokens int `json:"max_tokens"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if body.MaxTokens != 512 {
+			t.Fatalf("want 512 got %d", body.MaxTokens)
+		}
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = w.Write([]byte("data: {\"choices\":[{\"delta\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"))
+	}))
+	defer srv.Close()
+	result := postCompletionContext(context.Background(), srv.URL, "q8", "test-key", "task", programSystem, 512, "", 0, nil, defaultContextLimits())
+	if !result.ok {
+		t.Fatal(result.body)
+	}
+}
+
 func TestRepairReadPhaseHasSmallBudget(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body struct {

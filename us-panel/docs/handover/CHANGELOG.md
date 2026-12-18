@@ -1,5 +1,17 @@
 # Changelog — US Panel
 
+## Döngü 7 (2026-12-18, Europe/Istanbul)
+
+- **P0 Ask salt-okunur:** `/api/act` mutators (`proposal-apply`, `undo`, `run`, `save`, `terminal-start`, hunk/checkpoint) ModeGuard 403; Ask terminal allowlist-only.
+- **P0 Admin:** plaintext `admin-credentials.txt` yalnız `US_ADMIN_PLAINTEXT_CREDS=1`; `SyncAdminOnline` varsayılan kapalı (`US_ADMIN_ONLINE_SYNC=1`); 409/reddedildi başarı sayılmıyor.
+- **P0 Checkpoint:** `Restore` kimlik deseni + path traversal reddi; tests.
+- **P1 Wiring:** `gui.html` EventSource(`/api/events`) + poll fallback; Ctrl+K model-zorunlu (sahte `// ctrl-k` yok); checkpoint/diff/Git/MCP/checkers/chat ops via `/api/act`; `@` → `at-complete`/`context-pack`; search box → `/api/search`.
+- **P1 Hunks:** `ApplyAcceptedHunks` → atomik `applyProposalBatch`; SEARCH tam 1 eşleşme zorunlu.
+- **P1 Plan/Agent/Debug:** yapılandırılmış plan adımları; Agent stub marker kaldırıldı; Debug yedek etiketi `[yedek·model yok]`.
+- **P1 MCP:** stdio JSON-RPC (`CallStdioJSONRPC`) + politika/timeout/size.
+- **P1 Syntax:** eksik python → açık hata (“sözdizimi denetimi bu araç eksik…”).
+- **P2 PE:** `go-winres` `rsrc_windows_*.syso` (ikon, VERSIONINFO, asInvoker, PerMonitorV2).
+
 ## Döngü 6+ (2026-12-18, Europe/Istanbul)
 
 - Added Studio modes: Agent, Plan, Ask, Debug (`zz_reconstructed_dongu6_modes.go`).

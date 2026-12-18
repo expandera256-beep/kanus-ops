@@ -1,0 +1,5 @@
+?   	kiyas/cmd/us-pricing-gen	[no test files]
+ok  	kiyas	0.042s
+ok  	kiyas/cmd/us-license-hook	0.007s [no tests to run]
+ok  	kiyas/imagegate	0.003s [no tests to run]
+ok  	kiyas/licensesrv	0.008s

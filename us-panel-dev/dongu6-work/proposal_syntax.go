@@ -31,7 +31,8 @@ func checkProposedPython(files []proposedFile) error {
 		}
 	}
 	if bin == "" {
-		return nil
+		// Explicit warning — never silent success when syntax cannot be checked.
+		return fmt.Errorf("sözdizimi denetimi bu araç eksik olduğu için çalıştırılmadı: python3/python")
 	}
 	script := `import ast,json,sys
 for doc in json.load(sys.stdin):
