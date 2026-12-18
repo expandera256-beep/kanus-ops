@@ -1,0 +1,23 @@
+AC-11 Hostinger staging refresh — 2026-12-18 Europe/Istanbul
+branch=cursor/dongu7-ticari-42c7
+commercial_ready=false
+kanus_org_root_touched=false
+
+staging_domain=aerial-limegreen-tapir-48.hostingersite.com
+deploy=hosting_deploy type=static status=deployed
+message=AC-11 staging refresh: US_1453.exe + SHA256SUMS (NO-GO)
+
+## BEFORE (read)
+GET / -> 403 (prior root index missing/forbidden)
+GET /BUILD_INFO.txt -> 200
+
+## AFTER (verified)
+GET / -> 200 size=569
+GET /US_1453.exe -> 200 size=8814592
+GET /SHA256SUMS -> 200
+GET /MANIFEST.txt -> 200
+GET /BUILD_INFO.txt -> 200
+GET /us-panel-commercial-windows-amd64.sha256 -> 200
+US_1453.exe sha256=eef5e087d9c871893f9366b57b0ca26bacbebdda9e175d028ffe2c8dbc6e9138 (matches local)
+
+result=PASS (staging only; not customer commercial open)

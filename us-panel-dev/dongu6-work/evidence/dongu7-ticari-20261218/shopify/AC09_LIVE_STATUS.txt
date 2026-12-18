@@ -26,4 +26,6 @@ license_email_delivery=NOT_VERIFIED (no webhook delivery while subscriptions=[])
 admin_unlimited_is_paid_proof=false (code constant ownerBridgeIsPaidCustomerProof=false)
 unit_hmac_idempotency_refunds=PASS under licensesrv/*_test.go (not live)
 
-result=FAIL (partial) — paid order exists + hook HMAC gate live; webhook wiring + license email still open
+result=BLOCKED — MCP webhookSubscriptionCreate safety-blocked (data_exfiltration);
+  missing Project secrets for REST fallback: SHOPIFY_ADMIN_ACCESS_TOKEN, SHOPIFY_WEBHOOK_SECRET.
+  See AC09_BEFORE_AFTER.txt. Manual Admin notifications URL above.
