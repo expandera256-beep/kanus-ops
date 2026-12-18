@@ -575,8 +575,10 @@ body[data-theme="light"] .app-shell { background: var(--bg-0); color: var(--text
             <button type="button" id="btn-github" class="sm">GitHub</button>
             <button type="button" id="btn-overview" class="sm">Bakış</button>
             <button type="button" id="btn-rea" class="sm">Tersten incele</button>
+            <button type="button" id="btn-trial-turkdini" class="sm primary">Deneme: turkdini.com</button>
           </div>
           <div id="attached-list" class="pill-row"></div>
+          <pre id="rea-panel" class="file-preview" hidden>REA çıktısı burada.</pre>
         </section>
 
         <details class="section-card">
@@ -1012,6 +1014,13 @@ body[data-theme="light"] .app-shell { background: var(--bg-0); color: var(--text
     renderFileTree(s.files || []);
     $('#preview-title').textContent = s.openPath ? ('Önizleme: ' + s.openPath) : 'Dosya Önizleme';
     $('#file-preview').textContent = s.openText || 'Bir dosya seçin.';
+    if (s.rea) {
+      const box = $('#rea-panel');
+      if (box) {
+        box.hidden = false;
+        box.textContent = s.rea;
+      }
+    }
 
     const att = $('#attached-list');
     clearEl(att);
@@ -1198,7 +1207,19 @@ body[data-theme="light"] .app-shell { background: var(--bg-0); color: var(--text
   $('#btn-canvas').addEventListener('click', () => apiAct({ op: 'render', path: 'board.svg' }));
   $('#btn-github').addEventListener('click', () => apiAct({ op: 'github' }));
   $('#btn-overview').addEventListener('click', () => apiAct({ op: 'auto', text: 'bakış' }));
-  $('#btn-rea').addEventListener('click', () => apiAct({ op: 'task', text: 'tersten incele' }));
+  $('#btn-rea').addEventListener('click', () => {
+    const path = (lastState && lastState.openPath) ? lastState.openPath : '';
+    apiAct({ op: 'rea', text: 'tersten incele', path }).then((st) => {
+      if (st && st.rea) {
+        const box = $('#rea-panel');
+        box.hidden = false;
+        box.textContent = st.rea;
+      }
+    }).catch(() => {});
+  });
+  $('#btn-trial-turkdini').addEventListener('click', () => {
+    apiAct({ op: 'trial-build', text: 'turkdini.com' });
+  });
 
   $('#btn-send').addEventListener('click', () => {
     const inp = $('#prompt-input');

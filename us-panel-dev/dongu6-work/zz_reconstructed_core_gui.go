@@ -302,12 +302,30 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		g.s.noteLog("istem", "kullanıcı: "+body.Text)
 		if reaPrompt(body.Text) {
 			root := g.s.root
+			rel := g.s.resolveREATarget(body.Path)
 			unlock()
 			g.mu.Unlock()
-			note := runREA(root, "", body.Text)
+			note := runREA(root, rel, body.Text)
 			g.mu.Lock()
 			unlock = g.s.hold()
 			g.s.keepREA(note)
+			if g.sse != nil {
+				g.sse.Publish(SSEEvent{Type: "rea", Data: truncateRunes(note, 240)})
+			}
+			break
+		}
+		if wantsTrialSite(body.Text) {
+			if g.mode != nil {
+				if err := g.mode.AllowWrite("trial-site"); err != nil {
+					http.Error(w, err.Error(), http.StatusForbidden)
+					return
+				}
+			}
+			domain := trialDomainFromTask(body.Text)
+			msg := g.s.buildTrialSite(domain)
+			if g.sse != nil {
+				g.sse.Publish(SSEEvent{Type: "trial", Data: msg})
+			}
 			break
 		}
 		text := body.Text
@@ -322,6 +340,37 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		g.s.finishFlow()
 		g.mu.Lock()
 		unlock = g.s.hold()
+	case "rea":
+		root := g.s.root
+		rel := g.s.resolveREATarget(body.Path)
+		cmd := body.Text
+		if strings.TrimSpace(cmd) == "" {
+			cmd = "rea inspect-artifact"
+		}
+		unlock()
+		g.mu.Unlock()
+		note := runREA(root, rel, cmd)
+		g.mu.Lock()
+		unlock = g.s.hold()
+		g.s.keepREA(note)
+		if g.sse != nil {
+			g.sse.Publish(SSEEvent{Type: "rea", Data: truncateRunes(note, 240)})
+		}
+	case "trial-build":
+		if g.mode != nil {
+			if err := g.mode.AllowWrite("trial-build"); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return
+			}
+		}
+		domain := body.Text
+		if strings.TrimSpace(domain) == "" {
+			domain = "turkdini.com"
+		}
+		msg := g.s.buildTrialSite(domain)
+		if g.sse != nil {
+			g.sse.Publish(SSEEvent{Type: "trial", Data: msg})
+		}
 	case "goto":
 		g.s.enterPlace(body.Text, false)
 	case "worker":

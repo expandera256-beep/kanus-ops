@@ -26,16 +26,27 @@ func (s *session) keepREA(note string) {
 }
 
 func reaPrompt(text string) bool {
-	lower := strings.ToLower(text)
+	lower := strings.ToLower(strings.TrimSpace(text))
+	if lower == "" {
+		return false
+	}
 	if strings.Contains(lower, "rea.tools") || strings.Contains(lower, "rea-agents") {
 		return true
 	}
-	fields := strings.Fields(text)
-	if len(fields) == 0 {
-		return false
+	fields := strings.Fields(lower)
+	if len(fields) > 0 && strings.Trim(fields[0], "/") == "rea" {
+		return true
 	}
-	head := strings.ToLower(strings.Trim(fields[0], "/"))
-	return head == "rea"
+	for _, phrase := range []string{
+		"tersten incele", "tersten mühendis", "tersine mühendis",
+		"reverse engineer", "reverse-engineer", "static analysis",
+		"statik incele", "ikili incele",
+	} {
+		if strings.Contains(lower, phrase) {
+			return true
+		}
+	}
+	return false
 }
 
 func runREA(root, rel, command string) string {
@@ -46,34 +57,58 @@ func runREA(root, rel, command string) string {
 	if strings.Contains(lower, "hopper") || strings.Contains(lower, "decompile") || strings.Contains(lower, "debug") || strings.Contains(lower, "gdb") || strings.Contains(lower, "rizin") {
 		return "REA komutu yok. Statik inceleme: inspect-artifact, js, pe, doctor."
 	}
+	offlineForced := strings.TrimSpace(os.Getenv("US_REA_OFFLINE")) == "1"
+	command = normalizeREACommand(command)
 	command, rel = foldREA(command, rel)
 	path, err := reaPath(root, rel)
 	if err != nil {
 		return "Dosya klasörün dışında."
 	}
-	if _, statErr := os.Stat(path); statErr != nil {
+	st, statErr := os.Stat(path)
+	if statErr != nil {
+		if strings.TrimSpace(rel) == "" || rel == "." {
+			return offlineREAWorkspace(root)
+		}
 		return "Dosya yok."
 	}
 	args, ok := reaArgv(command, path)
 	if !ok {
 		return "REA komutu yok. Statik inceleme: inspect-artifact, js, pe, doctor."
 	}
-	bin, prefix, err := reaBinary()
-	if err != nil {
-		return "REA yok. Kurulum: npx rea-agents@" + reaAgentsVersion()
-	}
-	// Safe exec: trusted binary resolution, env allowlist, own process
-	// group (tree killed on timeout), rlimits / Job Object, 90s timeout.
-	stdout, _, _, runErr := safeRun(context.Background(), root, root, append([]string{bin}, append(prefix, args...)...), reaTimeout, nil)
-	out := []byte(stdout)
-	text := trimRunes(strings.TrimSpace(redactLine(string(out))), 6000)
-	if text == "" {
-		if runErr != nil {
-			return "REA incelemesi bitmedi."
+	if !offlineForced {
+		bin, prefix, berr := reaBinary()
+		if berr == nil {
+			stdout, _, _, runErr := safeRun(context.Background(), root, root, append([]string{bin}, append(prefix, args...)...), reaTimeout, nil)
+			text := trimRunes(strings.TrimSpace(redactLine(stdout)), 6000)
+			if text != "" {
+				return text
+			}
+			if runErr == nil {
+				return "REA çıktı vermedi."
+			}
+			// fall through to offline static analysis
 		}
-		return "REA çıktı vermedi."
 	}
-	return text
+	if st.IsDir() {
+		return offlineREAWorkspace(path)
+	}
+	return offlineREAFile(path, command)
+}
+
+func normalizeREACommand(command string) string {
+	lower := strings.ToLower(strings.TrimSpace(command))
+	switch {
+	case strings.HasPrefix(lower, "rea"):
+		return command
+	case strings.Contains(lower, "js incele") || strings.Contains(lower, "javascript"):
+		return "rea js"
+	case strings.Contains(lower, "pe incele") || strings.Contains(lower, "ikili"):
+		return "rea pe"
+	case strings.Contains(lower, "tersten") || strings.Contains(lower, "reverse") || strings.Contains(lower, "statik incele"):
+		return "rea inspect-artifact"
+	default:
+		return command
+	}
 }
 
 func foldREA(command, rel string) (string, string) {

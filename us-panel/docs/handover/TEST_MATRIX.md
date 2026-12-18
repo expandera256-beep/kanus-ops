@@ -14,3 +14,6 @@
 | Windows cross EXE + SHA | script | n/a | n/a | cross-build only | PASS |
 | WebView2 missing UX | code path present | n/a | n/a | NOT TESTED | NOT TESTED |
 | Live infra (VPS/GCP/Shopify/DNS) | deliberately skipped | — | — | — | SKIP |
+| REA tersten (offline + act op) | unit + UI | yes | yes | NOT TESTED | PASS |
+| Trial scaffold / turkdini.com | unit + local HTTP | yes | yes | NOT TESTED | PASS |
+| Ask blocks trial-build | unit 403 | yes | yes | NOT TESTED | PASS |

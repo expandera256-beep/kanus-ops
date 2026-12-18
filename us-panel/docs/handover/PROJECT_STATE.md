@@ -20,7 +20,9 @@
 - **E** `GET /api/events` SSE (loopback/Origin 403), cancel scopes, chat compression + credit meter
 - **F** MCP client skeleton (policy + timeout/size caps), checker warnings, test runner detect, safe git panel
 - **G** Dark/Light + TR/EN UI, `LookupEntitlement` hybrid + 100000 cap, `/v1/image` Option A retained, `scripts/build_windows.sh` with `-X main.r13bPatchSHA`
+- **REA** Tersten mühendis: `POST /api/act` `op:rea`, offline analyzers, optional external REA via `US_REA`
+- **Trial scaffold** `op:trial-build` + `trials/turkdini-com/` offline deneme sitesi (canlı DNS/hosting yok)
 
 ## Acceptance (honest)
 
-See `TEST_EVIDENCE.md`. Suite green on Linux race + GOARCH=386 + Windows cross-build artifacts (SHA/size). Native Windows WebView2 runtime: **NOT TESTED** on this Linux VM.
+See `TEST_EVIDENCE.md`. Suite green on Linux race (**354 PASS / 0 FAIL / 4 SKIP**) + GOARCH=386 + Windows cross-build artifacts (SHA/size). Native Windows WebView2 runtime: **NOT TESTED** on this Linux VM. Live deploy: **SKIP**.

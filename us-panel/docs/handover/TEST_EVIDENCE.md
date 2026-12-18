@@ -8,11 +8,14 @@
 |---|---|---|---|
 | 1 | `node check_ui.mjs` | **PASS** RC=0 | Offline DOM/id binding |
 | 2 | `go vet ./...` | **PASS** RC=0 | |
-| 3 | `go test -race -count=1 -timeout 240s ./...` | **PASS** RC=0 | **350 PASS / 0 FAIL / 3 SKIP** |
+| 3 | `go test -race -count=1 -timeout 240s ./...` | **PASS** RC=0 | **354 PASS / 0 FAIL / 4 SKIP** (REA+trial sonrası) |
 | 4 | `GOARCH=386 go test -count=1 -timeout 240s ./...` | **PASS** RC=0 | |
 | 5 | Windows amd64 + 386 cross-build | **PASS** | See hashes below |
 | 6 | Frozen SHA proof | **PASS** / **NOT FOUND** | pinned/v12 unchanged; r13h/term NOT FOUND |
 | 7 | Native Windows WebView2 UI | **NOT TESTED** | Linux VM only |
+| 8 | REA offline + `op:rea` | **PASS** | `TestDongu6_REA*` |
+| 9 | turkdini trial scaffold + serve | **PASS** | `TestDongu6_TurkdiniTrialScaffoldAndServe`; local HTTP 200 |
+| 10 | Ask blocks `trial-build` | **PASS** | 403 |
 
 ## Windows build artifacts
 
