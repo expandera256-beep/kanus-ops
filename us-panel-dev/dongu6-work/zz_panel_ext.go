@@ -10,12 +10,16 @@ import (
 	"sync"
 )
 
-// panelExtState holds CLI/SSH/MCP-profile/scan state for the panel extensions.
+// panelExtState holds CLI/SSH/MCP-profile/scan/browser/explorer/settings/tunnel state.
 type panelExtState struct {
-	mu       sync.Mutex
-	ssh      *nativeSSHSession
-	profiles *mcpProfileStore
-	lastScan *FullProjectScan
+	mu          sync.Mutex
+	ssh         *nativeSSHSession
+	profiles    *mcpProfileStore
+	lastScan    *FullProjectScan
+	browserURL  string
+	explorerCwd string
+	settings    AgentSettings
+	tunnels     *tunnelPluginRuntime
 }
 
 var (
@@ -59,6 +63,14 @@ func (g *guiServer) handlePanelExtAct(w http.ResponseWriter, op, text, path stri
 		return g.handleScanExt(w, st, op, text, n)
 	case "rea-setup-hint", "rea-mcp-register":
 		return g.handleREAExt(w, st, op, text)
+	case "browser-allowlist", "browser-open", "browser-nav", "browser-status":
+		return g.handleBrowserExt(w, st, op, text, path)
+	case "fs-list", "fs-open", "fs-mkdir", "fs-write":
+		return g.handleExplorerExt(w, st, op, text, path)
+	case "agent-settings-get", "agent-settings-save":
+		return g.handleSettingsExt(w, st, op, text)
+	case "tunnel-plugin-list", "tunnel-plugin-status", "tunnel-plugin-start", "tunnel-plugin-stop":
+		return g.handleTunnelPluginExt(w, st, op, text)
 	default:
 		return false
 	}
@@ -71,6 +83,9 @@ func (g *guiServer) panelExtCancel() {
 	if st.ssh != nil {
 		st.ssh.Close()
 		st.ssh = nil
+	}
+	if st.tunnels != nil {
+		st.tunnels.stopAll()
 	}
 }
 

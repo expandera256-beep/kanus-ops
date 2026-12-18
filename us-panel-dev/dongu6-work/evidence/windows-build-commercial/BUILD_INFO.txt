@@ -1,2 +1,1 @@
-Panel-ext commercial Windows rebuild — 2026-12-19 Europe/Istanbul
-See ../windows-build/BUILD_INFO.txt for SHA table and notes.
+commercial rebuild note

@@ -588,7 +588,11 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		"ssh-connect", "ssh-run", "ssh-close", "ssh-status",
 		"mcp-profile-list", "mcp-profile-load", "mcp-profile-save", "mcp-tools", "mcp-allow",
 		"project-scan", "context-pack-full",
-		"rea-setup-hint", "rea-mcp-register":
+		"rea-setup-hint", "rea-mcp-register",
+		"browser-allowlist", "browser-open", "browser-nav", "browser-status",
+		"fs-list", "fs-open", "fs-mkdir", "fs-write",
+		"agent-settings-get", "agent-settings-save",
+		"tunnel-plugin-list", "tunnel-plugin-status", "tunnel-plugin-start", "tunnel-plugin-stop":
 		if handled := g.handlePanelExtAct(w, body.Op, body.Text, body.Path, body.Number); handled {
 			if w.Header().Get("Content-Type") == "" {
 				writeJSON(w, g.snapshot())
@@ -784,9 +788,21 @@ func (g *guiServer) viewFile(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if strings.HasSuffix(strings.ToLower(rel), ".svg") {
+	low := strings.ToLower(rel)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox")
+	switch {
+	case strings.HasSuffix(low, ".svg"):
 		w.Header().Set("Content-Type", "image/svg+xml; charset=utf-8")
-	} else {
+	case strings.HasSuffix(low, ".html"), strings.HasSuffix(low, ".htm"):
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		// Sandboxed preview: no scripts from preview HTML (XSS harden).
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'none'; sandbox")
+	case strings.HasSuffix(low, ".png"):
+		w.Header().Set("Content-Type", "image/png")
+	case strings.HasSuffix(low, ".css"):
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+	default:
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	}
 	_, _ = w.Write(data)

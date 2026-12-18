@@ -715,6 +715,14 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
 .app-shell > .notice-bar { font-size: 11.5px; min-height: 26px; padding: 4px 14px; }
 .studio-mini { display: none; }
 .tools-drawer[open] .studio-mini { display: flex; }
+#browser-frame {
+  width: 100%;
+  min-height: 180px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-0);
+}
+#fs-list { max-height: 160px; overflow: auto; }
 </style>
 </head>
 <body>
@@ -813,6 +821,63 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
       <div class="row">
         <button type="button" id="btn-project-scan" class="sm primary">Tam proje tara</button>
         <button type="button" id="btn-context-full" class="sm">@ bağlam (300k)</button>
+      </div>
+      <div class="power-grid">
+        <div class="section-card">
+          <h3>Tarayıcı / önizleme</h3>
+          <div class="row">
+            <input id="browser-url" type="text" placeholder="path:index.html veya http://127.0.0.1:…">
+            <button type="button" id="btn-browser-open" class="sm primary">Aç</button>
+            <button type="button" id="btn-browser-allow" class="sm">Allowlist</button>
+          </div>
+          <iframe id="browser-frame" title="Önizleme" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
+        </div>
+        <div class="section-card">
+          <h3>Dosya gezgini</h3>
+          <div class="row">
+            <button type="button" id="btn-fs-up" class="sm">Üst</button>
+            <button type="button" id="btn-fs-list" class="sm">Listele</button>
+            <button type="button" id="btn-fs-mkdir" class="sm">Klasör</button>
+          </div>
+          <p id="fs-cwd" class="small-muted">cwd: /</p>
+          <div id="fs-list" class="tree-list"></div>
+        </div>
+        <div class="section-card">
+          <h3>Ajan ayarları</h3>
+          <div class="row">
+            <select id="settings-mode">
+              <option value="agent">Agent</option>
+              <option value="plan">Plan</option>
+              <option value="ask">Ask</option>
+              <option value="debug">Debug</option>
+            </select>
+            <input id="settings-model" type="text" placeholder="Model ipucu (anahtar değil)">
+          </div>
+          <div class="row">
+            <input id="settings-budget" type="number" min="256" max="300000" value="4096" title="Bağlam bütçesi">
+            <select id="settings-mcp">
+              <option value="always-ask">MCP: her zaman sor</option>
+              <option value="read-only-auto">MCP: salt okunur otomatik</option>
+              <option value="allowlist">MCP: allowlist</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="small-muted"><input type="checkbox" id="settings-credits"> Kredi göster</label>
+            <label class="small-muted"><input type="checkbox" id="settings-tunnel-optin"> Tünel eklenti opt-in</label>
+            <button type="button" id="btn-settings-load" class="sm">Yükle</button>
+            <button type="button" id="btn-settings-save" class="sm primary">Kaydet</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>Tünel eklentileri</h3>
+          <div class="row">
+            <button type="button" id="btn-tunnel-list" class="sm">Liste</button>
+            <button type="button" id="btn-tunnel-status" class="sm">Durum</button>
+            <button type="button" id="btn-tunnel-start" class="sm">Başlat</button>
+            <button type="button" id="btn-tunnel-stop" class="sm">Durdur</button>
+          </div>
+          <p class="small-muted">Ticari: localTunnel kapalı. Opt-in + loopback only.</p>
+        </div>
       </div>
       <pre id="ext-out" class="file-preview">—</pre>
       <div id="checkpoint-card" class="section-card">
@@ -1539,6 +1604,10 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
         { label: 'SSH durum', kind: 'act', op: 'ssh-status' },
         { label: 'Tam proje tara', kind: 'act', op: 'project-scan' },
         { label: '@ bağlam (full)', kind: 'ctx' },
+        { label: 'Tarayıcı allowlist', kind: 'act', op: 'browser-allowlist' },
+        { label: 'Dosya listele', kind: 'act', op: 'fs-list' },
+        { label: 'Ajan ayarları', kind: 'act', op: 'agent-settings-get' },
+        { label: 'Tünel eklentileri', kind: 'act', op: 'tunnel-plugin-list' },
         { label: 'Checkpoint al', kind: 'act', op: 'checkpoint-create', text: 'manual' },
         { label: 'Git durum', kind: 'act', op: 'git-status' },
         { label: 'Daha fazla aç', kind: 'more' }
@@ -1622,6 +1691,143 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
   });
   $('#btn-theme-drawer').addEventListener('click', () => $('#btn-theme').click());
   $('#btn-lang-drawer').addEventListener('click', () => $('#btn-lang').click());
+
+  let explorerCwd = '';
+  function renderFsList(notice) {
+    const box = $('#fs-list');
+    if (!box) return;
+    clearEl(box);
+    if (!notice || notice.indexOf('fs-list:') !== 0) return;
+    try {
+      const data = JSON.parse(notice.slice('fs-list:'.length));
+      explorerCwd = data.cwd || '';
+      $('#fs-cwd').textContent = 'cwd: /' + (explorerCwd || '');
+      if (data.parent !== undefined) {
+        const up = document.createElement('button');
+        up.type = 'button';
+        up.className = 'tree-item';
+        up.textContent = '..';
+        up.addEventListener('click', () => {
+          apiAct({ op: 'fs-list', text: data.parent || '' }).then((st) => {
+            if (st) { showExt(st.notice || ''); renderFsList(st.notice || ''); }
+          });
+        });
+        box.appendChild(up);
+      }
+      (data.entries || []).forEach((ent) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tree-item';
+        b.textContent = (ent.dir ? '[dir] ' : '') + (ent.name || ent.path);
+        b.addEventListener('click', () => {
+          apiAct({ op: 'fs-open', path: ent.path }).then((st) => {
+            if (!st) return;
+            showExt(st.notice || '');
+            if (st.notice && st.notice.indexOf('fs-list:') === 0) renderFsList(st.notice);
+          });
+        });
+        box.appendChild(b);
+      });
+    } catch (_) {}
+  }
+  function setBrowserFrame(url) {
+    const frame = $('#browser-frame');
+    if (!frame) return;
+    if (!url) {
+      frame.hidden = true;
+      frame.removeAttribute('src');
+      return;
+    }
+    frame.hidden = false;
+    frame.src = url; // allowlisted URL only — DOM text/src APIs, no HTML injection
+  }
+  $('#btn-browser-open').addEventListener('click', () => {
+    const raw = ($('#browser-url').value || '').trim();
+    apiAct({ op: 'browser-open', text: raw }).then((st) => {
+      if (!st) return;
+      showExt(st.notice || '');
+      if (st.notice && st.notice.indexOf('browser-url:') === 0) {
+        setBrowserFrame(st.notice.slice('browser-url:'.length));
+      }
+    });
+  });
+  $('#btn-browser-allow').addEventListener('click', () => {
+    apiAct({ op: 'browser-allowlist' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-fs-list').addEventListener('click', () => {
+    apiAct({ op: 'fs-list', text: explorerCwd }).then((st) => {
+      if (st) { showExt(st.notice || ''); renderFsList(st.notice || ''); }
+    });
+  });
+  $('#btn-fs-up').addEventListener('click', () => {
+    const parts = explorerCwd.split('/').filter(Boolean);
+    parts.pop();
+    apiAct({ op: 'fs-list', text: parts.join('/') }).then((st) => {
+      if (st) { showExt(st.notice || ''); renderFsList(st.notice || ''); }
+    });
+  });
+  $('#btn-fs-mkdir').addEventListener('click', () => {
+    const name = window.prompt('Yeni klasör (göreli yol)', explorerCwd ? (explorerCwd + '/yeni') : 'yeni') || '';
+    if (!name.trim()) return;
+    apiAct({ op: 'fs-mkdir', path: name.trim() }).then((st) => {
+      if (st) {
+        showExt(st.notice || $('#notice-text').textContent || '');
+        apiAct({ op: 'fs-list', text: explorerCwd }).then((s2) => {
+          if (s2) { showExt(s2.notice || ''); renderFsList(s2.notice || ''); }
+        });
+      }
+    });
+  });
+  $('#btn-settings-load').addEventListener('click', () => {
+    apiAct({ op: 'agent-settings-get' }).then((st) => {
+      if (!st || !st.notice || st.notice.indexOf('agent-settings:') !== 0) {
+        if (st) showExt(st.notice || '');
+        return;
+      }
+      try {
+        const s = JSON.parse(st.notice.slice('agent-settings:'.length));
+        $('#settings-mode').value = s.mode || 'agent';
+        $('#settings-model').value = s.modelHint || '';
+        $('#settings-budget').value = s.contextBudget || 4096;
+        $('#settings-mcp').value = s.mcpPolicy || 'always-ask';
+        $('#settings-credits').checked = !!s.showCredits;
+        $('#settings-tunnel-optin').checked = !!s.tunnelPluginsOptIn;
+        showExt(st.notice);
+      } catch (_) { showExt(st.notice); }
+    });
+  });
+  $('#btn-settings-save').addEventListener('click', () => {
+    const payload = {
+      version: 1,
+      mode: $('#settings-mode').value,
+      modelHint: ($('#settings-model').value || '').trim(),
+      contextBudget: Number($('#settings-budget').value || 4096),
+      mcpPolicy: $('#settings-mcp').value,
+      showCredits: !!$('#settings-credits').checked,
+      tunnelPluginsOptIn: !!$('#settings-tunnel-optin').checked,
+      locale: lang
+    };
+    apiAct({ op: 'agent-settings-save', text: JSON.stringify(payload) }).then((st) => {
+      if (st) {
+        showExt(st.notice || '');
+        if (payload.mode) setMode(payload.mode);
+      }
+    });
+  });
+  $('#btn-tunnel-list').addEventListener('click', () => {
+    apiAct({ op: 'tunnel-plugin-list' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-tunnel-status').addEventListener('click', () => {
+    apiAct({ op: 'tunnel-plugin-status' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-tunnel-start').addEventListener('click', () => {
+    const id = window.prompt('Tünel eklenti id', 'loopback-forward-8080') || '';
+    if (!id.trim()) return;
+    apiAct({ op: 'tunnel-plugin-start', text: id.trim() }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-tunnel-stop').addEventListener('click', () => {
+    apiAct({ op: 'tunnel-plugin-stop', text: '*' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
   $('#btn-plan-apply').addEventListener('click', () => {
     apiAct({ op: 'plan-apply', text: ($('#plan-body').textContent || '') || ($('#prompt-input').value || '') }).catch(() => {});
     setMode('agent');
