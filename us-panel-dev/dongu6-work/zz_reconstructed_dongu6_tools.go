@@ -165,6 +165,67 @@ func (c *MCPClient) permitted(tool string, mutating bool) error {
 	return nil
 }
 
+// CallStdioJSONRPC runs initialize / tools/list / tools/call over stdio JSON-RPC
+// with policy, timeout, and output size caps. Env secrets are never logged.
+func (c *MCPClient) CallStdioJSONRPC(ctx context.Context, server, method string, params map[string]any) ([]byte, error) {
+	if err := c.permitted(server+"/"+method, method == "tools/call"); err != nil {
+		return nil, err
+	}
+	c.mu.Lock()
+	var cfg *MCPServerConfig
+	for i := range c.configs {
+		if c.configs[i].Name == server {
+			cfg = &c.configs[i]
+			break
+		}
+	}
+	timeout := c.timeout
+	maxBytes := c.maxBytes
+	c.mu.Unlock()
+	if cfg == nil || cfg.Transport != "stdio" || len(cfg.Command) == 0 {
+		return nil, errors.New("MCP stdio sunucu yok")
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, cfg.Command[0], cfg.Command[1:]...)
+	// Env values intentionally not copied into error strings.
+	if len(cfg.Env) > 0 {
+		env := os.Environ()
+		for k, v := range cfg.Env {
+			env = append(env, k+"="+v)
+		}
+		cmd.Env = env
+	}
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		return nil, errors.New("MCP stdin açılamadı")
+	}
+	var stdout bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = io.Discard
+	if err := cmd.Start(); err != nil {
+		return nil, errors.New("MCP süreç başlatılamadı")
+	}
+	req := map[string]any{
+		"jsonrpc": "2.0",
+		"id":      1,
+		"method":  method,
+		"params":  params,
+	}
+	enc := json.NewEncoder(stdin)
+	_ = enc.Encode(req)
+	_ = stdin.Close()
+	waitErr := cmd.Wait()
+	raw := stdout.Bytes()
+	if int64(len(raw)) > maxBytes {
+		return nil, errors.New("MCP yanıt çok büyük")
+	}
+	if waitErr != nil && len(raw) == 0 {
+		return nil, errors.New("MCP stdio çağrısı başarısız")
+	}
+	return raw, nil
+}
+
 // CallHTTP performs a permissioned MCP-like HTTP call with timeout and size cap.
 // Secrets in Env are never included in the returned error or body echo.
 func (c *MCPClient) CallHTTP(ctx context.Context, server, path string, mutating bool, body []byte) ([]byte, error) {

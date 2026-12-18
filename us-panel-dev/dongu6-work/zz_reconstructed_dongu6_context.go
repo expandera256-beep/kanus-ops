@@ -3,6 +3,7 @@
 package main
 
 import (
+	"errors"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -173,8 +174,19 @@ type InlineEditDiff struct {
 	Rejected bool   `json:"rejected"`
 }
 
-// BuildInlineEditDiff creates a deterministic offline stub diff for Ctrl+K.
+// ErrInlineEditNeedsModel is returned when Ctrl+K has no model-provided after text.
+// Fake "// ctrl-k:" stub diffs are intentionally not produced.
+var ErrInlineEditNeedsModel = errors.New("Ctrl+K: model bağlı değil; sahte diff üretilmez")
+
+// BuildInlineEditDiff extracts the selected line range. Without modelAfter it
+// returns ErrInlineEditNeedsModel (no stub diff).
 func BuildInlineEditDiff(src string, req InlineEditRequest) (InlineEditDiff, error) {
+	return BuildInlineEditDiffFromModel(src, req, "")
+}
+
+// BuildInlineEditDiffFromModel builds an accept/rejectable Ctrl+K diff from a
+// model-provided replacement. Empty modelAfter → explicit error (no stub).
+func BuildInlineEditDiffFromModel(src string, req InlineEditRequest, modelAfter string) (InlineEditDiff, error) {
 	lines := strings.Split(src, "\n")
 	if req.Start < 1 {
 		req.Start = 1
@@ -185,10 +197,13 @@ func BuildInlineEditDiff(src string, req InlineEditRequest) (InlineEditDiff, err
 	if req.End > len(lines) {
 		req.End = len(lines)
 	}
+	if req.Start > len(lines) {
+		return InlineEditDiff{}, errors.New("Ctrl+K: satır aralığı geçersiz")
+	}
 	before := strings.Join(lines[req.Start-1:req.End], "\n")
-	after := before
-	if strings.TrimSpace(req.Instruction) != "" {
-		after = before + "\n// ctrl-k: " + truncateRunes(strings.TrimSpace(req.Instruction), 120)
+	after := strings.TrimRight(modelAfter, "\n")
+	if strings.TrimSpace(after) == "" {
+		return InlineEditDiff{Path: req.Path, Start: req.Start, End: req.End, Before: before}, ErrInlineEditNeedsModel
 	}
 	return InlineEditDiff{
 		Path:   req.Path,

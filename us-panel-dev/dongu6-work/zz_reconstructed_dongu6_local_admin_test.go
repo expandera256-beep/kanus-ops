@@ -32,9 +32,10 @@ func TestDongu6_BootstrapLocalAdminAndLogin(t *testing.T) {
 	if _, _, err := loginLocalAccount(root, email, "wrong-password!!"); err == nil {
 		t.Fatal("bad password accepted")
 	}
+	// Default: no plaintext credential artifact.
 	creds := localAdminCredentialsPath()
-	if raw, err := os.ReadFile(creds); err != nil || !strings.Contains(string(raw), email) {
-		t.Fatalf("creds file missing: %v %s", err, creds)
+	if _, err := os.Stat(creds); err == nil {
+		t.Fatal("plaintext creds file must not exist without US_ADMIN_PLAINTEXT_CREDS=1")
 	}
 }
 
@@ -113,6 +114,7 @@ func TestDongu6_FirstRegisterIsAdminViaAct(t *testing.T) {
 }
 
 func TestDongu6_OnlineSyncSkippedOnLoopback(t *testing.T) {
+	t.Setenv("US_ADMIN_ONLINE_SYNC", "1")
 	t.Setenv("US_GATEWAY_URL", "http://127.0.0.1:1923")
 	note, err := SyncAdminOnline("admin@kanus.local", "SomeLongPass12!")
 	if err != nil {
