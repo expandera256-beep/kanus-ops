@@ -1,0 +1,1189 @@
+?   	kiyas/cmd/us-pricing-gen	[no test files]
+=== RUN   TestAccountLoginSlowServerWithinBudgetSucceeds
+--- PASS: TestAccountLoginSlowServerWithinBudgetSucceeds (0.20s)
+=== RUN   TestAccountLoginTimeoutRetriesExactlyOnce
+--- PASS: TestAccountLoginTimeoutRetriesExactlyOnce (0.73s)
+=== RUN   TestAccountLoginNetworkErrorRetriesOnce
+--- PASS: TestAccountLoginNetworkErrorRetriesOnce (0.06s)
+=== RUN   TestAccountLoginNoRetryOnHTTPStatus
+--- PASS: TestAccountLoginNoRetryOnHTTPStatus (0.00s)
+=== RUN   TestAccountClientLoginAndGatewayBinding
+--- PASS: TestAccountClientLoginAndGatewayBinding (0.00s)
+=== RUN   TestAccountClientRejectsRemoteCleartext
+--- PASS: TestAccountClientRejectsRemoteCleartext (0.00s)
+=== RUN   TestAccountCreditsUsesBearerAndValidatesBalance
+--- PASS: TestAccountCreditsUsesBearerAndValidatesBalance (0.00s)
+=== RUN   TestAccountRequestsUsesBearerAndRejectsInvalidMetadata
+=== RUN   TestAccountRequestsUsesBearerAndRejectsInvalidMetadata/reserved
+=== RUN   TestAccountRequestsUsesBearerAndRejectsInvalidMetadata/completed
+=== RUN   TestAccountRequestsUsesBearerAndRejectsInvalidMetadata/refunded
+=== RUN   TestAccountRequestsUsesBearerAndRejectsInvalidMetadata/unknown
+--- PASS: TestAccountRequestsUsesBearerAndRejectsInvalidMetadata (0.00s)
+    --- PASS: TestAccountRequestsUsesBearerAndRejectsInvalidMetadata/reserved (0.00s)
+    --- PASS: TestAccountRequestsUsesBearerAndRejectsInvalidMetadata/completed (0.00s)
+    --- PASS: TestAccountRequestsUsesBearerAndRejectsInvalidMetadata/refunded (0.00s)
+    --- PASS: TestAccountRequestsUsesBearerAndRejectsInvalidMetadata/unknown (0.00s)
+=== RUN   TestCancellationClosesActualHTTPModelRequest
+--- PASS: TestCancellationClosesActualHTTPModelRequest (0.00s)
+=== RUN   TestPanelCancelWorksForShortTaskAndBlocksRootMutation
+--- PASS: TestPanelCancelWorksForShortTaskAndBlocksRootMutation (0.00s)
+=== RUN   TestUndoModelChangeRestoresOriginalAndRefusesLaterEdits
+--- PASS: TestUndoModelChangeRestoresOriginalAndRefusesLaterEdits (0.00s)
+=== RUN   TestUndoNewFileAndProtectBackupDirectory
+--- PASS: TestUndoNewFileAndProtectBackupDirectory (0.00s)
+=== RUN   TestModelCannotFollowSymlinkOutsideWorkspace
+--- PASS: TestModelCannotFollowSymlinkOutsideWorkspace (0.00s)
+=== RUN   TestChangedFileSinceModelReadIsNotOverwritten
+--- PASS: TestChangedFileSinceModelReadIsNotOverwritten (0.00s)
+=== RUN   TestChatMemoryPrefersRecentMessages
+--- PASS: TestChatMemoryPrefersRecentMessages (0.03s)
+=== RUN   TestStreamErrorAfterPartialTextIsNotSuccess
+--- PASS: TestStreamErrorAfterPartialTextIsNotSuccess (0.00s)
+=== RUN   TestInstallVerifiesAndCachesArchive
+--- PASS: TestInstallVerifiesAndCachesArchive (0.01s)
+=== RUN   TestInstallRejectsTamperingAndTraversal
+--- PASS: TestInstallRejectsTamperingAndTraversal (0.02s)
+=== RUN   TestChooseInstallLocationUsesAvailableAlternative
+--- PASS: TestChooseInstallLocationUsesAvailableAlternative (0.00s)
+=== RUN   TestChooseInstallLocationRejectsFullOrUnreadableVolumes
+--- PASS: TestChooseInstallLocationRejectsFullOrUnreadableVolumes (0.00s)
+=== RUN   TestCommercialReleaseCannotBypassAccountWithLocalOrLegacyKeys
+--- PASS: TestCommercialReleaseCannotBypassAccountWithLocalOrLegacyKeys (0.00s)
+=== RUN   TestNewProjectCreationUsesFileActionProtocol
+--- PASS: TestNewProjectCreationUsesFileActionProtocol (0.00s)
+=== RUN   TestCommercialLocalAdminIsNotPaidCustomer
+--- PASS: TestCommercialLocalAdminIsNotPaidCustomer (0.00s)
+=== RUN   TestCommercialGatewayUsesReleaseURLWithoutLegacyFallback
+--- PASS: TestCommercialGatewayUsesReleaseURLWithoutLegacyFallback (0.00s)
+=== RUN   TestCommercialDefaultsPreferLiveAPIHost
+--- PASS: TestCommercialDefaultsPreferLiveAPIHost (0.00s)
+=== RUN   TestContextBudgetKeepsPartialFileUnmodified
+--- PASS: TestContextBudgetKeepsPartialFileUnmodified (0.02s)
+=== RUN   TestClipUTF8KeepsValidCharacters
+--- PASS: TestClipUTF8KeepsValidCharacters (0.00s)
+=== RUN   TestOversizedWireFailsBeforeSending
+--- PASS: TestOversizedWireFailsBeforeSending (0.00s)
+=== RUN   TestContextLimitsDiscoverSelectedModel
+--- PASS: TestContextLimitsDiscoverSelectedModel (0.00s)
+=== RUN   TestContextLimitsUnknownModelUsesFallback
+--- PASS: TestContextLimitsUnknownModelUsesFallback (0.00s)
+=== RUN   TestContextLimitsReadsNestedServerMetadata
+--- PASS: TestContextLimitsReadsNestedServerMetadata (0.00s)
+=== RUN   TestConfiguredContextKeepsOutputReservation
+--- PASS: TestConfiguredContextKeepsOutputReservation (0.00s)
+=== RUN   TestConfiguredLargePromptReachesModelWithoutSummary
+--- PASS: TestConfiguredLargePromptReachesModelWithoutSummary (0.08s)
+=== RUN   TestLimitedStreamKeepsPartialOnlyForRecovery
+--- PASS: TestLimitedStreamKeepsPartialOnlyForRecovery (0.00s)
+=== RUN   TestNonStreamLengthIsNotAccepted
+--- PASS: TestNonStreamLengthIsNotAccepted (0.00s)
+=== RUN   TestLengthWinsOverJobMarker
+--- PASS: TestLengthWinsOverJobMarker (0.00s)
+=== RUN   TestContinuationJoinsExactAnchorAcrossTwoLimits
+--- PASS: TestContinuationJoinsExactAnchorAcrossTwoLimits (0.00s)
+=== RUN   TestContinuationRejectsMismatchedAnchor
+--- PASS: TestContinuationRejectsMismatchedAnchor (0.00s)
+=== RUN   TestRepairRetriesOneFullyReadFileAfterLimit
+--- PASS: TestRepairRetriesOneFullyReadFileAfterLimit (0.00s)
+=== RUN   TestRepairNeverWritesAnotherTargetAfterLimit
+--- PASS: TestRepairNeverWritesAnotherTargetAfterLimit (0.00s)
+=== RUN   TestRepairRetryDoesNotTruncateReadContext
+--- PASS: TestRepairRetryDoesNotTruncateReadContext (0.00s)
+=== RUN   TestPanelRejectsForeignHostHeader
+--- PASS: TestPanelRejectsForeignHostHeader (0.00s)
+=== RUN   TestWorkspacePaginationCoversMoreThanOneHundredFiles
+--- PASS: TestWorkspacePaginationCoversMoreThanOneHundredFiles (0.01s)
+=== RUN   TestModelFileReadRejectsBinaryAndInvalidUTF8
+--- PASS: TestModelFileReadRejectsBinaryAndInvalidUTF8 (0.00s)
+=== RUN   TestGenerationCannotOverwriteUnreadExistingFile
+--- PASS: TestGenerationCannotOverwriteUnreadExistingFile (0.00s)
+=== RUN   TestDirectWriteStopsAtEndMarker
+--- PASS: TestDirectWriteStopsAtEndMarker (0.00s)
+=== RUN   TestProjectRunnerReportsRealFailure
+--- PASS: TestProjectRunnerReportsRealFailure (0.05s)
+=== RUN   TestF01ClampJobMemory
+--- PASS: TestF01ClampJobMemory (0.00s)
+=== RUN   TestF01DefaultLimitNotZeroOnThisArch
+--- PASS: TestF01DefaultLimitNotZeroOnThisArch (0.00s)
+=== RUN   TestR13ParentSwapPathTakingWriter
+--- PASS: TestR13ParentSwapPathTakingWriter (0.00s)
+=== RUN   TestR13HistoryPrivateModesAndNestedNewFile
+--- PASS: TestR13HistoryPrivateModesAndNestedNewFile (0.00s)
+=== RUN   TestR13DeskHistoryParentSwap
+    file_tools_r13_linux_test.go:122: swaps=3018 reads=7 snapshots=11
+--- PASS: TestR13DeskHistoryParentSwap (0.05s)
+=== RUN   TestR13PortableAliasAndDevicePolicy
+--- PASS: TestR13PortableAliasAndDevicePolicy (0.00s)
+=== RUN   TestR13bSessionAncestorSwapRead
+--- PASS: TestR13bSessionAncestorSwapRead (0.00s)
+=== RUN   TestR13bSessionAncestorSwapSave
+--- PASS: TestR13bSessionAncestorSwapSave (0.00s)
+=== RUN   TestR13bSessionAncestorSwapAppend
+--- PASS: TestR13bSessionAncestorSwapAppend (0.00s)
+=== RUN   TestR13bSessionAncestorSwapUndo
+--- PASS: TestR13bSessionAncestorSwapUndo (0.00s)
+=== RUN   TestR13bSaveCleanupRace
+--- PASS: TestR13bSaveCleanupRace (0.00s)
+=== RUN   TestR13bSessionRootSwap
+--- PASS: TestR13bSessionRootSwap (0.00s)
+=== RUN   TestR13cFindConfinement
+=== RUN   TestR13cFindConfinement/inside-control
+=== RUN   TestR13cFindConfinement/leaf-symlink
+=== RUN   TestR13cFindConfinement/leaf-hardlink
+=== RUN   TestR13cFindConfinement/leaf-swap
+=== RUN   TestR13cFindConfinement/ancestor-swap
+--- PASS: TestR13cFindConfinement (0.01s)
+    --- PASS: TestR13cFindConfinement/inside-control (0.00s)
+    --- PASS: TestR13cFindConfinement/leaf-symlink (0.00s)
+    --- PASS: TestR13cFindConfinement/leaf-hardlink (0.00s)
+    --- PASS: TestR13cFindConfinement/leaf-swap (0.00s)
+    --- PASS: TestR13cFindConfinement/ancestor-swap (0.00s)
+=== RUN   TestR13cHistoryWrapperRepins
+--- PASS: TestR13cHistoryWrapperRepins (0.00s)
+=== RUN   TestR13cHistorySameWritePin
+--- PASS: TestR13cHistorySameWritePin (0.00s)
+=== RUN   TestR13cRepairHistoryCallUsesWritePin
+--- PASS: TestR13cRepairHistoryCallUsesWritePin (0.00s)
+=== RUN   TestR13cFindAncestorListingPinned
+--- PASS: TestR13cFindAncestorListingPinned (0.00s)
+=== RUN   TestR13cProposalHistoryPinCallSites
+--- PASS: TestR13cProposalHistoryPinCallSites (0.00s)
+=== RUN   TestR13cAskFixPinnedListing
+--- PASS: TestR13cAskFixPinnedListing (0.00s)
+=== RUN   TestR13DVersionLinksAndSwap
+=== RUN   TestR13DVersionLinksAndSwap/inside
+=== RUN   TestR13DVersionLinksAndSwap/symlink
+=== RUN   TestR13DVersionLinksAndSwap/hardlink
+=== RUN   TestR13DVersionLinksAndSwap/leaf-swap
+=== RUN   TestR13DVersionLinksAndSwap/ancestor-swap
+--- PASS: TestR13DVersionLinksAndSwap (0.00s)
+    --- PASS: TestR13DVersionLinksAndSwap/inside (0.00s)
+    --- PASS: TestR13DVersionLinksAndSwap/symlink (0.00s)
+    --- PASS: TestR13DVersionLinksAndSwap/hardlink (0.00s)
+    --- PASS: TestR13DVersionLinksAndSwap/leaf-swap (0.00s)
+    --- PASS: TestR13DVersionLinksAndSwap/ancestor-swap (0.00s)
+=== RUN   TestR13DVersionNewAndSize
+--- PASS: TestR13DVersionNewAndSize (0.04s)
+=== RUN   TestR13DReadbackAndRollbackAncestor
+=== RUN   TestR13DReadbackAndRollbackAncestor/readback
+=== RUN   TestR13DReadbackAndRollbackAncestor/rollback
+--- PASS: TestR13DReadbackAndRollbackAncestor (0.00s)
+    --- PASS: TestR13DReadbackAndRollbackAncestor/readback (0.00s)
+    --- PASS: TestR13DReadbackAndRollbackAncestor/rollback (0.00s)
+=== RUN   TestR13DRollbackDeleteAncestor
+--- PASS: TestR13DRollbackDeleteAncestor (0.00s)
+=== RUN   TestR13DRecoveryPinned
+=== RUN   TestR13DRecoveryPinned/inside
+=== RUN   TestR13DRecoveryPinned/ancestor-swap
+=== RUN   TestR13DRecoveryPinned/symlink
+--- PASS: TestR13DRecoveryPinned (0.01s)
+    --- PASS: TestR13DRecoveryPinned/inside (0.00s)
+    --- PASS: TestR13DRecoveryPinned/ancestor-swap (0.00s)
+    --- PASS: TestR13DRecoveryPinned/symlink (0.00s)
+=== RUN   TestR13DJournalExclusiveAndPinned
+=== RUN   TestR13DJournalExclusiveAndPinned/inside
+=== RUN   TestR13DJournalExclusiveAndPinned/ancestor-swap
+--- PASS: TestR13DJournalExclusiveAndPinned (0.00s)
+    --- PASS: TestR13DJournalExclusiveAndPinned/inside (0.00s)
+    --- PASS: TestR13DJournalExclusiveAndPinned/ancestor-swap (0.00s)
+=== RUN   TestR13DWorkspaceListingPinned
+=== RUN   TestR13DWorkspaceListingPinned/inside
+=== RUN   TestR13DWorkspaceListingPinned/inside/page
+=== RUN   TestR13DWorkspaceListingPinned/inside/names
+=== RUN   TestR13DWorkspaceListingPinned/ancestor-swap
+=== RUN   TestR13DWorkspaceListingPinned/ancestor-swap/page
+=== RUN   TestR13DWorkspaceListingPinned/ancestor-swap/names
+=== RUN   TestR13DWorkspaceListingPinned/leaf-symlink
+=== RUN   TestR13DWorkspaceListingPinned/leaf-symlink/page
+=== RUN   TestR13DWorkspaceListingPinned/leaf-symlink/names
+--- PASS: TestR13DWorkspaceListingPinned (0.00s)
+    --- PASS: TestR13DWorkspaceListingPinned/inside (0.00s)
+        --- PASS: TestR13DWorkspaceListingPinned/inside/page (0.00s)
+        --- PASS: TestR13DWorkspaceListingPinned/inside/names (0.00s)
+    --- PASS: TestR13DWorkspaceListingPinned/ancestor-swap (0.00s)
+        --- PASS: TestR13DWorkspaceListingPinned/ancestor-swap/page (0.00s)
+        --- PASS: TestR13DWorkspaceListingPinned/ancestor-swap/names (0.00s)
+    --- PASS: TestR13DWorkspaceListingPinned/leaf-symlink (0.00s)
+        --- PASS: TestR13DWorkspaceListingPinned/leaf-symlink/page (0.00s)
+        --- PASS: TestR13DWorkspaceListingPinned/leaf-symlink/names (0.00s)
+=== RUN   TestR13DWorkspaceBoundsAndDepth
+--- PASS: TestR13DWorkspaceBoundsAndDepth (0.00s)
+=== RUN   TestR13DRegressionPinCallSites
+--- PASS: TestR13DRegressionPinCallSites (0.01s)
+=== RUN   TestR13DReadbackLeafLinks
+=== RUN   TestR13DReadbackLeafLinks/symlink
+=== RUN   TestR13DReadbackLeafLinks/hardlink
+=== RUN   TestR13DReadbackLeafLinks/leaf-swap
+--- PASS: TestR13DReadbackLeafLinks (0.01s)
+    --- PASS: TestR13DReadbackLeafLinks/symlink (0.00s)
+    --- PASS: TestR13DReadbackLeafLinks/hardlink (0.00s)
+    --- PASS: TestR13DReadbackLeafLinks/leaf-swap (0.00s)
+=== RUN   TestR13DJournalRejectsLinks
+=== RUN   TestR13DJournalRejectsLinks/symlink
+=== RUN   TestR13DJournalRejectsLinks/hardlink
+--- PASS: TestR13DJournalRejectsLinks (0.00s)
+    --- PASS: TestR13DJournalRejectsLinks/symlink (0.00s)
+    --- PASS: TestR13DJournalRejectsLinks/hardlink (0.00s)
+=== RUN   TestR13EWriterAncestor
+--- PASS: TestR13EWriterAncestor (0.00s)
+=== RUN   TestR13EWriterLinks
+=== RUN   TestR13EWriterLinks/symlink
+=== RUN   TestR13EWriterLinks/hardlink
+--- PASS: TestR13EWriterLinks (0.00s)
+    --- PASS: TestR13EWriterLinks/symlink (0.00s)
+    --- PASS: TestR13EWriterLinks/hardlink (0.00s)
+=== RUN   TestR13EPrepareReads
+=== RUN   TestR13EPrepareReads/text/inside
+=== RUN   TestR13EPrepareReads/text/symlink
+=== RUN   TestR13EPrepareReads/text/hardlink
+=== RUN   TestR13EPrepareReads/text/leaf-swap
+=== RUN   TestR13EPrepareReads/text/ancestor-swap
+=== RUN   TestR13EPrepareReads/action/inside
+=== RUN   TestR13EPrepareReads/action/symlink
+=== RUN   TestR13EPrepareReads/action/hardlink
+=== RUN   TestR13EPrepareReads/action/leaf-swap
+=== RUN   TestR13EPrepareReads/action/ancestor-swap
+=== RUN   TestR13EPrepareReads/patch/inside
+=== RUN   TestR13EPrepareReads/patch/symlink
+=== RUN   TestR13EPrepareReads/patch/hardlink
+=== RUN   TestR13EPrepareReads/patch/leaf-swap
+=== RUN   TestR13EPrepareReads/patch/ancestor-swap
+--- PASS: TestR13EPrepareReads (0.01s)
+    --- PASS: TestR13EPrepareReads/text/inside (0.00s)
+    --- PASS: TestR13EPrepareReads/text/symlink (0.00s)
+    --- PASS: TestR13EPrepareReads/text/hardlink (0.00s)
+    --- PASS: TestR13EPrepareReads/text/leaf-swap (0.00s)
+    --- PASS: TestR13EPrepareReads/text/ancestor-swap (0.00s)
+    --- PASS: TestR13EPrepareReads/action/inside (0.00s)
+    --- PASS: TestR13EPrepareReads/action/symlink (0.00s)
+    --- PASS: TestR13EPrepareReads/action/hardlink (0.00s)
+    --- PASS: TestR13EPrepareReads/action/leaf-swap (0.00s)
+    --- PASS: TestR13EPrepareReads/action/ancestor-swap (0.00s)
+    --- PASS: TestR13EPrepareReads/patch/inside (0.00s)
+    --- PASS: TestR13EPrepareReads/patch/symlink (0.00s)
+    --- PASS: TestR13EPrepareReads/patch/hardlink (0.00s)
+    --- PASS: TestR13EPrepareReads/patch/leaf-swap (0.00s)
+    --- PASS: TestR13EPrepareReads/patch/ancestor-swap (0.00s)
+=== RUN   TestR13EPrepareRules
+=== RUN   TestR13EPrepareRules/text
+=== RUN   TestR13EPrepareRules/action
+--- PASS: TestR13EPrepareRules (0.00s)
+    --- PASS: TestR13EPrepareRules/text (0.00s)
+    --- PASS: TestR13EPrepareRules/action (0.00s)
+=== RUN   TestR13EPrepareApplyAncestor
+--- PASS: TestR13EPrepareApplyAncestor (0.00s)
+=== RUN   TestR13EApplyWriterLinks
+=== RUN   TestR13EApplyWriterLinks/symlink
+=== RUN   TestR13EApplyWriterLinks/hardlink
+--- PASS: TestR13EApplyWriterLinks (0.00s)
+    --- PASS: TestR13EApplyWriterLinks/symlink (0.00s)
+    --- PASS: TestR13EApplyWriterLinks/hardlink (0.00s)
+=== RUN   TestR13EReviewListing
+--- PASS: TestR13EReviewListing (0.00s)
+=== RUN   TestR13ECallSiteGuard
+--- PASS: TestR13ECallSiteGuard (0.01s)
+=== RUN   TestR13EPrepareLimits
+=== RUN   TestR13EPrepareLimits/large
+=== RUN   TestR13EPrepareLimits/directory
+--- PASS: TestR13EPrepareLimits (0.04s)
+    --- PASS: TestR13EPrepareLimits/large (0.04s)
+    --- PASS: TestR13EPrepareLimits/directory (0.00s)
+=== RUN   TestR13EReviewEmptyPinned
+--- PASS: TestR13EReviewEmptyPinned (0.00s)
+=== RUN   TestR13FWriters
+=== RUN   TestR13FWriters/model
+=== RUN   TestR13FWriters/atomic
+--- PASS: TestR13FWriters (0.00s)
+    --- PASS: TestR13FWriters/model (0.00s)
+    --- PASS: TestR13FWriters/atomic (0.00s)
+=== RUN   TestR13FListing
+=== RUN   TestR13FListing/.
+=== RUN   TestR13FListing/sub
+--- PASS: TestR13FListing (0.00s)
+    --- PASS: TestR13FListing/. (0.00s)
+    --- PASS: TestR13FListing/sub (0.00s)
+=== RUN   TestR13FPending
+=== RUN   TestR13FPending/save
+=== RUN   TestR13FPending/load
+=== RUN   TestR13FPending/remove
+--- PASS: TestR13FPending (0.00s)
+    --- PASS: TestR13FPending/save (0.00s)
+    --- PASS: TestR13FPending/load (0.00s)
+    --- PASS: TestR13FPending/remove (0.00s)
+=== RUN   TestR13FSource
+=== RUN   TestR13FSource/snapshot/swap
+=== RUN   TestR13FSource/snapshot/hardlink
+=== RUN   TestR13FSource/range/swap
+=== RUN   TestR13FSource/range/hardlink
+--- PASS: TestR13FSource (0.00s)
+    --- PASS: TestR13FSource/snapshot/swap (0.00s)
+    --- PASS: TestR13FSource/snapshot/hardlink (0.00s)
+    --- PASS: TestR13FSource/range/swap (0.00s)
+    --- PASS: TestR13FSource/range/hardlink (0.00s)
+=== RUN   TestR13FProductionGuard
+--- PASS: TestR13FProductionGuard (0.03s)
+=== RUN   TestR13FManifestCallers
+=== RUN   TestR13FManifestCallers/go
+=== RUN   TestR13FManifestCallers/node
+--- PASS: TestR13FManifestCallers (0.00s)
+    --- PASS: TestR13FManifestCallers/go (0.00s)
+    --- PASS: TestR13FManifestCallers/node (0.00s)
+=== RUN   TestR13FPathRefusals
+--- PASS: TestR13FPathRefusals (0.00s)
+=== RUN   TestR13FPendingLinks
+=== RUN   TestR13FPendingLinks/parent-symlink
+=== RUN   TestR13FPendingLinks/leaf-symlink
+=== RUN   TestR13FPendingLinks/leaf-hardlink
+--- PASS: TestR13FPendingLinks (0.00s)
+    --- PASS: TestR13FPendingLinks/parent-symlink (0.00s)
+    --- PASS: TestR13FPendingLinks/leaf-symlink (0.00s)
+    --- PASS: TestR13FPendingLinks/leaf-hardlink (0.00s)
+=== RUN   TestR13FPinCallSiteGuard
+--- PASS: TestR13FPinCallSiteGuard (0.02s)
+=== RUN   TestR13GRecordChange
+--- PASS: TestR13GRecordChange (0.00s)
+=== RUN   TestR13GUndoLastChange
+--- PASS: TestR13GUndoLastChange (0.00s)
+=== RUN   TestR13GListing
+=== RUN   TestR13GListing/page
+=== RUN   TestR13GListing/names
+--- PASS: TestR13GListing (0.00s)
+    --- PASS: TestR13GListing/page (0.00s)
+    --- PASS: TestR13GListing/names (0.00s)
+=== RUN   TestR13GOpenBeneath
+--- PASS: TestR13GOpenBeneath (0.00s)
+=== RUN   TestR13GWriteBeneath
+--- PASS: TestR13GWriteBeneath (0.00s)
+=== RUN   TestR13GDeleteBeneath
+--- PASS: TestR13GDeleteBeneath (0.00s)
+=== RUN   TestR13GWrapperSymbolsRemoved
+--- PASS: TestR13GWrapperSymbolsRemoved (0.04s)
+=== RUN   TestR13HLaunchManifestRead
+--- PASS: TestR13HLaunchManifestRead (0.00s)
+=== RUN   TestR13HNewFileToolsKeepsPin
+--- PASS: TestR13HNewFileToolsKeepsPin (0.00s)
+=== RUN   TestR13HAssignedIORemoved
+--- PASS: TestR13HAssignedIORemoved (0.01s)
+=== RUN   TestFileToolsRefuseEscapes
+--- PASS: TestFileToolsRefuseEscapes (0.00s)
+=== RUN   TestFileToolsAtomicWriteAndLimits
+--- PASS: TestFileToolsAtomicWriteAndLimits (0.00s)
+=== RUN   TestFileToolsWorkspacesAreSeparate
+--- PASS: TestFileToolsWorkspacesAreSeparate (0.00s)
+=== RUN   TestAppendFileIsAtomicAndBackedUp
+--- PASS: TestAppendFileIsAtomicAndBackedUp (0.00s)
+=== RUN   TestGPUWarmingMessageShown
+--- PASS: TestGPUWarmingMessageShown (0.00s)
+=== RUN   TestHookReleaseDefaultsNeverSelectPythonOrCloudRun
+--- PASS: TestHookReleaseDefaultsNeverSelectPythonOrCloudRun (0.00s)
+=== RUN   TestHookReleaseUsesRemoteLedgerWithoutDesktopSigningSecret
+--- PASS: TestHookReleaseUsesRemoteLedgerWithoutDesktopSigningSecret (0.01s)
+=== RUN   TestHookReleaseDisablesPythonAccountOperationsAndForm
+--- PASS: TestHookReleaseDisablesPythonAccountOperationsAndForm (0.00s)
+=== RUN   TestHookReleaseLicenseURLOverrideDoesNotChangeModelEndpoint
+--- PASS: TestHookReleaseLicenseURLOverrideDoesNotChangeModelEndpoint (0.00s)
+=== RUN   TestHookReleaseColdStartIsNotSuccessAndWaits45Minutes
+--- PASS: TestHookReleaseColdStartIsNotSuccessAndWaits45Minutes (0.00s)
+=== RUN   TestJournalKeepsThePromptAndDropsTheFileBody
+--- PASS: TestJournalKeepsThePromptAndDropsTheFileBody (0.03s)
+=== RUN   TestLifeBarShowsCallLoadAndIdle
+--- PASS: TestLifeBarShowsCallLoadAndIdle (0.00s)
+=== RUN   TestLargeIndexDoesNotSummarizeShortRepairOrCrowdOutFiles
+--- PASS: TestLargeIndexDoesNotSummarizeShortRepairOrCrowdOutFiles (0.03s)
+=== RUN   TestRunIntentDoesNotMatchNounOrNegation
+--- PASS: TestRunIntentDoesNotMatchNounOrNegation (0.00s)
+=== RUN   TestStoppedProgramShowsLastExceptionAndWriterAcceptsFullOutput
+--- PASS: TestStoppedProgramShowsLastExceptionAndWriterAcceptsFullOutput (0.05s)
+=== RUN   TestLongCheckpointCorruptRecordIsPreserved
+--- PASS: TestLongCheckpointCorruptRecordIsPreserved (0.00s)
+=== RUN   TestLongCheckpointResumesOnlyFinishedChunks
+--- PASS: TestLongCheckpointResumesOnlyFinishedChunks (0.00s)
+=== RUN   TestLongCheckpointRejectsDifferentTask
+--- PASS: TestLongCheckpointRejectsDifferentTask (0.00s)
+=== RUN   TestAdmissionBoundedQueueCancelAndRelease
+--- PASS: TestAdmissionBoundedQueueCancelAndRelease (0.00s)
+=== RUN   TestAdmissionInvalidConfigFailsClosed
+--- PASS: TestAdmissionInvalidConfigFailsClosed (0.00s)
+=== RUN   TestLegacyDirectDispatchDefaultOff
+--- PASS: TestLegacyDirectDispatchDefaultOff (0.00s)
+=== RUN   TestProjectInspectionSuppliesRealPaths
+--- PASS: TestProjectInspectionSuppliesRealPaths (0.00s)
+=== RUN   TestProjectRunnerDoesNotExposeInheritedSecrets
+--- PASS: TestProjectRunnerDoesNotExposeInheritedSecrets (0.00s)
+=== RUN   TestProjectRunnerReportsInvalidAndEmptyWorkspace
+--- PASS: TestProjectRunnerReportsInvalidAndEmptyWorkspace (0.04s)
+=== RUN   TestProjectRunnerRunsConfiguredNodeTest
+--- PASS: TestProjectRunnerRunsConfiguredNodeTest (0.22s)
+=== RUN   TestProjectTimeoutKillsDescendantProcesses
+--- PASS: TestProjectTimeoutKillsDescendantProcesses (1.81s)
+=== RUN   TestPanelCancelsActualTestAndPersistsCancelledState
+--- PASS: TestPanelCancelsActualTestAndPersistsCancelledState (1.36s)
+=== RUN   TestProjectRunnerRequiresRealGoAndNodeTestEvidence
+--- PASS: TestProjectRunnerRequiresRealGoAndNodeTestEvidence (0.43s)
+=== RUN   TestProposalBatchRollsBackWhenSecondWriteFails
+--- PASS: TestProposalBatchRollsBackWhenSecondWriteFails (0.00s)
+=== RUN   TestProposalBatchDoesNotOverwriteExternalChangeDuringRollback
+--- PASS: TestProposalBatchDoesNotOverwriteExternalChangeDuringRollback (0.00s)
+=== RUN   TestProposalBatchSuccessAndPreflight
+--- PASS: TestProposalBatchSuccessAndPreflight (0.00s)
+=== RUN   TestSyntaxFailurePreventsEntireMultiFileCommit
+--- PASS: TestSyntaxFailurePreventsEntireMultiFileCommit (0.02s)
+=== RUN   TestProposalReviewBeforeApplyAndRestart
+--- PASS: TestProposalReviewBeforeApplyAndRestart (0.00s)
+=== RUN   TestProposalRejectsFileChangedAfterReview
+--- PASS: TestProposalRejectsFileChangedAfterReview (0.00s)
+=== RUN   TestProposalRejectsReadDirectiveInFileBody
+--- PASS: TestProposalRejectsReadDirectiveInFileBody (0.00s)
+=== RUN   TestProposalStopsFileAtEndMarker
+--- PASS: TestProposalStopsFileAtEndMarker (0.00s)
+=== RUN   TestRelevantProjectPathsPrioritizesTask
+--- PASS: TestRelevantProjectPathsPrioritizesTask (0.00s)
+=== RUN   TestPyCompileRunsIsolated
+--- PASS: TestPyCompileRunsIsolated (0.07s)
+=== RUN   TestReaPinnedVersionNoLatest
+--- PASS: TestReaPinnedVersionNoLatest (0.00s)
+=== RUN   TestReaRunsThroughSafeExec
+--- PASS: TestReaRunsThroughSafeExec (0.01s)
+=== RUN   TestREAStaysInsideTheFolder
+--- PASS: TestREAStaysInsideTheFolder (0.00s)
+=== RUN   TestPanelRunsREAWithoutTheModel
+--- PASS: TestPanelRunsREAWithoutTheModel (0.01s)
+=== RUN   TestOfficialREAInspectsOwnedFile
+    rea_test.go:88: opt-in external npm REA integration
+--- SKIP: TestOfficialREAInspectsOwnedFile (0.00s)
+=== RUN   TestRepairRequestListsActualPaths
+--- PASS: TestRepairRequestListsActualPaths (0.00s)
+=== RUN   TestRepairAcceptsOnlyListedBareFilePaths
+--- PASS: TestRepairAcceptsOnlyListedBareFilePaths (0.00s)
+=== RUN   TestWorkspaceCountDoesNotCountTruncationMarker
+--- PASS: TestWorkspaceCountDoesNotCountTruncationMarker (0.00s)
+=== RUN   TestRepairDoesNotApplyAnUnreadProject
+--- PASS: TestRepairDoesNotApplyAnUnreadProject (0.00s)
+=== RUN   TestRepairFollowupResetsProgress
+--- PASS: TestRepairFollowupResetsProgress (0.00s)
+=== RUN   TestRepairBatchRejectsUnreadTargetWithoutPartialWrite
+--- PASS: TestRepairBatchRejectsUnreadTargetWithoutPartialWrite (0.00s)
+=== RUN   TestMissingPythonIsUnverifiedNotASyntaxError
+--- PASS: TestMissingPythonIsUnverifiedNotASyntaxError (0.00s)
+=== RUN   TestPartialReadDoesNotAuthorizeOverwrite
+--- PASS: TestPartialReadDoesNotAuthorizeOverwrite (0.01s)
+=== RUN   TestCompletionWordDoesNotMakeNewProjectARepair
+--- PASS: TestCompletionWordDoesNotMakeNewProjectARepair (0.00s)
+=== RUN   TestCompletionFeatureIsNotProjectRepair
+--- PASS: TestCompletionFeatureIsNotProjectRepair (0.00s)
+=== RUN   TestRepairLoopFixesBrokenGoProjectE2E
+--- PASS: TestRepairLoopFixesBrokenGoProjectE2E (0.47s)
+=== RUN   TestRepairLoopStopsAtBudget
+--- PASS: TestRepairLoopStopsAtBudget (0.11s)
+=== RUN   TestRepairLoopRefusesEscapeUnapprovedAndBadJSON
+--- PASS: TestRepairLoopRefusesEscapeUnapprovedAndBadJSON (0.11s)
+=== RUN   TestRepairLoopCancellation
+--- PASS: TestRepairLoopCancellation (1.50s)
+=== RUN   TestRepairLoopRefusesRedirects
+=== RUN   TestRepairLoopRefusesRedirects/default_client
+=== RUN   TestRepairLoopRefusesRedirects/caller_client
+--- PASS: TestRepairLoopRefusesRedirects (0.00s)
+    --- PASS: TestRepairLoopRefusesRedirects/default_client (0.00s)
+    --- PASS: TestRepairLoopRefusesRedirects/caller_client (0.00s)
+=== RUN   TestReviewH3AbsoluteFakeBinaryRejected
+--- PASS: TestReviewH3AbsoluteFakeBinaryRejected (0.01s)
+=== RUN   TestReviewH2TerminalRejectsExecFlags
+--- PASS: TestReviewH2TerminalRejectsExecFlags (0.00s)
+=== RUN   TestReviewH1VenvProbeDoesNotLeak
+--- PASS: TestReviewH1VenvProbeDoesNotLeak (0.08s)
+=== RUN   TestReviewM1SetsidGrandchildKilled
+--- PASS: TestReviewM1SetsidGrandchildKilled (1.64s)
+=== RUN   TestReviewM4HardlinkReadRejected
+--- PASS: TestReviewM4HardlinkReadRejected (0.00s)
+=== RUN   TestReviewTestsPathHasLimits
+--- PASS: TestReviewTestsPathHasLimits (0.16s)
+=== RUN   TestReviewEditorRejectsHardlink
+--- PASS: TestReviewEditorRejectsHardlink (0.00s)
+=== RUN   TestReviewSymlinkSwapRaceNoEscape
+--- PASS: TestReviewSymlinkSwapRaceNoEscape (2.00s)
+=== RUN   TestReviewM5TamperedTaskStateNeedsApproval
+--- PASS: TestReviewM5TamperedTaskStateNeedsApproval (0.00s)
+=== RUN   TestReviewWindowsPathFormsRejected
+--- PASS: TestReviewWindowsPathFormsRejected (0.00s)
+=== RUN   TestReviewNodeArgAllowlist
+--- PASS: TestReviewNodeArgAllowlist (0.00s)
+=== RUN   TestPanelRootSwapWriteDelete
+=== RUN   TestPanelRootSwapWriteDelete/write
+    review_root_swap_linux_test.go:74: attempts=13972 success=8525 swaps=290152
+=== RUN   TestPanelRootSwapWriteDelete/delete
+    review_root_swap_linux_test.go:74: attempts=31412 success=1 swaps=417697
+--- PASS: TestPanelRootSwapWriteDelete (8.00s)
+    --- PASS: TestPanelRootSwapWriteDelete/write (4.00s)
+    --- PASS: TestPanelRootSwapWriteDelete/delete (4.00s)
+=== RUN   TestReviewWriteRaceNoEscapeNoTempLeak
+--- PASS: TestReviewWriteRaceNoEscapeNoTempLeak (10.00s)
+=== RUN   TestReviewDeleteRaceNoEscape
+--- PASS: TestReviewDeleteRaceNoEscape (3.00s)
+=== RUN   TestReviewWriteFailureCleansTemp
+--- PASS: TestReviewWriteFailureCleansTemp (0.00s)
+=== RUN   TestSafeExecRejectsNonAllowlistedBinary
+--- PASS: TestSafeExecRejectsNonAllowlistedBinary (0.00s)
+=== RUN   TestSafeExecCwdLockBlocksDotDotAndSymlink
+--- PASS: TestSafeExecCwdLockBlocksDotDotAndSymlink (0.00s)
+=== RUN   TestSafeExecEnvDoesNotLeakSecrets
+--- PASS: TestSafeExecEnvDoesNotLeakSecrets (0.01s)
+=== RUN   TestRunPathDoesNotLeakSecretsToProgram
+--- PASS: TestRunPathDoesNotLeakSecretsToProgram (0.01s)
+=== RUN   TestSafeExecSeparateStreamsAndCap
+--- PASS: TestSafeExecSeparateStreamsAndCap (0.01s)
+=== RUN   TestSafeExecStartFailureIsReported
+--- PASS: TestSafeExecStartFailureIsReported (0.00s)
+=== RUN   TestRunLogNotWrittenWhenProgramDidNotStart
+--- PASS: TestRunLogNotWrittenWhenProgramDidNotStart (0.00s)
+=== RUN   TestSafeExecTimeoutKillsProcessGroup
+--- PASS: TestSafeExecTimeoutKillsProcessGroup (1.53s)
+=== RUN   TestSafeExecAppliesLinuxRlimits
+--- PASS: TestSafeExecAppliesLinuxRlimits (0.31s)
+=== RUN   TestSingleExplicitTargetRejectsWrongFileProposal
+--- PASS: TestSingleExplicitTargetRejectsWrongFileProposal (0.00s)
+=== RUN   TestStreamReaderReadsThroughDone
+--- PASS: TestStreamReaderReadsThroughDone (0.00s)
+=== RUN   TestPostCompletionOmitsMaxTokensWhenUnset
+--- PASS: TestPostCompletionOmitsMaxTokensWhenUnset (0.00s)
+=== RUN   TestPostCompletionSendsPositiveMaxTokens
+--- PASS: TestPostCompletionSendsPositiveMaxTokens (0.00s)
+=== RUN   TestRepairReadPhaseHasSmallBudget
+--- PASS: TestRepairReadPhaseHasSmallBudget (0.00s)
+=== RUN   TestRepairRequestsJSONResponseFormatWithoutForcingChat
+--- PASS: TestRepairRequestsJSONResponseFormatWithoutForcingChat (0.00s)
+=== RUN   TestIncompleteStreamDoesNotSucceed
+--- PASS: TestIncompleteStreamDoesNotSucceed (0.00s)
+=== RUN   TestCompletedStreamIsAccepted
+--- PASS: TestCompletedStreamIsAccepted (0.00s)
+=== RUN   TestMeteredStreamRequiresTerminalAndMatchesRequestID
+=== RUN   TestMeteredStreamRequiresTerminalAndMatchesRequestID/missing-terminal
+=== RUN   TestMeteredStreamRequiresTerminalAndMatchesRequestID/wrong-id
+=== RUN   TestMeteredStreamRequiresTerminalAndMatchesRequestID/complete
+--- PASS: TestMeteredStreamRequiresTerminalAndMatchesRequestID (0.00s)
+    --- PASS: TestMeteredStreamRequiresTerminalAndMatchesRequestID/missing-terminal (0.00s)
+    --- PASS: TestMeteredStreamRequiresTerminalAndMatchesRequestID/wrong-id (0.00s)
+    --- PASS: TestMeteredStreamRequiresTerminalAndMatchesRequestID/complete (0.00s)
+=== RUN   TestSubmittedRequestWithoutResponseIsNotRetried
+--- PASS: TestSubmittedRequestWithoutResponseIsNotRetried (0.00s)
+=== RUN   TestStudioTracksProjectsRepoAndPlugins
+--- PASS: TestStudioTracksProjectsRepoAndPlugins (0.04s)
+=== RUN   TestRepairWithoutFileProposalIsNotMarkedCompleted
+--- PASS: TestRepairWithoutFileProposalIsNotMarkedCompleted (0.00s)
+=== RUN   TestTaskHistoryPersistsUniqueIDsAndStatus
+--- PASS: TestTaskHistoryPersistsUniqueIDsAndStatus (0.00s)
+=== RUN   TestTaskHistoryRejectsSymlinkDirectory
+--- PASS: TestTaskHistoryRejectsSymlinkDirectory (0.00s)
+=== RUN   TestTaskHistoryTracksProposalUntilApplied
+--- PASS: TestTaskHistoryTracksProposalUntilApplied (0.00s)
+=== RUN   TestTaskStateCrashChild
+    task_state_test.go:36: yalnız çökme simülasyonu alt süreci
+--- SKIP: TestTaskStateCrashChild (0.00s)
+=== RUN   TestTaskStateResumeAfterCrashMidApply
+--- PASS: TestTaskStateResumeAfterCrashMidApply (0.44s)
+=== RUN   TestTaskStateUncertainModelCallNotReplayed
+--- PASS: TestTaskStateUncertainModelCallNotReplayed (0.39s)
+=== RUN   TestTaskStateCorruptFileIsPreserved
+--- PASS: TestTaskStateCorruptFileIsPreserved (0.00s)
+=== RUN   TestTerminalGUIActionReturnsRealExitCode
+--- PASS: TestTerminalGUIActionReturnsRealExitCode (0.01s)
+=== RUN   TestTerminalRealOutputExitTimeoutCancelAndIsolation
+=== RUN   TestTerminalRealOutputExitTimeoutCancelAndIsolation/exit
+=== RUN   TestTerminalRealOutputExitTimeoutCancelAndIsolation/timeout
+=== RUN   TestTerminalRealOutputExitTimeoutCancelAndIsolation/cancel
+--- PASS: TestTerminalRealOutputExitTimeoutCancelAndIsolation (0.18s)
+    --- PASS: TestTerminalRealOutputExitTimeoutCancelAndIsolation/exit (0.01s)
+    --- PASS: TestTerminalRealOutputExitTimeoutCancelAndIsolation/timeout (0.11s)
+    --- PASS: TestTerminalRealOutputExitTimeoutCancelAndIsolation/cancel (0.06s)
+=== RUN   TestTerminalRejectsShellEscapeAndMissingRuntime
+--- PASS: TestTerminalRejectsShellEscapeAndMissingRuntime (0.00s)
+=== RUN   TestGoLaunchDetection
+--- PASS: TestGoLaunchDetection (0.00s)
+=== RUN   TestTransactionSurvivesProcessExit
+--- PASS: TestTransactionSurvivesProcessExit (0.01s)
+=== RUN   TestRecoverInterruptedProposal
+--- PASS: TestRecoverInterruptedProposal (0.00s)
+=== RUN   TestRecoveryDoesNotOverwriteExternalEdits
+--- PASS: TestRecoveryDoesNotOverwriteExternalEdits (0.00s)
+=== RUN   TestModelAvailabilityRequiresMatchingModel
+--- PASS: TestModelAvailabilityRequiresMatchingModel (0.00s)
+=== RUN   TestTunnelClaimDoesNotStartTwice
+--- PASS: TestTunnelClaimDoesNotStartTwice (0.00s)
+=== RUN   TestTunnelUsesRequestedLocalPort
+--- PASS: TestTunnelUsesRequestedLocalPort (0.00s)
+=== RUN   TestTunnelRequiresReadyModelAndDoesNotFollowRedirects
+--- PASS: TestTunnelRequiresReadyModelAndDoesNotFollowRedirects (0.00s)
+=== RUN   TestCloudCommandQuotesPathAndPort
+--- PASS: TestCloudCommandQuotesPathAndPort (0.00s)
+=== RUN   TestModelReadinessWaitTimeoutCancelAndLoading
+--- PASS: TestModelReadinessWaitTimeoutCancelAndLoading (0.03s)
+=== RUN   TestModelReadinessBoundsHungHTTPWithoutClientTimeout
+--- PASS: TestModelReadinessBoundsHungHTTPWithoutClientTimeout (0.03s)
+=== RUN   TestModelReadinessLoadedAndSSHFailureOptions
+--- PASS: TestModelReadinessLoadedAndSSHFailureOptions (0.00s)
+=== RUN   TestProjectRequestIncludesWorkspacePaths
+--- PASS: TestProjectRequestIncludesWorkspacePaths (0.00s)
+=== RUN   TestExamplePathsAreNotCreated
+--- PASS: TestExamplePathsAreNotCreated (0.00s)
+=== RUN   TestFileToolsRefuseSiblingWorkspace
+--- PASS: TestFileToolsRefuseSiblingWorkspace (0.00s)
+=== RUN   TestSafeExecEnvDoesNotExposeWorkspaceRoots
+--- PASS: TestSafeExecEnvDoesNotExposeWorkspaceRoots (0.00s)
+=== RUN   TestDongu6_WriteAdminCredentials
+    zz_bootstrap_admin_main_test.go:13: set US_WRITE_ADMIN=1
+--- SKIP: TestDongu6_WriteAdminCredentials (0.00s)
+=== RUN   TestAttachEnforcesDot12Capacity
+--- PASS: TestAttachEnforcesDot12Capacity (0.01s)
+=== RUN   TestAttachEnforcesTotalBudget
+--- PASS: TestAttachEnforcesTotalBudget (0.01s)
+=== RUN   TestCodeIntel_GoASTAndJSPythonSymbols
+--- PASS: TestCodeIntel_GoASTAndJSPythonSymbols (0.00s)
+=== RUN   TestCodeIntel_RejectsRefusedFolderAndSymlinks
+--- PASS: TestCodeIntel_RejectsRefusedFolderAndSymlinks (0.00s)
+=== RUN   TestCodeIntel_PackRelevantContextRespectsBudgetAndUTF8
+--- PASS: TestCodeIntel_PackRelevantContextRespectsBudgetAndUTF8 (0.00s)
+=== RUN   TestCodeIntel_GUIProjectMapEndpoint
+--- PASS: TestCodeIntel_GUIProjectMapEndpoint (0.00s)
+=== RUN   TestConnStoreCRUDSelectAndPersist
+--- PASS: TestConnStoreCRUDSelectAndPersist (0.00s)
+=== RUN   TestConnProbeHTTPInitialize
+--- PASS: TestConnProbeHTTPInitialize (0.00s)
+=== RUN   TestConnRejectsNonLocalHTTP
+--- PASS: TestConnRejectsNonLocalHTTP (0.00s)
+=== RUN   TestReconstructedSecurityInsideRoot
+--- PASS: TestReconstructedSecurityInsideRoot (0.00s)
+=== RUN   TestReconstructedSecurityRefusedFolder
+--- PASS: TestReconstructedSecurityRefusedFolder (0.00s)
+=== RUN   TestReconstructedSecurityRedactLine
+--- PASS: TestReconstructedSecurityRedactLine (0.00s)
+=== RUN   TestDongu5_StartupAutoRecoversInterruptedTransaction
+--- PASS: TestDongu5_StartupAutoRecoversInterruptedTransaction (0.00s)
+=== RUN   TestDongu5_ApplyReplyFilesAtomicBatchRollbackOnFailure
+--- PASS: TestDongu5_ApplyReplyFilesAtomicBatchRollbackOnFailure (0.00s)
+=== RUN   TestDongu5_PostCompletionRejectsRedirectWithoutAuthLeak
+--- PASS: TestDongu5_PostCompletionRejectsRedirectWithoutAuthLeak (0.00s)
+=== RUN   TestDongu5_GPUWarmingAndAccountClient429_503
+--- PASS: TestDongu5_GPUWarmingAndAccountClient429_503 (0.00s)
+=== RUN   TestDongu5_DesktopToLicensesrvAccountContractEndToEnd
+--- PASS: TestDongu5_DesktopToLicensesrvAccountContractEndToEnd (10.03s)
+=== RUN   TestDongu5_OfflineGUIAndUndoRejectActions
+--- PASS: TestDongu5_OfflineGUIAndUndoRejectActions (0.04s)
+=== RUN   TestDongu6_CommercialSnapFailClosed
+--- PASS: TestDongu6_CommercialSnapFailClosed (0.00s)
+=== RUN   TestDongu6_CommercialBlocksAccountWithoutHTTPS
+--- PASS: TestDongu6_CommercialBlocksAccountWithoutHTTPS (0.00s)
+=== RUN   TestDongu6_CommercialPageMarks
+--- PASS: TestDongu6_CommercialPageMarks (0.00s)
+=== RUN   TestDongu6_AtMentionsAndSlashCommands
+--- PASS: TestDongu6_AtMentionsAndSlashCommands (0.00s)
+=== RUN   TestDongu6_BM25SearchAndRules
+--- PASS: TestDongu6_BM25SearchAndRules (0.00s)
+=== RUN   TestDongu6_SearchAPILoopback
+--- PASS: TestDongu6_SearchAPILoopback (0.00s)
+=== RUN   TestDongu6_SSESubscribePublishUnsubscribe
+--- PASS: TestDongu6_SSESubscribePublishUnsubscribe (0.00s)
+=== RUN   TestDongu6_SSEAPIForbiddenNonLoopback
+--- PASS: TestDongu6_SSEAPIForbiddenNonLoopback (0.00s)
+=== RUN   TestDongu6_CheckpointsAndHunks
+--- PASS: TestDongu6_CheckpointsAndHunks (0.00s)
+=== RUN   TestDongu6_MCPPolicyAndCheckers
+--- PASS: TestDongu6_MCPPolicyAndCheckers (0.00s)
+=== RUN   TestDongu6_GitPanelSafePaths
+--- PASS: TestDongu6_GitPanelSafePaths (0.00s)
+=== RUN   TestDongu6_ChatCompressAndCredits
+--- PASS: TestDongu6_ChatCompressAndCredits (0.00s)
+=== RUN   TestDongu6_CancelScope
+--- PASS: TestDongu6_CancelScope (0.00s)
+=== RUN   TestDongu6_SSEHubRace
+--- PASS: TestDongu6_SSEHubRace (0.00s)
+=== RUN   TestDongu6_AutocompleteAt
+--- PASS: TestDongu6_AutocompleteAt (0.00s)
+=== RUN   TestNormalizeFileMarkerLine
+--- PASS: TestNormalizeFileMarkerLine (0.00s)
+=== RUN   TestReplyHasFileBlocksFromHTMLComment
+--- PASS: TestReplyHasFileBlocksFromHTMLComment (0.00s)
+=== RUN   TestDongu6_BootstrapLocalAdminAndLogin
+--- PASS: TestDongu6_BootstrapLocalAdminAndLogin (0.06s)
+=== RUN   TestDongu6_PersistentAdminSurvivesRootChange
+--- PASS: TestDongu6_PersistentAdminSurvivesRootChange (0.03s)
+=== RUN   TestDongu6_FirstRegisterIsAdminViaAct
+--- PASS: TestDongu6_FirstRegisterIsAdminViaAct (0.03s)
+=== RUN   TestDongu6_OnlineSyncSkippedOnLoopback
+--- PASS: TestDongu6_OnlineSyncSkippedOnLoopback (0.00s)
+=== RUN   TestDongu6_HookStillBlocksAccountOps
+--- PASS: TestDongu6_HookStillBlocksAccountOps (0.00s)
+=== RUN   TestDongu6_ParseStudioMode
+--- PASS: TestDongu6_ParseStudioMode (0.00s)
+=== RUN   TestDongu6_AskModeBlocksWritesAndMutatingCommands
+--- PASS: TestDongu6_AskModeBlocksWritesAndMutatingCommands (0.00s)
+=== RUN   TestDongu6_PlanThenApplyHandsOffToAgent
+--- PASS: TestDongu6_PlanThenApplyHandsOffToAgent (0.00s)
+=== RUN   TestDongu6_DebugHypothesesFromSymptom
+--- PASS: TestDongu6_DebugHypothesesFromSymptom (0.00s)
+=== RUN   TestDongu6_AgentLoopAskFailsClosed
+--- PASS: TestDongu6_AgentLoopAskFailsClosed (0.00s)
+=== RUN   TestDongu6_AgentLoopRepairAndCancel
+--- PASS: TestDongu6_AgentLoopRepairAndCancel (0.00s)
+=== RUN   TestDongu6_AgentLoopUnboundModelNoStub
+--- PASS: TestDongu6_AgentLoopUnboundModelNoStub (0.00s)
+=== RUN   TestDongu6_ModeGuardConcurrentSet
+--- PASS: TestDongu6_ModeGuardConcurrentSet (0.00s)
+=== RUN   TestDongu6_REAPromptTurkishAndOffline
+--- PASS: TestDongu6_REAPromptTurkishAndOffline (0.00s)
+=== RUN   TestDongu6_REAActOpUsesOpenPath
+--- PASS: TestDongu6_REAActOpUsesOpenPath (0.00s)
+=== RUN   TestDongu6_TurkdiniTrialScaffoldAndServe
+--- PASS: TestDongu6_TurkdiniTrialScaffoldAndServe (0.51s)
+=== RUN   TestDongu6_AskBlocksTrialBuild
+--- PASS: TestDongu6_AskBlocksTrialBuild (0.00s)
+=== RUN   TestDongu7_AskModeReturns403ForMutatingOps
+--- PASS: TestDongu7_AskModeReturns403ForMutatingOps (0.00s)
+=== RUN   TestDongu7_CheckpointPathTraversalRejected
+--- PASS: TestDongu7_CheckpointPathTraversalRejected (0.00s)
+=== RUN   TestDongu7_HunkSearchMustMatchExactlyOnce
+--- PASS: TestDongu7_HunkSearchMustMatchExactlyOnce (0.00s)
+=== RUN   TestDongu7_AdminPlaintextOptInOnly
+--- PASS: TestDongu7_AdminPlaintextOptInOnly (0.03s)
+=== RUN   TestDongu7_SyncAdminOnlineDefaultClosed
+--- PASS: TestDongu7_SyncAdminOnlineDefaultClosed (0.00s)
+=== RUN   TestDongu7_WireOpsReachAPI
+--- PASS: TestDongu7_WireOpsReachAPI (0.01s)
+=== RUN   TestDongu8_AskModeBlocksTaskDosyaAndWriters
+--- PASS: TestDongu8_AskModeBlocksTaskDosyaAndWriters (0.00s)
+=== RUN   TestDongu8_CheckpointRestoreAtomicRollback
+--- PASS: TestDongu8_CheckpointRestoreAtomicRollback (0.00s)
+=== RUN   TestDongu8_InlinePlanAgentDebugRealModelE2E
+--- PASS: TestDongu8_InlinePlanAgentDebugRealModelE2E (0.01s)
+=== RUN   TestDongu8_InlineUnboundModelNoStub
+--- PASS: TestDongu8_InlineUnboundModelNoStub (0.00s)
+=== RUN   TestDongu8_DiffViewDoesNotOverwriteOpenText
+--- PASS: TestDongu8_DiffViewDoesNotOverwriteOpenText (0.00s)
+=== RUN   TestDongu8_ContextPackInjectsAtRefs
+--- PASS: TestDongu8_ContextPackInjectsAtRefs (0.00s)
+=== RUN   TestDongu8_MultiHunkSequentialApply
+--- PASS: TestDongu8_MultiHunkSequentialApply (0.00s)
+=== RUN   TestDongu8_MCPHandshakePermissionKeyRace
+--- PASS: TestDongu8_MCPHandshakePermissionKeyRace (0.08s)
+=== RUN   TestDongu8_CancelScopeStopsTerminal
+--- PASS: TestDongu8_CancelScopeStopsTerminal (0.05s)
+=== RUN   TestDongu8_ChatTabsPersist
+--- PASS: TestDongu8_ChatTabsPersist (0.00s)
+=== RUN   TestDongu8_NoEnvStubs
+--- PASS: TestDongu8_NoEnvStubs (0.00s)
+=== RUN   TestSandboxRejectsOutsideRootAndUnknownBin
+--- PASS: TestSandboxRejectsOutsideRootAndUnknownBin (0.00s)
+=== RUN   TestSandboxRunGoVersion
+--- PASS: TestSandboxRunGoVersion (0.00s)
+=== RUN   TestDongu6_WriteTurkdiniIntoWorktree
+    zz_scaffold_turkdini_main_test.go:12: set US_WRITE_TURKDINI=1 to materialize trials/turkdini-com
+--- SKIP: TestDongu6_WriteTurkdiniIntoWorktree (0.00s)
+PASS
+ok  	kiyas	47.898s
+=== RUN   TestWebhookRoutesAreTopicBound
+--- PASS: TestWebhookRoutesAreTopicBound (0.00s)
+=== RUN   TestSMTPDisabledDoesNotAttemptOrExhaustOutbox
+--- PASS: TestSMTPDisabledDoesNotAttemptOrExhaustOutbox (0.00s)
+=== RUN   TestPlansFilePrecedenceAndFailClosed
+--- PASS: TestPlansFilePrecedenceAndFailClosed (0.00s)
+=== RUN   TestModelRoutesAreLicenseProtected
+--- PASS: TestModelRoutesAreLicenseProtected (0.00s)
+=== RUN   TestWakeBuiltInDefaultsAndDisable
+--- PASS: TestWakeBuiltInDefaultsAndDisable (0.00s)
+=== RUN   TestWakeInjectedURLsStayLocal
+--- PASS: TestWakeInjectedURLsStayLocal (0.00s)
+=== RUN   TestDongu5_HookMuxExposesAccountRequests
+--- PASS: TestDongu5_HookMuxExposesAccountRequests (3.23s)
+=== RUN   TestHookImageRouteDefaultPending503AndOptionAIntegration
+--- PASS: TestHookImageRouteDefaultPending503AndOptionAIntegration (0.01s)
+=== RUN   TestSteering_ShopDomainEnvEnforcedInHookConfig
+--- PASS: TestSteering_ShopDomainEnvEnforcedInHookConfig (0.00s)
+PASS
+ok  	kiyas/cmd/us-license-hook	4.271s
+=== RUN   TestTariffPendingFailsClosedNoReservationNoEngine
+--- PASS: TestTariffPendingFailsClosedNoReservationNoEngine (0.00s)
+=== RUN   TestNilRatesAlsoFailClosed
+--- PASS: TestNilRatesAlsoFailClosed (0.00s)
+=== RUN   TestUsePlanTemporary403
+--- PASS: TestUsePlanTemporary403 (0.00s)
+=== RUN   TestAuthAndEntitlement
+--- PASS: TestAuthAndEntitlement (0.00s)
+=== RUN   TestStrictValidation
+--- PASS: TestStrictValidation (0.00s)
+=== RUN   TestAsyncAcceptPollAndCommit
+--- PASS: TestAsyncAcceptPollAndCommit (0.00s)
+=== RUN   TestFailedGenerationRefundsIdempotently
+--- PASS: TestFailedGenerationRefundsIdempotently (0.00s)
+=== RUN   TestPartialCommitsOnlyProduced
+--- PASS: TestPartialCommitsOnlyProduced (0.00s)
+=== RUN   TestIdempotencyKeyReuseConflict
+--- PASS: TestIdempotencyKeyReuseConflict (0.00s)
+=== RUN   TestSchnellBlockedAndNoFallback
+--- PASS: TestSchnellBlockedAndNoFallback (0.00s)
+=== RUN   TestDefaultAdmissionIsClosed
+--- PASS: TestDefaultAdmissionIsClosed (0.00s)
+=== RUN   TestInsufficientCreditDoesNotShrinkN
+--- PASS: TestInsufficientCreditDoesNotShrinkN (0.00s)
+=== RUN   TestPollIsOwnerScoped
+--- PASS: TestPollIsOwnerScoped (0.00s)
+=== RUN   TestConcurrentSameKeySingleReservation
+--- PASS: TestConcurrentSameKeySingleReservation (0.01s)
+=== RUN   TestLicensesrvLedgerPendingTariffFailClosed
+--- PASS: TestLicensesrvLedgerPendingTariffFailClosed (0.00s)
+=== RUN   TestLicensesrvLedgerUsePlanRejected403
+--- PASS: TestLicensesrvLedgerUsePlanRejected403 (0.00s)
+=== RUN   TestLicensesrvLedgerReserveSettlePartialAndIdempotentRefund
+--- PASS: TestLicensesrvLedgerReserveSettlePartialAndIdempotentRefund (0.01s)
+=== RUN   TestPersistentJobStoreSurvivesRestart
+--- PASS: TestPersistentJobStoreSurvivesRestart (0.00s)
+=== RUN   TestSteering_PersistentJobStoreNeverWritesRawBearerTokenToDisk
+--- PASS: TestSteering_PersistentJobStoreNeverWritesRawBearerTokenToDisk (0.00s)
+=== RUN   TestSteering_NilRatesReturns503TariffPendingNoPanic
+--- PASS: TestSteering_NilRatesReturns503TariffPendingNoPanic (0.00s)
+=== RUN   TestOptionA1CreditRatesMatrix
+--- PASS: TestOptionA1CreditRatesMatrix (0.00s)
+=== RUN   TestRatesFromEnvFailClosedDefault
+--- PASS: TestRatesFromEnvFailClosedDefault (0.00s)
+=== RUN   TestOptionAEndToEndSubReserveSettleRefundAndRejects
+--- PASS: TestOptionAEndToEndSubReserveSettleRefundAndRejects (0.03s)
+PASS
+ok  	kiyas/imagegate	1.082s
+=== RUN   TestAPIRegressionLedgerBalanceReserveCommitRelease
+--- PASS: TestAPIRegressionLedgerBalanceReserveCommitRelease (0.00s)
+=== RUN   TestAPIRegressionInsufficientCreditAndIdempotentSettle
+--- PASS: TestAPIRegressionInsufficientCreditAndIdempotentSettle (0.00s)
+=== RUN   TestAPIRegressionConcurrentLastCreditNoDoubleSpend
+--- PASS: TestAPIRegressionConcurrentLastCreditNoDoubleSpend (0.01s)
+=== RUN   TestAPIRegressionAccountBalanceAggregatesOwnedLicenses
+--- PASS: TestAPIRegressionAccountBalanceAggregatesOwnedLicenses (3.31s)
+=== RUN   TestAPIRegressionCreditHTTPStatusContract
+--- PASS: TestAPIRegressionCreditHTTPStatusContract (0.00s)
+=== RUN   TestAPIRegressionAccountSessionCreditStatus
+--- PASS: TestAPIRegressionAccountSessionCreditStatus (0.03s)
+=== RUN   TestBcryptThirdLoginWaitsThen503
+--- PASS: TestBcryptThirdLoginWaitsThen503 (11.14s)
+=== RUN   TestBcryptCancelledContextDoesNoWork
+--- PASS: TestBcryptCancelledContextDoesNoWork (6.78s)
+=== RUN   TestBcryptUnknownUserTimingAndBodyMatchKnownWrongPassword
+--- PASS: TestBcryptUnknownUserTimingAndBodyMatchKnownWrongPassword (52.69s)
+=== RUN   TestBcryptCost12HashesStillVerifyNoRehash
+--- PASS: TestBcryptCost12HashesStillVerifyNoRehash (9.83s)
+=== RUN   TestBcryptTimeoutBranchInjectedWait
+--- PASS: TestBcryptTimeoutBranchInjectedWait (6.63s)
+=== RUN   TestCreditStatusReadOnlyScopedAndPrivate
+--- PASS: TestCreditStatusReadOnlyScopedAndPrivate (0.00s)
+=== RUN   TestCreditStatusIsGETAndRequiresLicense
+--- PASS: TestCreditStatusIsGETAndRequiresLicense (0.00s)
+=== RUN   TestParsePlansBothExportSchemas
+--- PASS: TestParsePlansBothExportSchemas (0.00s)
+=== RUN   TestCreditHTTPAuthorizationAndIdempotentSettlement
+--- PASS: TestCreditHTTPAuthorizationAndIdempotentSettlement (0.00s)
+=== RUN   TestCreditConcurrentLastCreditExpiryAndPersistenceFailure
+--- PASS: TestCreditConcurrentLastCreditExpiryAndPersistenceFailure (0.01s)
+=== RUN   TestNonLoopbackPinRequiredUnlessExplicitSystemCA
+--- PASS: TestNonLoopbackPinRequiredUnlessExplicitSystemCA (0.00s)
+=== RUN   TestPEMPinsUseNormalTLSAndWrongPinsFail
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:44453 path=/a100/status status=200 pin_ok=yes duration_ms=16 level=INFO method=GET err=-
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:44453 path=/a100/status status=200 pin_ok=yes duration_ms=14 level=INFO method=GET err=-
+2026/12/18 04:19:11 http: TLS handshake error from 127.0.0.1:49636: remote error: tls: bad certificate
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:44453 path=/a100/status status=0 pin_ok=no duration_ms=13 level=INFO method=GET err=unreachable
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:44453 path=/a100/status status=0 pin_ok=no duration_ms=0 level=INFO method=GET err=pin_spki_unsupported
+--- PASS: TestPEMPinsUseNormalTLSAndWrongPinsFail (0.05s)
+=== RUN   TestMissingPinNoWakeAndGenericResponse
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:44201 path=/a100/start status=0 pin_ok=no duration_ms=0 level=INFO method=POST err=pin_unreadable
+2026/12/18 04:19:11 gpu wake: failed (wake_pin_unreadable)
+--- PASS: TestMissingPinNoWakeAndGenericResponse (0.01s)
+=== RUN   TestGPUPinSPKIAndPEMAndRotation
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:38661 path=/a100/status status=200 pin_ok=yes duration_ms=13 level=INFO method=GET err=-
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:38661 path=/a100/status status=0 pin_ok=no duration_ms=0 level=INFO method=GET err=pin_spki_unsupported
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:38661 path=/a100/status status=0 pin_ok=no duration_ms=0 level=INFO method=GET err=pin_spki_unsupported
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:38661 path=/a100/status status=0 pin_ok=no duration_ms=0 level=INFO method=GET err=pin_spki_unsupported
+--- PASS: TestGPUPinSPKIAndPEMAndRotation (0.02s)
+=== RUN   TestGPUPinMismatchMissingAndSystemCA
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:39567 path=/a100/status status=0 pin_ok=no duration_ms=0 level=INFO method=GET err=pin_spki_unsupported
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:39567 path=/a100/start status=0 pin_ok=no duration_ms=0 level=INFO method=POST err=pin_spki_unsupported
+2026/12/18 04:19:11 gpu wake: failed (wake_pin_spki_unsupported)
+2026/12/18 04:19:11 gpu_wake scheme=https host=127.0.0.1:39567 path=/a100/start status=0 pin_ok=no duration_ms=0 level=INFO method=POST err=pin_unreadable
+2026/12/18 04:19:11 gpu wake: failed (wake_pin_unreadable)
+2026/12/18 04:19:12 gpu_wake scheme=https host=127.0.0.1:39567 path=/a100/status status=0 pin_ok=n/a(system-ca) duration_ms=82 level=INFO method=GET err=unreachable
+2026/12/18 04:19:12 http: TLS handshake error from 127.0.0.1:50678: remote error: tls: bad certificate
+--- PASS: TestGPUPinMismatchMissingAndSystemCA (0.10s)
+=== RUN   TestGPUPinRedirectAndTokenNeverLogged
+--- PASS: TestGPUPinRedirectAndTokenNeverLogged (0.02s)
+=== RUN   TestGPUPinRightKeyWrongHostRejected
+2026/12/18 04:19:12 http: TLS handshake error from 127.0.0.1:39544: remote error: tls: bad certificate
+2026/12/18 04:19:12 gpu_wake scheme=https host=localhost:38433 path=/a100/status status=0 pin_ok=no duration_ms=12 level=INFO method=GET err=unreachable
+--- PASS: TestGPUPinRightKeyWrongHostRejected (0.01s)
+=== RUN   TestGPUWakeInfoLogLine
+--- PASS: TestGPUWakeInfoLogLine (0.02s)
+=== RUN   TestGPUWakeHTTPAllowlist
+--- PASS: TestGPUWakeHTTPAllowlist (0.00s)
+=== RUN   TestGPUWakeRedirectToOtherHostRefused
+2026/12/18 04:19:12 gpu_wake scheme=http host=127.0.0.1:45815 path=/a100/status status=302 pin_ok=n/a(http) duration_ms=0 level=INFO method=GET err=-
+2026/12/18 04:19:12 gpu_wake scheme=http host=127.0.0.1:45815 path=/a100/start status=302 pin_ok=n/a(http) duration_ms=0 level=INFO method=POST err=-
+2026/12/18 04:19:12 gpu wake: failed (wake_http)
+--- PASS: TestGPUWakeRedirectToOtherHostRefused (0.01s)
+=== RUN   TestGPUWarmingBodyHidesInternalReason
+2026/12/18 04:19:12 gpu_wake scheme=http host=127.0.0.1:35287 path=/a100/status status=0 pin_ok=n/a(http) duration_ms=0 level=INFO method=GET err=token_unreadable
+2026/12/18 04:19:12 gpu_wake scheme=http host=127.0.0.1:35287 path=/a100/start status=0 pin_ok=n/a(http) duration_ms=0 level=INFO method=POST err=token_unreadable
+2026/12/18 04:19:12 gpu wake: failed (wake_token_unreadable)
+2026/12/18 04:19:12 gpu_wake scheme=http host=127.0.0.1:35287 path=/a100/status status=0 pin_ok=n/a(http) duration_ms=0 level=INFO method=GET err=token_unreadable
+--- PASS: TestGPUWarmingBodyHidesInternalReason (0.01s)
+=== RUN   TestWorkerMetadataIdlePolicyTenMinutes
+--- PASS: TestWorkerMetadataIdlePolicyTenMinutes (0.00s)
+=== RUN   TestRejectsBadHMAC
+--- PASS: TestRejectsBadHMAC (0.00s)
+=== RUN   TestPaidOrderMintsPersistsQueuesIdempotent
+--- PASS: TestPaidOrderMintsPersistsQueuesIdempotent (0.00s)
+=== RUN   TestOutboxRetryAndSend
+--- PASS: TestOutboxRetryAndSend (0.00s)
+=== RUN   TestCreditReservation
+--- PASS: TestCreditReservation (0.01s)
+=== RUN   TestRound6SSE50LicensesQueue32
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":0,"http":429,"ms":35.676,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":1,"http":200,"ms":194.093,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":2,"http":200,"ms":119.672,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":3,"http":429,"ms":44.325,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":4,"http":429,"ms":45.135,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":5,"http":429,"ms":44.366,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":6,"http":429,"ms":44.167,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":7,"http":200,"ms":692.254,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":8,"http":200,"ms":365.962,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":9,"http":200,"ms":427.659,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":10,"http":200,"ms":448.355,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":11,"http":200,"ms":308.085,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":12,"http":429,"ms":44.479,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":13,"http":200,"ms":269.284,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":14,"http":200,"ms":80.38,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":15,"http":200,"ms":327.769,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":16,"http":200,"ms":672.701,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":17,"http":200,"ms":469.42,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":18,"http":200,"ms":610.878,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":19,"http":200,"ms":548.3,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":20,"http":200,"ms":175.232,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":21,"http":200,"ms":138.633,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":22,"http":200,"ms":591.011,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":23,"http":200,"ms":212.569,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":24,"http":429,"ms":44.199,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":25,"http":200,"ms":157.056,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":26,"http":200,"ms":488.814,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":27,"http":200,"ms":288.126,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":28,"http":200,"ms":346.955,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":29,"http":429,"ms":36.636,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":30,"http":200,"ms":232.492,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":31,"http":429,"ms":35.624,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":32,"http":200,"ms":250.267,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":33,"http":200,"ms":631.602,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":34,"http":200,"ms":102.065,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":35,"http":429,"ms":36.463,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":36,"http":429,"ms":44.799,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":37,"http":429,"ms":44.407,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":38,"http":200,"ms":567.608,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":39,"http":200,"ms":407.731,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":40,"http":200,"ms":58.717,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":41,"http":429,"ms":35.534,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":42,"http":429,"ms":35.599,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":43,"http":429,"ms":34.734,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":44,"http":200,"ms":528.164,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":45,"http":429,"ms":34.863,"sse_done":false}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":46,"http":200,"ms":652.119,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":47,"http":200,"ms":508.455,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":48,"http":200,"ms":386.925,"sse_done":true}
+    load_round6_test.go:108: 50licenses_queue32 raw {"index":49,"http":429,"ms":35.63,"sse_done":false}
+    load_round6_test.go:108: METRIC 50licenses_queue32 n=50 p50_ms=194.093 p95_ms=652.119 http=map[200:33 429:17]
+    load_round6_test.go:130: PASS expected_overflow=17 unexpected_errors=0 peak_admitted=33 active_capacity=1
+--- PASS: TestRound6SSE50LicensesQueue32 (0.87s)
+=== RUN   TestRound6SingleLicenseReserveRace
+    load_round6_test.go:189: single_license_reserve_race raw {"index":0,"http":402,"ms":12.897,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":1,"http":402,"ms":12.919,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":2,"http":402,"ms":4.624,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":3,"http":402,"ms":9.127,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":4,"http":402,"ms":18.672,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":5,"http":402,"ms":19.511,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":6,"http":402,"ms":16.893,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":7,"http":402,"ms":7.273,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":8,"http":402,"ms":8.55,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":9,"http":402,"ms":16.386,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":10,"http":402,"ms":21.169,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":11,"http":402,"ms":11.177,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":12,"http":402,"ms":11.973,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":13,"http":402,"ms":16.818,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":14,"http":402,"ms":13.431,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":15,"http":402,"ms":3.788,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":16,"http":402,"ms":6.352,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":17,"http":402,"ms":10.943,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":18,"http":402,"ms":7.057,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":19,"http":402,"ms":7.601,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":20,"http":402,"ms":18.54,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":21,"http":402,"ms":19.892,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":22,"http":402,"ms":13.224,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":23,"http":402,"ms":20.413,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":24,"http":402,"ms":17.274,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":25,"http":402,"ms":15.262,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":26,"http":402,"ms":10.036,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":27,"http":402,"ms":18.467,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":28,"http":402,"ms":5.236,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":29,"http":402,"ms":16.381,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":30,"http":402,"ms":5.688,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":31,"http":402,"ms":8.184,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":32,"http":402,"ms":17.725,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":33,"http":402,"ms":20.524,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":34,"http":402,"ms":4.484,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":35,"http":402,"ms":10.57,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":36,"http":402,"ms":14.815,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":37,"http":402,"ms":9.47,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":38,"http":402,"ms":20.61,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":39,"http":402,"ms":6.583,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":40,"http":402,"ms":8.948,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":41,"http":402,"ms":4.814,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":42,"http":200,"ms":3.758,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":43,"http":402,"ms":13.863,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":44,"http":402,"ms":11.434,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":45,"http":402,"ms":15.324,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":46,"http":402,"ms":13.074,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":47,"http":402,"ms":17.426,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":48,"http":402,"ms":12.477,"sse_done":false}
+    load_round6_test.go:189: single_license_reserve_race raw {"index":49,"http":402,"ms":15.068,"sse_done":false}
+    load_round6_test.go:189: METRIC single_license_reserve_race n=50 p50_ms=12.897 p95_ms=20.524 http=map[200:1 402:49]
+    load_round6_test.go:190: PASS successes=1 expected_402=49 negative_balance=0 double_spend=0
+--- PASS: TestRound6SingleLicenseReserveRace (0.03s)
+=== RUN   TestRound6ExpiredRevokedHourlySSE
+    load_round6_test.go:226: expired_revoked_hourly raw {"index":0,"http":401,"ms":1.128,"sse_done":false}
+    load_round6_test.go:226: expired_revoked_hourly raw {"index":1,"http":401,"ms":0.345,"sse_done":false}
+    load_round6_test.go:226: expired_revoked_hourly raw {"index":2,"http":200,"ms":1103.42,"sse_done":true}
+    load_round6_test.go:226: METRIC expired_revoked_hourly n=3 p50_ms=1.128 p95_ms=1103.420 http=map[200:1 401:2]
+    load_round6_test.go:227: PASS hourly_debit=2 expected_ceil_seconds=2 expired_http=401 revoked_http=401 unexpected_errors=0
+--- PASS: TestRound6ExpiredRevokedHourlySSE (1.11s)
+=== RUN   TestAccountLimiterRotatingIPs
+--- PASS: TestAccountLimiterRotatingIPs (33.05s)
+=== RUN   TestAccountLimiterSuccessResetsAndWindow
+2026/12/18 04:19:47 account login limiter: u***@example.test locked for 15m0s after 3 failures
+--- PASS: TestAccountLimiterSuccessResetsAndWindow (0.08s)
+=== RUN   TestAccountLimiterMemoryBound
+--- PASS: TestAccountLimiterMemoryBound (0.01s)
+=== RUN   TestProxyWriteDeadlineAndFlushFailure
+--- PASS: TestProxyWriteDeadlineAndFlushFailure (0.00s)
+=== RUN   TestLicenseMailUsesOrderNameAndKeepsIDIdempotency
+--- PASS: TestLicenseMailUsesOrderNameAndKeepsIDIdempotency (0.00s)
+=== RUN   TestCreditUnitPriceMonotonic
+--- PASS: TestCreditUnitPriceMonotonic (0.00s)
+=== RUN   TestLivePlansJSON
+--- PASS: TestLivePlansJSON (0.00s)
+=== RUN   TestPrivacyOutboxNoRawKeyLogsNoEmail
+--- PASS: TestPrivacyOutboxNoRawKeyLogsNoEmail (0.00s)
+=== RUN   TestPrivacyRevokedMailMaskedKey
+--- PASS: TestPrivacyRevokedMailMaskedKey (0.00s)
+=== RUN   TestPrivacyMaskHelpers
+--- PASS: TestPrivacyMaskHelpers (0.00s)
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/500
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/501
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/502
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/503
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/504
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/599
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/malformed-json
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/incomplete-json
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/json-read-cut
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/wrong-sse-type
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/sse-cut
+2026/12/18 04:19:47 model proxy: upstream stream ended without [DONE] after finish_reason=stop; reservation released (total=1)
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/sse-malformed
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/sse-truncated
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/timeout-json
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/timeout-sse
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/connection-json
+=== RUN   TestReadinessInvalidatesEveryUpstreamFailure/connection-sse
+--- PASS: TestReadinessInvalidatesEveryUpstreamFailure (0.12s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/500 (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/501 (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/502 (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/503 (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/504 (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/599 (0.01s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/malformed-json (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/incomplete-json (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/json-read-cut (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/wrong-sse-type (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/sse-cut (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/sse-malformed (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/sse-truncated (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/timeout-json (0.03s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/timeout-sse (0.03s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/connection-json (0.00s)
+    --- PASS: TestReadinessInvalidatesEveryUpstreamFailure/connection-sse (0.00s)
+=== RUN   TestMetadataFailureInvalidatesReadiness
+=== RUN   TestMetadataFailureInvalidatesReadiness/upstream_failed
+=== RUN   TestMetadataFailureInvalidatesReadiness/{
+--- PASS: TestMetadataFailureInvalidatesReadiness (0.00s)
+    --- PASS: TestMetadataFailureInvalidatesReadiness/upstream_failed (0.00s)
+    --- PASS: TestMetadataFailureInvalidatesReadiness/{ (0.00s)
+=== RUN   TestReadyPortOpenModelNotLoadedNoChatNoReservation
+--- PASS: TestReadyPortOpenModelNotLoadedNoChatNoReservation (0.01s)
+=== RUN   TestReadyModelReadyFalseThenTrue
+2026/12/18 04:19:47 gpu_wake scheme=http host=127.0.0.1:37209 path=/a100/status status=200 pin_ok=n/a(http) duration_ms=0 level=INFO method=GET err=-
+2026/12/18 04:19:47 gpu_wake scheme=http host=127.0.0.1:37209 path=/a100/start status=200 pin_ok=n/a(http) duration_ms=0 level=INFO method=POST err=-
+2026/12/18 04:19:47 gpu_wake scheme=http host=127.0.0.1:37209 path=/a100/status status=200 pin_ok=n/a(http) duration_ms=0 level=INFO method=GET err=-
+2026/12/18 04:19:47 gpu_wake scheme=http host=127.0.0.1:37209 path=/a100/status status=200 pin_ok=n/a(http) duration_ms=0 level=INFO method=GET err=-
+2026/12/18 04:19:47 gpu_wake scheme=http host=127.0.0.1:37209 path=/a100/status status=200 pin_ok=n/a(http) duration_ms=0 level=INFO method=GET err=-
+2026/12/18 04:19:47 gpu_wake scheme=http host=127.0.0.1:37209 path=/a100/status status=200 pin_ok=n/a(http) duration_ms=0 level=INFO method=GET err=-
+--- PASS: TestReadyModelReadyFalseThenTrue (0.02s)
+=== RUN   TestReadyCacheExpiry
+--- PASS: TestReadyCacheExpiry (0.13s)
+=== RUN   TestReadyInvalidatedAfterUpstreamFailure
+--- PASS: TestReadyInvalidatedAfterUpstreamFailure (0.01s)
+=== RUN   TestReadyWakerReprobedAfterUpstream503
+2026/12/18 04:19:47 gpu_wake scheme=http host=127.0.0.1:33691 path=/a100/status status=200 pin_ok=n/a(http) duration_ms=0 level=INFO method=GET err=-
+2026/12/18 04:19:47 gpu_wake scheme=http host=127.0.0.1:33691 path=/a100/status status=200 pin_ok=n/a(http) duration_ms=0 level=INFO method=GET err=-
+--- PASS: TestReadyWakerReprobedAfterUpstream503 (0.01s)
+=== RUN   TestCancelRevokesPendingReservationsAndPersists
+--- PASS: TestCancelRevokesPendingReservationsAndPersists (0.00s)
+=== RUN   TestCancelBeforePaidTombstone
+--- PASS: TestCancelBeforePaidTombstone (0.00s)
+=== RUN   TestPartialRefundIdempotentAndOutOfOrder
+=== RUN   TestPartialRefundIdempotentAndOutOfOrder/true
+=== RUN   TestPartialRefundIdempotentAndOutOfOrder/false
+--- PASS: TestPartialRefundIdempotentAndOutOfOrder (0.01s)
+    --- PASS: TestPartialRefundIdempotentAndOutOfOrder/true (0.00s)
+    --- PASS: TestPartialRefundIdempotentAndOutOfOrder/false (0.00s)
+=== RUN   TestReversalHMACShopTopicAndInvalidPayload
+=== RUN   TestReversalHMACShopTopicAndInvalidPayload/orders/cancelled
+=== RUN   TestReversalHMACShopTopicAndInvalidPayload/refunds/create
+--- PASS: TestReversalHMACShopTopicAndInvalidPayload (0.00s)
+    --- PASS: TestReversalHMACShopTopicAndInvalidPayload/orders/cancelled (0.00s)
+    --- PASS: TestReversalHMACShopTopicAndInvalidPayload/refunds/create (0.00s)
+=== RUN   TestFinancialOnlyRefundDoesNotInventCreditConversion
+--- PASS: TestFinancialOnlyRefundDoesNotInventCreditConversion (0.00s)
+=== RUN   TestFailedWriteRollsBackAndRetrySucceeds
+=== RUN   TestFailedWriteRollsBackAndRetrySucceeds/orders/paid
+2026/12/18 04:19:47 webhook topic=orders/paid err=store_failure
+=== RUN   TestFailedWriteRollsBackAndRetrySucceeds/orders/cancelled
+2026/12/18 04:19:47 webhook topic=orders/cancelled err=store_failure
+=== RUN   TestFailedWriteRollsBackAndRetrySucceeds/refunds/create
+2026/12/18 04:19:47 webhook topic=refunds/create err=store_failure
+--- PASS: TestFailedWriteRollsBackAndRetrySucceeds (0.01s)
+    --- PASS: TestFailedWriteRollsBackAndRetrySucceeds/orders/paid (0.00s)
+    --- PASS: TestFailedWriteRollsBackAndRetrySucceeds/orders/cancelled (0.00s)
+    --- PASS: TestFailedWriteRollsBackAndRetrySucceeds/refunds/create (0.00s)
+=== RUN   TestOpenStoreEmptyFile
+--- PASS: TestOpenStoreEmptyFile (0.00s)
+=== RUN   TestOpenStoreWhitespaceAndInvalidFile
+--- PASS: TestOpenStoreWhitespaceAndInvalidFile (0.00s)
+=== RUN   TestStoreWriterProcess
+    store_lock_test.go:16: subprocess helper
+--- SKIP: TestStoreWriterProcess (0.00s)
+=== RUN   TestStoreConcurrentProcessWriterLock
+--- PASS: TestStoreConcurrentProcessWriterLock (2.04s)
+=== RUN   TestStrictDonePolicy
+2026/12/18 04:19:49 model proxy: upstream stream ended without [DONE] after finish_reason=stop; reservation released (total=2)
+--- PASS: TestStrictDonePolicy (0.02s)
+=== RUN   TestStrictDoneDefaultFromEnv
+--- PASS: TestStrictDoneDefaultFromEnv (0.00s)
+=== RUN   TestDongu6_LookupEntitlementHybridAndCap
+--- PASS: TestDongu6_LookupEntitlementHybridAndCap (0.00s)
+=== RUN   TestPaidCustomerAcceptance_NoUnlimitedReserveSettleRefund
+--- PASS: TestPaidCustomerAcceptance_NoUnlimitedReserveSettleRefund (0.00s)
+=== RUN   TestSteering_SessionTokenHMACVerifiedEvenIfInMap
+--- PASS: TestSteering_SessionTokenHMACVerifiedEvenIfInMap (0.00s)
+=== RUN   TestSteering_SettleAmountSucceedsAfterSessionExpiryWithinReservationTTL
+--- PASS: TestSteering_SettleAmountSucceedsAfterSessionExpiryWithinReservationTTL (0.00s)
+PASS
+ok  	kiyas/licensesrv	129.264s

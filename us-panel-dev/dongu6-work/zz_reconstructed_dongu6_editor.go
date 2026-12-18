@@ -99,33 +99,30 @@ func (c *checkpointStore) Create(note string, files map[string]string) (Checkpoi
 
 func (c *checkpointStore) Restore(id string) (Checkpoint, error) {
 	c.mu.Lock()
-	defer c.mu.Unlock()
 	if !validCheckpointID(id) {
+		c.mu.Unlock()
 		return Checkpoint{}, errors.New("checkpoint kimliği geçersiz veya yol geçişi reddedildi")
 	}
 	path := filepath.Join(c.dir(), id+".json")
 	if !insideRoot(c.root, path) {
+		c.mu.Unlock()
 		return Checkpoint{}, errors.New("checkpoint kök dışı")
 	}
 	raw, err := os.ReadFile(path)
 	if err != nil {
+		c.mu.Unlock()
 		return Checkpoint{}, err
 	}
 	var cp Checkpoint
 	if err := json.Unmarshal(raw, &cp); err != nil {
+		c.mu.Unlock()
 		return Checkpoint{}, err
 	}
-	for rel, body := range cp.Files {
-		abs := filepath.Join(c.root, filepath.FromSlash(rel))
-		if !insideRoot(c.root, abs) {
-			return Checkpoint{}, errors.New("geri yükleme kök dışı: " + rel)
-		}
-		if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
-			return Checkpoint{}, err
-		}
-		if err := os.WriteFile(abs, []byte(body), 0o644); err != nil {
-			return Checkpoint{}, err
-		}
+	root := c.root
+	c.mu.Unlock()
+	// Atomic multi-file restore via applyProposalBatch (partial failure rolls back).
+	if err := restoreCheckpointAtomic(root, cp); err != nil {
+		return Checkpoint{}, err
 	}
 	return cp, nil
 }

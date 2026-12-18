@@ -213,9 +213,19 @@ type AgentTurn struct {
 
 const maxAgentRepairTurns = 3
 
-// RunAgentBoundedLoop runs a dry local agent cycle without network calls.
+// AgentProposalFn optionally supplies a real-model SEARCH/REPLACE proposal.
+// When nil, RunAgentBoundedLoop returns ErrModelUnbound (no fixed stub).
+type AgentProposalFn func(ctx context.Context, root, task string, files []string) (string, error)
+
+// RunAgentBoundedLoop runs context → proposal → apply → verify with bounded repair.
 // Writes are gated by ModeGuard; Ask mode always fails closed.
+// Without propose (or when propose returns ErrModelUnbound) no fixed SEARCH/REPLACE stub is used.
 func RunAgentBoundedLoop(ctx context.Context, g *ModeGuard, root, task string, apply func(proposal string) error, verify func(context.Context) error) (AgentTurn, error) {
+	return RunAgentBoundedLoopWithPropose(ctx, g, root, task, nil, apply, verify)
+}
+
+// RunAgentBoundedLoopWithPropose is the real-model Agent path.
+func RunAgentBoundedLoopWithPropose(ctx context.Context, g *ModeGuard, root, task string, propose AgentProposalFn, apply func(proposal string) error, verify func(context.Context) error) (AgentTurn, error) {
 	if err := ctx.Err(); err != nil {
 		return AgentTurn{}, err
 	}
@@ -230,13 +240,24 @@ func RunAgentBoundedLoop(ctx context.Context, g *ModeGuard, root, task string, a
 		return AgentTurn{Err: err.Error()}, err
 	}
 	turn := AgentTurn{ContextFiles: files}
-	// Prefer caller-supplied apply; no fixed "plan-only marker" stub.
-	proposal := buildAgentProposal(root, task, files)
+	var proposal string
+	if propose != nil {
+		proposal, err = propose(ctx, root, task, files)
+		if err != nil {
+			turn.Err = err.Error()
+			return turn, err
+		}
+	} else {
+		turn.Err = ErrModelUnbound.Error()
+		return turn, ErrModelUnbound
+	}
 	if apply != nil {
 		if err := apply(proposal); err != nil {
 			turn.Err = err.Error()
 			return turn, err
 		}
+		turn.Proposal = proposal
+	} else {
 		turn.Proposal = proposal
 	}
 	if verify == nil {
@@ -267,42 +288,6 @@ func truncateRunes(s string, n int) string {
 		return s
 	}
 	return string(r[:n]) + "…"
-}
-
-// buildAgentProposal drafts a SEARCH/REPLACE-oriented proposal from context files.
-// Without a live model it still avoids the old fixed "plan-only marker" stub.
-func buildAgentProposal(root, task string, files []string) string {
-	var b strings.Builder
-	b.WriteString("# Agent önerisi\n# görev: ")
-	b.WriteString(truncateRunes(task, 120))
-	b.WriteByte('\n')
-	for _, f := range files {
-		if f == "" {
-			continue
-		}
-		abs := filepath.Join(root, filepath.FromSlash(f))
-		if !insideRoot(root, abs) {
-			continue
-		}
-		raw, err := os.ReadFile(abs)
-		if err != nil || len(raw) == 0 {
-			continue
-		}
-		b.WriteString("\nDOSYA ")
-		b.WriteString(f)
-		b.WriteString("\nSEARCH\n")
-		// Keep first line as exact context anchor when present.
-		line := strings.SplitN(string(raw), "\n", 2)[0]
-		b.WriteString(line)
-		b.WriteString("\nREPLACE\n")
-		b.WriteString(line)
-		b.WriteString("\n")
-		break
-	}
-	if b.Len() < 40 {
-		b.WriteString("\n# bağlam dosyası yok; model SEARCH/REPLACE üretmeli\n")
-	}
-	return b.String()
 }
 
 // SafeWriteFile writes only when ModeGuard allows and path is inside root.

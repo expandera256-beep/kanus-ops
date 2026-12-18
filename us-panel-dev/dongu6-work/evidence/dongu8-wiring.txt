@@ -1,0 +1,35 @@
+Döngü 8 gui.html → /api/act|/api/events → Go call chains
+
+Ask RO:
+  gui set-mode ask → ModeGuard.AllowWrite → 403 (render/conn-save/chat-save/...)
+  task Ask → session.askReadOnly → askModel DOSYA → applyReplyFilesCheckedVersioned SKIPPED (0 bytes)
+  TestDongu8_AskModeBlocksTaskDosyaAndWriters, TestDongu7_AskModeReturns403ForMutatingOps
+
+Atomic Restore:
+  checkpoint-restore → checkpointStore.Restore → restoreCheckpointAtomic → applyProposalBatch
+  TestDongu8_CheckpointRestoreAtomicRollback
+
+Ctrl+K:
+  gui btn-inline-run → inline-edit → requestInlineEditFromModel → postDoorContext
+  Accept → applyInlineEditAtomic (checkpoint + applyProposalBatch); Reject → no write
+  TestDongu8_InlinePlanAgentDebugRealModelE2E, TestDongu8_InlineUnboundModelNoStub
+
+Plan:
+  agent-plan → BuildPlanFromModel → postDoorContext JSON steps → #plan-card via notice/SSE
+  plan-apply → ApplyPlanToAgent (uses stored plan; no US_PLAN_JSON / fixed-4)
+
+Agent:
+  agent-run → RunAgentBoundedLoopWithPropose → requestAgentProposalFromModel → SEARCH/REPLACE hunks
+
+Debug:
+  debug-analyze → AnalyzeDebugWithModel; unbound → AnalyzeDebugSymptom + [yedek·model yok]
+
+@ / Diff / Chat / Credit / Cancel:
+  context-pack → ResolveAtContext → st.promptExtra injected into task
+  diff-view → st.diffText (not openText); TestDongu8_DiffViewDoesNotOverwriteOpenText
+  chat-load/save multi-tab JSON; EstimateCreditFromTokens → guiSnap.Credit + #credit-meter
+  cancel-scope → term.stop + modelCancel + testCancel + stopProgram
+
+MCP:
+  CallStdioJSONRPC: initialize → notifications/initialized → tools/list|call
+  permission key server/tool; TestDongu8_MCPHandshakePermissionKeyRace

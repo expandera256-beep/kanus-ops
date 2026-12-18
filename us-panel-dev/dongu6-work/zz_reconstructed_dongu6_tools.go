@@ -48,6 +48,9 @@ func DetectCheckers() []CheckerWarning {
 }
 
 // DetectTestRunner picks go/node/python/rust test command for a root.
+// Returns ("", nil, "test koşucusu algılanamadı") only when no project markers
+// exist — callers should then try legacy discovery (e.g. findPython) rather than
+// hard-fail.
 func DetectTestRunner(root string) (name string, args []string, warning string) {
 	checks := map[string]bool{}
 	for _, c := range DetectCheckers() {
@@ -71,6 +74,12 @@ func DetectTestRunner(root string) (name string, args []string, warning string) 
 		}
 		return "python3", []string{"-m", "pytest", "-q"}, ""
 	}
+	if hasPythonUnittestFiles(root) {
+		if !checks["python3"] {
+			return "", nil, "python3 bulunamadı"
+		}
+		return "python3", []string{"-m", "unittest", "discover"}, ""
+	}
 	if _, err := os.Stat(filepath.Join(root, "Cargo.toml")); err == nil {
 		if !checks["rustc"] {
 			return "", nil, "rustc/cargo bulunamadı"
@@ -78,6 +87,26 @@ func DetectTestRunner(root string) (name string, args []string, warning string) 
 		return "cargo", []string{"test"}, ""
 	}
 	return "", nil, "test koşucusu algılanamadı"
+}
+
+func hasPythonUnittestFiles(root string) bool {
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return false
+	}
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
+		name := e.Name()
+		if strings.HasPrefix(name, "test_") && strings.HasSuffix(name, ".py") {
+			return true
+		}
+		if strings.HasSuffix(name, "_test.py") {
+			return true
+		}
+	}
+	return false
 }
 
 func fileExists(p string) bool {
@@ -165,10 +194,25 @@ func (c *MCPClient) permitted(tool string, mutating bool) error {
 	return nil
 }
 
-// CallStdioJSONRPC runs initialize / tools/list / tools/call over stdio JSON-RPC
-// with policy, timeout, and output size caps. Env secrets are never logged.
+// CallStdioJSONRPC runs initialize → notifications/initialized → tools/list|tools/call
+// over stdio JSON-RPC with policy, timeout, and output size caps.
+// Permission keys use unified server/tool format (not server/method).
+// Env secrets are never logged.
 func (c *MCPClient) CallStdioJSONRPC(ctx context.Context, server, method string, params map[string]any) ([]byte, error) {
-	if err := c.permitted(server+"/"+method, method == "tools/call"); err != nil {
+	tool := ""
+	if method == "tools/call" {
+		if name, _ := params["name"].(string); name != "" {
+			tool = name
+		} else {
+			tool = "tools/call"
+		}
+	} else if method == "tools/list" {
+		tool = "tools/list"
+	} else {
+		tool = method
+	}
+	permKey := mcpPermissionKey(server, tool)
+	if err := c.permitted(permKey, method == "tools/call"); err != nil {
 		return nil, err
 	}
 	c.mu.Lock()
@@ -200,30 +244,80 @@ func (c *MCPClient) CallStdioJSONRPC(ctx context.Context, server, method string,
 	if err != nil {
 		return nil, errors.New("MCP stdin açılamadı")
 	}
-	var stdout bytes.Buffer
-	cmd.Stdout = &stdout
+	stdoutPipe, err := cmd.StdoutPipe()
+	if err != nil {
+		return nil, errors.New("MCP stdout açılamadı")
+	}
 	cmd.Stderr = io.Discard
 	if err := cmd.Start(); err != nil {
 		return nil, errors.New("MCP süreç başlatılamadı")
 	}
-	req := map[string]any{
-		"jsonrpc": "2.0",
-		"id":      1,
-		"method":  method,
-		"params":  params,
-	}
 	enc := json.NewEncoder(stdin)
-	_ = enc.Encode(req)
+	dec := json.NewDecoder(io.LimitReader(stdoutPipe, maxBytes+1))
+	writeRPC := func(id int, meth string, p any) error {
+		msg := map[string]any{"jsonrpc": "2.0", "method": meth}
+		if id > 0 {
+			msg["id"] = id
+		}
+		if p != nil {
+			msg["params"] = p
+		}
+		return enc.Encode(msg)
+	}
+	readRPC := func(wantID int) (json.RawMessage, error) {
+		var envelope struct {
+			ID     int             `json:"id"`
+			Result json.RawMessage `json:"result"`
+			Error  json.RawMessage `json:"error"`
+		}
+		if err := dec.Decode(&envelope); err != nil {
+			return nil, errors.New("MCP JSON-RPC yanıtı okunamadı")
+		}
+		if wantID > 0 && envelope.ID != wantID {
+			return nil, errors.New("MCP JSON-RPC kimlik uyuşmazlığı")
+		}
+		if len(envelope.Error) > 0 && string(envelope.Error) != "null" {
+			return nil, errors.New("MCP JSON-RPC hata döndü")
+		}
+		return envelope.Result, nil
+	}
+	// 1) initialize
+	if err := writeRPC(1, "initialize", map[string]any{
+		"protocolVersion": "2025-03-26",
+		"capabilities":    map[string]any{},
+		"clientInfo":      map[string]string{"name": "KAN.US", "version": "dongu8"},
+	}); err != nil {
+		_ = stdin.Close()
+		_ = cmd.Wait()
+		return nil, errors.New("MCP initialize yazılamadı")
+	}
+	if _, err := readRPC(1); err != nil {
+		_ = stdin.Close()
+		_ = cmd.Wait()
+		return nil, err
+	}
+	// 2) notifications/initialized (no id)
+	if err := writeRPC(0, "notifications/initialized", nil); err != nil {
+		_ = stdin.Close()
+		_ = cmd.Wait()
+		return nil, errors.New("MCP initialized bildirimi yazılamadı")
+	}
+	// 3) requested method
+	if err := writeRPC(2, method, params); err != nil {
+		_ = stdin.Close()
+		_ = cmd.Wait()
+		return nil, errors.New("MCP çağrı yazılamadı")
+	}
+	result, err := readRPC(2)
 	_ = stdin.Close()
-	waitErr := cmd.Wait()
-	raw := stdout.Bytes()
-	if int64(len(raw)) > maxBytes {
+	_ = cmd.Wait()
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(result)) > maxBytes {
 		return nil, errors.New("MCP yanıt çok büyük")
 	}
-	if waitErr != nil && len(raw) == 0 {
-		return nil, errors.New("MCP stdio çağrısı başarısız")
-	}
-	return raw, nil
+	return result, nil
 }
 
 // CallHTTP performs a permissioned MCP-like HTTP call with timeout and size cap.

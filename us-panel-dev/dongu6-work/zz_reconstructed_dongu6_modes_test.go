@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"sync"
@@ -92,7 +93,10 @@ func TestDongu6_AgentLoopRepairAndCancel(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(root, "a.go"), []byte("package a\n"), 0o644)
 	g := NewModeGuard(ModeAgent)
 	var calls int
-	turn, err := RunAgentBoundedLoop(context.Background(), g, root, "a paketi", func(string) error { return nil }, func(context.Context) error {
+	propose := AgentProposalFn(func(context.Context, string, string, []string) (string, error) {
+		return "DOSYA a.go\nSEARCH\npackage a\nREPLACE\npackage a\n", nil
+	})
+	turn, err := RunAgentBoundedLoopWithPropose(context.Background(), g, root, "a paketi", propose, func(string) error { return nil }, func(context.Context) error {
 		calls++
 		if calls < 2 {
 			return context.DeadlineExceeded
@@ -105,9 +109,17 @@ func TestDongu6_AgentLoopRepairAndCancel(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, err = RunAgentBoundedLoop(ctx, g, root, "a", nil, func(context.Context) error { return nil })
+	_, err = RunAgentBoundedLoopWithPropose(ctx, g, root, "a", propose, nil, func(context.Context) error { return nil })
 	if err == nil {
 		t.Fatal("expected cancel")
+	}
+}
+
+func TestDongu6_AgentLoopUnboundModelNoStub(t *testing.T) {
+	g := NewModeGuard(ModeAgent)
+	_, err := RunAgentBoundedLoop(context.Background(), g, t.TempDir(), "x", nil, nil)
+	if err == nil || !errors.Is(err, ErrModelUnbound) {
+		t.Fatalf("want ErrModelUnbound got %v", err)
 	}
 }
 

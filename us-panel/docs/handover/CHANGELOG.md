@@ -1,5 +1,17 @@
 # Changelog — US Panel
 
+## Döngü 8 (2026-12-18, Europe/Istanbul)
+
+- **P0 Ask salt-okunur:** task+DOSYA disk yazımı 0 (`askReadOnly`); `render`/`conn-save`/`chat-save` ModeGuard 403; expanded Ask 403 suite.
+- **P0 Checkpoint Restore:** atomik `applyProposalBatch` + kısmi hata geri alma testi.
+- **P1 Ctrl+K:** `US_INLINE_AFTER` kaldırıldı; `requestInlineEditFromModel` → gerçek gateway; Accept=checkpoint+batch; Reject=değişmez; unbound=`model bağlı değil`.
+- **P1 Plan:** `US_PLAN_JSON` / sabit 4 adım yok; `BuildPlanFromModel` JSON adımlar; `plan-apply` kayıtlı planı Agent'a devreder.
+- **P1 Agent:** `agent-run` → `RunAgentBoundedLoopWithPropose` + gerçek SEARCH/REPLACE; sabit stub yok.
+- **P1 Debug:** `AnalyzeDebugWithModel`; model yoksa `[yedek·model yok]` yedek.
+- **P1 @ / Diff / Chat / Credit / Cancel:** `ResolveAtContext` istem ekine yazılır; Diff Studio ayrı buffer; çoklu sohbet JSON; `EstimateCreditFromTokens` üst bar; `cancel-scope` terminal çocuğunu öldürür.
+- **P1 MCP:** stdio handshake `initialize`→`notifications/initialized`→`tools/*`; izin anahtarı `server/tool`.
+- **P2:** tek doğrulama turu + Windows EXE SHA; modern GUI (`427fd80`) korundu.
+
 ## Döngü 7 (2026-12-18, Europe/Istanbul)
 
 - **P0 Ask salt-okunur:** `/api/act` mutators (`proposal-apply`, `undo`, `run`, `save`, `terminal-start`, hunk/checkpoint) ModeGuard 403; Ask terminal allowlist-only.

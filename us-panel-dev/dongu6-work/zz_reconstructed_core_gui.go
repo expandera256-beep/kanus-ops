@@ -103,6 +103,8 @@ type guiSnap struct {
 	Files         []string            `json:"files"`
 	TokenUsed     int                 `json:"tokenUsed"`
 	TokenMax      int                 `json:"tokenMax"`
+	Credit        float64             `json:"credit"`
+	DiffText      string              `json:"diffText,omitempty"`
 	GPUWarming    sessionWarmingState `json:"gpuWarming"`
 	Tasks         []guiTaskItem       `json:"tasks,omitempty"`
 	Commercial    commercialSnap      `json:"commercial"`
@@ -266,9 +268,15 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		if g.mode == nil {
 			g.mode = NewModeGuard(ModePlan)
 		}
-		plan, err := BuildPlanFromTaskStructured(g.s.root, body.Text)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+		st := g.d7()
+		st.mu.Lock()
+		planPtr := st.plan
+		st.mu.Unlock()
+		var plan ModePlanDoc
+		if planPtr != nil && planPtr.Ready && len(planPtr.Steps) > 0 {
+			plan = *planPtr
+		} else {
+			http.Error(w, "önce gerçek modelden plan üret (agent-plan); sabit stub yok", http.StatusConflict)
 			return
 		}
 		if err := ApplyPlanToAgent(g.mode, plan); err != nil {
@@ -335,6 +343,9 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		if g.mode != nil && g.mode.Mode() == ModeAsk {
 			// Ask: read-only Q&A path — still allow chat text, block write ops elsewhere.
 			g.s.notice = "Ask modu: salt okunur yanıt"
+			g.s.askReadOnly = true
+		} else {
+			g.s.askReadOnly = false
 		}
 		if mode, rest, ok := ApplySlashCommand(strings.TrimSpace(body.Text)); ok {
 			if g.mode == nil {
@@ -342,8 +353,20 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 			} else {
 				_ = g.mode.SetMode(mode)
 			}
+			if g.mode.Mode() == ModeAsk {
+				g.s.askReadOnly = true
+			}
 			if rest != "" {
 				body.Text = rest
+			}
+		}
+		// Inject ResolveAtContext / PackRelevantContext appendix into the model prompt.
+		if st := g.d7(); st != nil {
+			st.mu.Lock()
+			extra := st.promptExtra
+			st.mu.Unlock()
+			if extra != "" {
+				body.Text = strings.TrimSpace(body.Text) + "\n\n" + extra
 			}
 		}
 		g.s.noteLog("istem", "kullanıcı: "+body.Text)
@@ -443,6 +466,12 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 	case "github":
 		g.s.hubLine = githubStatus(g.s.root)
 	case "render":
+		if g.mode != nil {
+			if err := g.mode.AllowWrite("render"); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return
+			}
+		}
 		if viewURL, ok := visualPath(body.Path); ok {
 			if _, err := os.Stat(filepath.Join(g.s.root, filepath.FromSlash(body.Path))); os.IsNotExist(err) {
 				svg := boardSVG(filepath.Base(g.s.root), g.s.tracks)
@@ -554,7 +583,7 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		"mcp-list", "mcp-call", "conn-list", "conn-save", "conn-select", "conn-probe",
 		"git-status", "git-diff", "git-commit",
 		"chat-save", "chat-load", "chat-new", "checkers", "test-detect",
-		"debug-analyze", "agent-plan", "cancel-scope":
+		"debug-analyze", "agent-plan", "agent-run", "cancel-scope":
 		if handled := g.handleDongu7Act(w, body.Op, body.Text, body.Path, body.Number); handled {
 			if w.Header().Get("Content-Type") == "" {
 				writeJSON(w, g.snapshot())
@@ -618,6 +647,14 @@ func (g *guiServer) snapshot() guiSnap {
 	if tokMax <= 0 {
 		tokMax = promptWireBudget / 4
 	}
+	d7 := g.d7()
+	d7.mu.Lock()
+	diffText := d7.diffText
+	creditEst := d7.lastCredits
+	d7.mu.Unlock()
+	if creditEst <= 0 {
+		creditEst = EstimateCreditFromTokens(tokUsed)
+	}
 	var taskItems []guiTaskItem
 	if strings.TrimSpace(s.root) != "" && !refusedFolder(s.root) {
 		for _, rec := range listTaskRecords(s.root) {
@@ -675,6 +712,8 @@ func (g *guiServer) snapshot() guiSnap {
 		Files:         fileList,
 		TokenUsed:     tokUsed,
 		TokenMax:      tokMax,
+		Credit:        creditEst,
+		DiffText:      diffText,
 		GPUWarming:    getSessionWarming(s),
 		Tasks:         taskItems,
 		Commercial:    s.buildCommercialSnap(time.Now()),
