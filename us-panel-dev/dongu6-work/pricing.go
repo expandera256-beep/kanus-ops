@@ -50,6 +50,10 @@ func renderGUIPage(page []byte) []byte {
 	out := bytes.ReplaceAll(page, []byte(pricingMarker), []byte(pricingSummary()))
 	if commercialRequired() && !hookLicenseMode() {
 		out = bytes.ReplaceAll(out, []byte(`<form id="licenseform" class="row">`), []byte(`<form id="licenseform" class="row" hidden>`))
+		// Commercial: open account settings by default; hide local-admin-only trial CTA emphasis.
+		out = bytes.ReplaceAll(out, []byte(`id="settings-panel"`), []byte(`id="settings-panel" open`))
+		out = bytes.ReplaceAll(out, []byte(`id="onboarding-dev"`), []byte(`id="onboarding-dev" hidden`))
+		out = bytes.ReplaceAll(out, []byte(`id="onboarding-commercial" hidden`), []byte(`id="onboarding-commercial"`))
 	}
 	if hookLicenseMode() {
 		for _, pair := range [][2]string{{`<form id="gatewayform">`, `<form id="gatewayform" hidden>`}, {`id="accountrequests"`, `id="accountrequests" hidden`}, {`id="accountworkers"`, `id="accountworkers" hidden`}} {

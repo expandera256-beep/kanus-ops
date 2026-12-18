@@ -18,6 +18,7 @@
 - **Yerel admin hesabı:** `.uspanel/local-accounts.json` (bcrypt); ilk kayıt admin; `account-register`/`login`/`logout` + UI parola alanı; hook profili hâlâ 409.
 - **Kalıcı/online admin:** `UserConfigDir/us` (sürümler arası); açılışta `EnsurePersistentAdmin`; HTTPS `US_GATEWAY_URL` ile `SyncAdminOnline`.
 - **GUI v2:** teal/lime canlı tema, ambient gradient, motion (pulse/shimmer/rise-in); marka vurgusu güçlendirildi.
+- **UX + ticari istemci:** onboarding, commercial strip, fail-closed HTTPS oturum, `build_windows_commercial.sh` (`releaseChannel=commercial`). Canlı SMTP/Shopify/DNS hâlâ Demir kapısında.
 
 ## Cycle 5 (zip baseline)
 

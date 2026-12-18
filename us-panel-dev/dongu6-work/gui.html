@@ -540,6 +540,55 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
   border-color: transparent;
   box-shadow: var(--glow);
 }
+.commercial-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  background: linear-gradient(90deg, rgba(255, 176, 32, 0.14), rgba(46, 230, 166, 0.08));
+  border-bottom: 1px solid rgba(255, 176, 32, 0.35);
+  animation: rise-in 0.35s ease both;
+}
+.commercial-strip[hidden] { display: none; }
+.onboarding {
+  margin: 10px 16px 0;
+  animation: rise-in 0.4s ease 0.05s both;
+}
+.onboarding[hidden] { display: none; }
+.onboarding-steps {
+  margin: 6px 0 0;
+  padding-left: 1.2rem;
+  color: var(--text-1);
+  line-height: 1.55;
+}
+.onboarding-steps b { color: var(--accent); font-weight: 700; }
+.field-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-top: 4px;
+}
+.welcome-card {
+  background: linear-gradient(145deg, rgba(18, 48, 65, 0.95), rgba(7, 19, 26, 0.88));
+  border: 1px solid rgba(46, 230, 166, 0.28);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  animation: rise-in 0.35s ease both;
+}
+.welcome-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 16px;
+  color: var(--accent);
+}
+.welcome-card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text-1);
+}
 </style>
 </head>
 <body>
@@ -606,6 +655,31 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
     <span id="worker-badge" class="badge">a100</span>
   </div>
 
+  <div id="commercial-strip" class="commercial-strip" hidden>
+    <span id="commercial-badge" class="badge warn">Ticari</span>
+    <span id="commercial-hint" class="small-muted">Hesap oturumu bekleniyor.</span>
+    <span id="commercial-next" class="small-muted"></span>
+  </div>
+
+  <section id="onboarding-dev" class="onboarding section-card">
+    <strong id="onboarding-title">Hızlı başlangıç</strong>
+    <ol id="onboarding-steps" class="onboarding-steps">
+      <li>Üst çubuktan <b>proje klasörünü</b> seçip Aç’a basın</li>
+      <li>Soldan hesap/lisans ile giriş yapın (gerekirse)</li>
+      <li>Ortadaki kutuya görev yazıp <b>Ctrl+Enter</b> ile gönderin</li>
+    </ol>
+    <p id="onboarding-tips" class="small-muted">İpucu: Ask = salt okuma · Plan = adım planı · Agent = uygulama · Debug = teşhis</p>
+  </section>
+  <section id="onboarding-commercial" class="onboarding section-card" hidden>
+    <strong id="onboarding-commercial-title">Ticari sürüm — giriş gerekli</strong>
+    <ol class="onboarding-steps">
+      <li>HTTPS kapı adresini kaydedin (örn. api.kanus.org)</li>
+      <li>E-posta + parola ile <b>Giriş</b> yapın</li>
+      <li>Proje klasörünü açıp göreve başlayın</li>
+    </ol>
+    <p class="small-muted">Krediler sunucuda düşülür. GPU ısınıyor (503) iken kredi düşülmez.</p>
+  </section>
+
   <main class="workspace-grid">
     <!-- LEFT PANE: Workspace & Code Intelligence -->
     <aside class="pane left-pane">
@@ -649,20 +723,26 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
           <pre id="rea-panel" class="file-preview" hidden>REA çıktısı burada.</pre>
         </section>
 
-        <details class="section-card">
-          <summary id="lbl-settings">Lisans, Hesap ve Ağ Ayarları</summary>
+        <details id="settings-panel" class="section-card">
+          <summary id="lbl-settings">Hesap, Lisans ve Ağ</summary>
           <p id="pricing" class="small-muted">{{US_FIYAT}}</p>
-          <input id="accesskey" type="password" placeholder="Erişim anahtarı">
-          <form id="licenseform" class="row"><input id="license-token" name="token" placeholder="us1.*"><button type="submit" class="sm">Kaydet</button></form>
-          <form id="gatewayform"><input id="gateway-input" name="gateway" placeholder="https://api.kanus.org"><button type="submit" class="sm">Güncelle</button></form>
+          <label class="field-label" for="gateway-input">Kapı (HTTPS)</label>
+          <form id="gatewayform" class="row"><input id="gateway-input" name="gateway" placeholder="https://api.kanus.org" autocomplete="url"><button type="submit" class="sm">Kaydet</button></form>
+          <label class="field-label" for="acc-email">Hesap</label>
           <form id="accountform">
-            <input id="acc-email" name="email" placeholder="E-posta (admin@kanus.local)">
-            <input id="acc-pass" name="password" type="password" placeholder="Parola (min 12)">
-            <button type="submit" class="sm" id="btn-account-login">Giriş</button>
-            <button type="button" class="sm" id="btn-account-register">Hesap aç</button>
-            <button type="button" class="sm ghost" id="btn-account-logout">Çıkış</button>
+            <input id="acc-email" name="email" placeholder="E-posta" autocomplete="username">
+            <input id="acc-pass" name="password" type="password" placeholder="Parola (en az 12 karakter)" autocomplete="current-password">
+            <div class="pill-row">
+              <button type="submit" class="sm primary" id="btn-account-login">Giriş</button>
+              <button type="button" class="sm" id="btn-account-register">Hesap aç</button>
+              <button type="button" class="sm ghost" id="btn-account-logout">Çıkış</button>
+              <button type="button" class="sm" id="btn-account-balance">Bakiye</button>
+            </div>
           </form>
-          <p id="account-hint" class="small-muted">Kalıcı admin: UserConfigDir/us (her sürüm). HTTPS kapıda online kayıt da denenir.</p>
+          <p id="account-hint" class="small-muted">Geliştirmede kalıcı admin UserConfigDir/us altındadır. Ticari sürümde yalnız HTTPS hesap oturumu geçerlidir.</p>
+          <label class="field-label" for="license-token">Lisans anahtarı (geliştirme / hook)</label>
+          <input id="accesskey" type="password" placeholder="Erişim anahtarı (isteğe bağlı)" autocomplete="off">
+          <form id="licenseform" class="row"><input id="license-token" name="token" placeholder="us1.*" autocomplete="off"><button type="submit" class="sm">Kaydet</button></form>
           <section id="accountrequests"></section>
           <section id="accountworkers"></section>
         </details>
@@ -693,9 +773,9 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
       </section>
 
       <div class="composer">
-        <textarea id="prompt-input" placeholder="Görev yazın (örn: auth akışını incele ve birim testi ekle)..."></textarea>
+        <textarea id="prompt-input" placeholder="Ne yapmak istiyorsunuz? Örn: giriş formunu sadeleştir ve test ekle"></textarea>
         <div class="composer-bar">
-          <span id="kbd-hint" class="kbd-hint">Ctrl+Enter: Gönder · Ctrl+Shift+A: Uygula · Ctrl+Z: Geri Al</span>
+          <span id="kbd-hint" class="kbd-hint">Ctrl+Enter gönder · @ dosya · /plan /ask · Ctrl+K satır içi</span>
           <button type="button" id="btn-send" class="primary">Gönder</button>
         </div>
       </div>
@@ -767,13 +847,17 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
       terminal: 'Terminal',
       tests: 'Derleme & Test',
       tasks: 'Görev Geçmişi & Onarım',
-      settings: 'Lisans, Hesap ve Ağ Ayarları',
+      settings: 'Hesap, Lisans ve Ağ',
       copy: 'Kopyala',
       copied: 'Kopyalandı',
-      noChat: 'Henüz mesaj yok. Aşağıdan bir mühendislik görevi başlatın.',
-      noFiles: 'Dosya bulunamadı.',
+      noChat: 'Henüz mesaj yok.',
+      welcomeTitle: 'Merhaba — KAN.US hazır',
+      welcomeTips: ['Proje klasörünü açın', 'Ask / Plan / Agent modunu seçin', 'Görevi yazıp Ctrl+Enter ile gönderin'],
+      noFiles: 'Dosya bulunamadı — üstten klasör açın.',
       noTasks: 'Kayıtlı görev yok.',
-      warmingBadge: '503 Warming · Kredi düşülmedi'
+      warmingBadge: '503 Warming · Kredi düşülmedi',
+      commercialOk: 'Oturum hazır',
+      commercialNeed: 'Giriş gerekli'
     },
     en: {
       title: 'KAN.US — US Panel',
@@ -793,13 +877,17 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
       terminal: 'Terminal',
       tests: 'Build & Tests',
       tasks: 'Task History & Repair',
-      settings: 'License, Account & Network',
+      settings: 'Account, License & Network',
       copy: 'Copy',
       copied: 'Copied',
-      noChat: 'No messages yet. Start an engineering task below.',
-      noFiles: 'No files found.',
+      noChat: 'No messages yet.',
+      welcomeTitle: 'Hello — KAN.US is ready',
+      welcomeTips: ['Open a project folder', 'Pick Ask / Plan / Agent', 'Write a task and press Ctrl+Enter'],
+      noFiles: 'No files — open a folder above.',
       noTasks: 'No recorded tasks.',
-      warmingBadge: '503 Warming · No credits deducted'
+      warmingBadge: '503 Warming · No credits deducted',
+      commercialOk: 'Session ready',
+      commercialNeed: 'Sign-in required'
     }
   };
 
@@ -983,10 +1071,23 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
     const stream = $('#chat-stream');
     clearEl(stream);
     if (!turns || turns.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'small-muted';
-      empty.textContent = I18N[lang].noChat;
-      stream.appendChild(empty);
+      const card = document.createElement('div');
+      card.className = 'welcome-card';
+      const h = document.createElement('h3');
+      h.textContent = I18N[lang].welcomeTitle;
+      card.appendChild(h);
+      const ul = document.createElement('ul');
+      for (const tip of (I18N[lang].welcomeTips || [])) {
+        const li = document.createElement('li');
+        li.textContent = tip;
+        ul.appendChild(li);
+      }
+      card.appendChild(ul);
+      const hint = document.createElement('p');
+      hint.className = 'small-muted';
+      hint.textContent = I18N[lang].noChat;
+      card.appendChild(hint);
+      stream.appendChild(card);
       return;
     }
     for (const turn of turns) {
@@ -1069,6 +1170,10 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
     $('#worker-badge').textContent = s.worker || 'a100';
     $('#notice-text').textContent = s.notice || s.loadLine || 'Hazır';
     $('#allowance-badge').textContent = s.allowance || s.licenseNote || 'Lisans bekleniyor';
+    if (s.admin) {
+      $('#allowance-badge').className = 'badge ok';
+      if (!(s.allowance || s.licenseNote)) $('#allowance-badge').textContent = 'Admin';
+    }
 
     const used = Number(s.tokenUsed || 0);
     const max = Math.max(1, Number(s.tokenMax || 1125));
@@ -1076,7 +1181,28 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
     $('#token-label').textContent = used + ' / ' + max;
     const fill = $('#token-bar-fill');
     fill.style.width = pct + '%';
-    fill.style.background = pct > 85 ? '#f43f5e' : (pct > 65 ? '#f59e0b' : 'linear-gradient(90deg, #22d3ee, #6366f1)');
+    fill.style.background = pct > 85 ? '#ff5c7a' : (pct > 65 ? '#ffb020' : 'linear-gradient(90deg, #2ee6a6, #e8ff6b)');
+
+    const c = s.commercial || {};
+    const strip = $('#commercial-strip');
+    const onboardDev = $('#onboarding-dev');
+    const onboardCom = $('#onboarding-commercial');
+    if (c.required || c.channel === 'commercial') {
+      strip.hidden = false;
+      const badge = $('#commercial-badge');
+      badge.className = 'badge ' + (c.sessionReady ? 'ok' : 'warn');
+      badge.textContent = c.sessionReady ? I18N[lang].commercialOk : I18N[lang].commercialNeed;
+      $('#commercial-hint').textContent = (lang === 'en' ? (c.hintEN || c.hintTR) : (c.hintTR || '')) || '';
+      $('#commercial-next').textContent = (lang === 'en' ? (c.nextStepEN || c.nextStepTR) : (c.nextStepTR || '')) || '';
+      if (onboardDev) onboardDev.hidden = true;
+      if (onboardCom) onboardCom.hidden = !!c.sessionReady;
+      const settings = $('#settings-panel');
+      if (settings && !c.sessionReady) settings.open = true;
+    } else {
+      strip.hidden = true;
+      if (onboardCom) onboardCom.hidden = true;
+      if (onboardDev) onboardDev.hidden = !!(s.root && (s.turns || []).length > 0);
+    }
 
     const warmBanner = $('#gpu-warming-banner');
     if (s.gpuWarming && s.gpuWarming.active) {
@@ -1329,6 +1455,9 @@ body[data-theme="light"] .app-shell { color: var(--text-0); }
   });
   $('#btn-account-logout').addEventListener('click', () => {
     apiAct({ op: 'account-logout' });
+  });
+  $('#btn-account-balance').addEventListener('click', () => {
+    apiAct({ op: 'account-balance' });
   });
 
   document.addEventListener('keydown', (e) => {

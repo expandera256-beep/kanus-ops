@@ -105,6 +105,7 @@ type guiSnap struct {
 	TokenMax      int                 `json:"tokenMax"`
 	GPUWarming    sessionWarmingState `json:"gpuWarming"`
 	Tasks         []guiTaskItem       `json:"tasks,omitempty"`
+	Commercial    commercialSnap      `json:"commercial"`
 }
 
 type guiProposalFile struct {
@@ -627,6 +628,7 @@ func (g *guiServer) snapshot() guiSnap {
 		TokenMax:      tokMax,
 		GPUWarming:    getSessionWarming(s),
 		Tasks:         taskItems,
+		Commercial:    s.buildCommercialSnap(time.Now()),
 	}
 }
 

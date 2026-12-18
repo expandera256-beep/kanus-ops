@@ -452,7 +452,13 @@ func (s *session) clearLocalSession() {
 }
 
 func (s *session) ensureAdminReady() {
-	if hookLicenseMode() {
+	if hookLicenseMode() || commercialRequired() {
+		// Commercial desktop never auto-mints a local admin bypass.
+		if commercialRequired() {
+			if note := s.commercialFriendlyNotice(); note != "" && strings.TrimSpace(s.notice) == "" {
+				s.notice = note
+			}
+		}
 		return
 	}
 	email, pass, created, err := EnsurePersistentAdmin(s.root)
@@ -477,12 +483,26 @@ func (s *session) handleAccountOp(op, email, password, license string) {
 		s.notice = "Bu sürümde Python hesap işlemleri kapalıdır."
 		return
 	}
+	if commercialRequired() && op != "account-logout" && !commercialAccountOpsAllowed() {
+		s.notice = "Ticari sürüm: önce geçerli HTTPS kapı adresini kaydedin, sonra giriş/kayıt yapın."
+		return
+	}
 	switch op {
 	case "account-logout":
 		s.clearLocalSession()
 		return
 	case "account-register":
-		// Always keep a durable local copy so every version can authenticate offline.
+		if commercialRequired() {
+			// Commercial: remote HTTPS only (no local admin elevation).
+			if _, err := accountRequest(activeGateway(), "register", email, password, license); err != nil {
+				s.notice = err.Error()
+				return
+			}
+			s.notice = "Hesap açıldı. Giriş yapın."
+			s.noteLog("hesap", s.notice)
+			return
+		}
+		// Dev: keep a durable local copy so every version can authenticate offline.
 		role, err := registerLocalAccount(s.root, email, password)
 		if err != nil && preferLocalAccountAuth() {
 			s.notice = "Kayıt başarısız: " + err.Error()
@@ -516,7 +536,20 @@ func (s *session) handleAccountOp(op, email, password, license string) {
 		s.noteLog("hesap", s.notice)
 		return
 	case "account-login":
-		// Prefer durable local admin (works every version / offline).
+		if commercialRequired() {
+			rtok, rErr := accountRequest(activeGateway(), "login", email, password, license)
+			if rErr != nil {
+				s.notice = rErr.Error()
+				return
+			}
+			s.key = rtok
+			s.accountGateway = strings.TrimRight(activeGateway(), "/")
+			s.admin = false // commercial never elevates desktop admin
+			s.notice = "Hesap girişi yapıldı."
+			s.noteLog("hesap", s.notice)
+			return
+		}
+		// Dev: prefer durable local admin (works every version / offline).
 		role, tok, err := loginLocalAccount(s.root, email, password)
 		if err == nil {
 			s.applyLocalSession(normLocalEmail(email), role, tok)
