@@ -641,21 +641,88 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
   padding-left: 1.1rem;
   color: var(--text-1);
 }
-/* Telemetry strip — keep all meters reachable, quieter hierarchy */
+/* Telemetry — quiet, folded under Daha fazla by default */
 #sse-status, #credit-meter, #shortcut-guide {
-  display: inline-block;
-  margin: 0;
-  padding: 4px 10px 4px 16px;
+  display: none;
 }
-#sse-status { padding-left: 16px; }
+.tools-drawer[open] #sse-status,
+.tools-drawer[open] #credit-meter,
+.tools-drawer[open] #shortcut-guide {
+  display: block;
+  margin: 4px 0;
+  padding: 0;
+}
 #checkpoint-card, #git-mcp-card, #inline-k, #plan-card, #command-palette, #at-suggest {
-  margin-left: 16px;
-  margin-right: 16px;
+  margin-left: 0;
+  margin-right: 0;
 }
 #inline-k, #plan-card, #checkpoint-card, #git-mcp-card {
   margin-top: 8px;
 }
 #inline-k[hidden], #plan-card[hidden], #command-palette[hidden], #at-suggest[hidden] { display: none; }
+/* Minimal first glance: less chrome, one focus */
+.topbar {
+  padding: 8px 14px;
+  gap: 8px;
+}
+.topbar .token-box,
+.topbar #allowance-badge,
+.topbar #btn-theme,
+.topbar #btn-lang {
+  display: none;
+}
+.tools-drawer {
+  margin: 0 16px;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.tools-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-2);
+  padding: 6px 0 4px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.tools-drawer > summary::-webkit-details-marker { display: none; }
+.tools-drawer > summary::before {
+  content: "▸ ";
+  color: var(--accent);
+}
+.tools-drawer[open] > summary::before { content: "▾ "; }
+.tools-drawer .drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+.power-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .power-grid { grid-template-columns: 1fr; }
+}
+.composer textarea {
+  min-height: 88px;
+  font-size: 14px;
+  border-radius: var(--radius);
+}
+.onboarding { display: none; }
+.app-shell > .notice-bar { font-size: 11.5px; min-height: 26px; padding: 4px 14px; }
+.studio-mini { display: none; }
+.tools-drawer[open] .studio-mini { display: flex; }
+#browser-frame {
+  width: 100%;
+  min-height: 180px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-0);
+}
+#fs-list { max-height: 160px; overflow: auto; }
 </style>
 </head>
 <body>
@@ -663,10 +730,10 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
   <header class="topbar">
     <div class="brand">
       <span class="brand-dot"></span>
-      <span id="app-title">KAN.US — US Panel</span>
+      <span id="app-title">KAN.US</span>
     </div>
     <div class="root-bar">
-      <input id="root-input" type="text" placeholder="Proje klasörü / Workspace root">
+      <input id="root-input" type="text" placeholder="Proje klasörü">
       <button type="button" id="btn-goto" class="sm">Aç</button>
     </div>
     <div class="token-box" title="Bağlam / Token Bütçesi">
@@ -685,11 +752,12 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
     </div>
     <button type="button" id="btn-theme" class="ghost sm">Tema</button>
     <button type="button" id="btn-palette" class="ghost sm" title="Ctrl+Shift+P">Komut</button>
+    <button type="button" id="btn-more" class="ghost sm">Daha fazla</button>
     <button type="button" id="btn-lang" class="ghost sm">TR / EN</button>
-    <button type="button" id="btn-cancel" class="danger sm">İptal Et</button>
+    <button type="button" id="btn-cancel" class="danger sm">İptal</button>
   </header>
   <div id="command-palette" class="palette" hidden>
-    <input id="palette-input" type="text" placeholder="/plan /fix /test · @file @symbol">
+    <input id="palette-input" type="text" placeholder="/plan · CLI · REA · MCP · SSH · tara · @file">
     <div id="palette-list" class="tree-list"></div>
   </div>
   <div id="at-suggest" class="palette" hidden>
@@ -711,37 +779,195 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
     <pre id="plan-body" class="file-preview"></pre>
     <button type="button" id="btn-plan-apply" class="primary sm">Planı Uygula</button>
   </div>
-  <div id="checkpoint-card" class="section-card">
-    <strong id="lbl-checkpoint">Kontrol noktaları</strong>
-    <div class="row">
-      <button type="button" id="btn-checkpoint-create" class="sm">Checkpoint al</button>
-      <button type="button" id="btn-checkpoint-list" class="sm">Listele</button>
-      <button type="button" id="btn-diff-unified" class="sm">Birleşik</button>
-      <button type="button" id="btn-diff-side" class="sm">Yan-Yana</button>
+  <details id="tools-drawer" class="tools-drawer">
+    <summary id="lbl-more-summary">Daha fazla — CLI · REA · MCP · SSH · tarama · Git · checkpoint</summary>
+    <div class="drawer-body">
+      <div class="power-grid">
+        <div class="section-card">
+          <h3>CLI</h3>
+          <div class="row">
+            <input id="cli-input" type="text" placeholder="go test ./...">
+            <button type="button" id="btn-cli-run" class="sm primary">Çalıştır</button>
+            <button type="button" id="btn-cli-help" class="sm">Yardım</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>REA</h3>
+          <div class="row">
+            <button type="button" id="btn-rea-hint" class="sm">Kurulum</button>
+            <button type="button" id="btn-rea-mcp" class="sm">MCP bağla</button>
+            <button type="button" id="btn-rea" class="sm">Tersten incele</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>MCP</h3>
+          <div class="row">
+            <button type="button" id="btn-mcp-profiles" class="sm">Profiller</button>
+            <button type="button" id="btn-mcp-tools" class="sm">Araçlar</button>
+            <button type="button" id="btn-mcp-list" class="sm">MCP liste</button>
+            <button type="button" id="btn-mcp-call" class="sm">MCP çağır</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>SSH</h3>
+          <div class="row">
+            <button type="button" id="btn-ssh-status" class="sm">Durum</button>
+            <button type="button" id="btn-ssh-connect" class="sm">Bağlan</button>
+            <button type="button" id="btn-ssh-run" class="sm">Komut</button>
+            <button type="button" id="btn-ssh-close" class="sm">Kapat</button>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" id="btn-project-scan" class="sm primary">Tam proje tara</button>
+        <button type="button" id="btn-context-full" class="sm">@ bağlam (300k)</button>
+      </div>
+      <div class="power-grid">
+        <div class="section-card">
+          <h3>Tarayıcı / önizleme</h3>
+          <div class="row">
+            <input id="browser-url" type="text" placeholder="path:index.html veya http://127.0.0.1:…">
+            <button type="button" id="btn-browser-open" class="sm primary">Aç</button>
+            <button type="button" id="btn-browser-allow" class="sm">Allowlist</button>
+          </div>
+          <iframe id="browser-frame" title="Önizleme" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
+        </div>
+        <div class="section-card">
+          <h3>Dosya gezgini</h3>
+          <div class="row">
+            <button type="button" id="btn-fs-up" class="sm">Üst</button>
+            <button type="button" id="btn-fs-list" class="sm">Listele</button>
+            <button type="button" id="btn-fs-mkdir" class="sm">Klasör</button>
+          </div>
+          <p id="fs-cwd" class="small-muted">cwd: /</p>
+          <div id="fs-list" class="tree-list"></div>
+        </div>
+        <div class="section-card">
+          <h3>Hesap</h3>
+          <p id="account-status-line" class="small-muted">Oturum: —</p>
+          <div class="row">
+            <button type="button" id="btn-account-status" class="sm">Durum</button>
+            <button type="button" id="btn-account-profile" class="sm">Profil</button>
+            <button type="button" id="btn-account-pw" class="sm">Parola değiştir</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>IDE</h3>
+          <div class="row">
+            <select id="ide-select">
+              <option value="cursor">Cursor</option>
+              <option value="code">VS Code</option>
+              <option value="codium">VSCodium</option>
+            </select>
+            <button type="button" id="btn-ide-detect" class="sm">Algıla</button>
+            <button type="button" id="btn-ide-open" class="sm primary">Projeyi aç</button>
+            <button type="button" id="btn-ide-setup" class="sm">Kurulum</button>
+          </div>
+          <div class="row">
+            <button type="button" id="btn-ide-tab" class="sm">Sekmede aç</button>
+            <button type="button" id="btn-ide-tabs" class="sm">Sekmeler</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>Ayarlar</h3>
+          <div class="row">
+            <select id="settings-mode">
+              <option value="agent">Agent</option>
+              <option value="plan">Plan</option>
+              <option value="ask">Ask</option>
+              <option value="debug">Debug</option>
+            </select>
+            <input id="settings-model" type="text" placeholder="Model ipucu (anahtar değil)">
+          </div>
+          <div class="row">
+            <input id="settings-budget" type="number" min="256" max="300000" value="4096" title="Bağlam bütçesi">
+            <select id="settings-mcp">
+              <option value="always-ask">MCP: her zaman sor</option>
+              <option value="read-only-auto">MCP: salt okunur otomatik</option>
+              <option value="allowlist">MCP: allowlist</option>
+            </select>
+          </div>
+          <details id="advanced-settings">
+            <summary>İleri seviye ayarlar</summary>
+            <div class="row">
+              <label class="small-muted">Sekme <input id="settings-tabsize" type="number" min="1" max="8" value="4" style="width:3.5rem"></label>
+              <label class="small-muted">Yazı <input id="settings-fontsize" type="number" min="10" max="28" value="13" style="width:3.5rem"></label>
+              <select id="settings-diff">
+                <option value="unified">Diff: birleşik</option>
+                <option value="side-by-side">Diff: yan yana</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="small-muted"><input type="checkbox" id="settings-wrap"> Sözcük kaydır</label>
+              <label class="small-muted"><input type="checkbox" id="settings-linenum"> Satır no</label>
+              <label class="small-muted"><input type="checkbox" id="settings-autosave"> Otomatik kaydet</label>
+              <label class="small-muted"><input type="checkbox" id="settings-autockpt"> Otomatik checkpoint</label>
+            </div>
+            <div class="row">
+              <label class="small-muted"><input type="checkbox" id="settings-compact"> Kompakt UI</label>
+              <label class="small-muted"><input type="checkbox" id="settings-confirm"> Yazma onayı</label>
+              <label class="small-muted"><input type="checkbox" id="settings-tokenmeter"> Token ölçer</label>
+            </div>
+          </details>
+          <div class="row">
+            <label class="small-muted"><input type="checkbox" id="settings-credits"> Kredi göster</label>
+            <label class="small-muted"><input type="checkbox" id="settings-tunnel-optin"> Tünel eklenti opt-in</label>
+            <button type="button" id="btn-settings-load" class="sm">Yükle</button>
+            <button type="button" id="btn-settings-save" class="sm primary">Kaydet</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>Tünel eklentileri</h3>
+          <div class="row">
+            <button type="button" id="btn-tunnel-list" class="sm">Liste</button>
+            <button type="button" id="btn-tunnel-status" class="sm">Durum</button>
+            <button type="button" id="btn-tunnel-start" class="sm">Başlat</button>
+            <button type="button" id="btn-tunnel-stop" class="sm">Durdur</button>
+          </div>
+          <p class="small-muted">Ticari: localTunnel kapalı. Opt-in + loopback only.</p>
+        </div>
+      </div>
+      <pre id="ext-out" class="file-preview">—</pre>
+      <div id="checkpoint-card" class="section-card">
+        <strong id="lbl-checkpoint">Kontrol noktaları</strong>
+        <div class="row">
+          <button type="button" id="btn-checkpoint-create" class="sm">Checkpoint al</button>
+          <button type="button" id="btn-checkpoint-list" class="sm">Listele</button>
+          <button type="button" id="btn-diff-unified" class="sm">Birleşik</button>
+          <button type="button" id="btn-diff-side" class="sm">Yan-Yana</button>
+        </div>
+        <input id="checkpoint-id" type="text" placeholder="Checkpoint kimliği">
+        <button type="button" id="btn-checkpoint-restore" class="sm">Bu tura geri dön</button>
+        <pre id="checkpoint-list" class="file-preview">—</pre>
+      </div>
+      <div id="git-mcp-card" class="section-card">
+        <strong id="lbl-git-mcp">Git / sohbet / denetim</strong>
+        <div class="row">
+          <button type="button" id="btn-git-status" class="sm">Git durum</button>
+          <button type="button" id="btn-git-diff" class="sm">Diff önizle</button>
+          <button type="button" id="btn-git-commit" class="sm">Commit (onaylı)</button>
+          <button type="button" id="btn-checkers" class="sm">Denetleyiciler</button>
+          <button type="button" id="btn-test-detect" class="sm">Test algıla</button>
+          <button type="button" id="btn-chat-new" class="sm">Yeni sohbet</button>
+          <button type="button" id="btn-chat-save" class="sm">Sohbet kaydet</button>
+          <button type="button" id="btn-chat-load" class="sm">Sohbet yükle</button>
+        </div>
+        <pre id="git-mcp-out" class="file-preview">—</pre>
+      </div>
+      <div class="pill-row studio-mini">
+        <button type="button" id="btn-attach" class="sm">İliştir</button>
+        <button type="button" id="btn-canvas" class="sm">Tuval</button>
+        <button type="button" id="btn-github" class="sm">GitHub</button>
+        <button type="button" id="btn-overview" class="sm">Bakış</button>
+        <button type="button" id="btn-trial-turkdini" class="sm">Deneme: turkdini.com</button>
+        <button type="button" id="btn-theme-drawer" class="sm">Tema</button>
+        <button type="button" id="btn-lang-drawer" class="sm">TR / EN</button>
+      </div>
+      <p id="sse-status" class="small-muted">SSE: bağlanıyor…</p>
+      <p id="credit-meter" class="small-muted">Token / kredi: 0</p>
+      <p id="shortcut-guide" class="small-muted">Ctrl+Enter · Ctrl+K · Ctrl+Shift+P · @</p>
     </div>
-    <input id="checkpoint-id" type="text" placeholder="Checkpoint kimliği">
-    <button type="button" id="btn-checkpoint-restore" class="sm">Bu tura geri dön</button>
-    <pre id="checkpoint-list" class="file-preview">—</pre>
-  </div>
-  <div id="git-mcp-card" class="section-card">
-    <strong id="lbl-git-mcp">Git / MCP</strong>
-    <div class="row">
-      <button type="button" id="btn-git-status" class="sm">Git durum</button>
-      <button type="button" id="btn-git-diff" class="sm">Diff önizle</button>
-      <button type="button" id="btn-git-commit" class="sm">Commit (onaylı)</button>
-      <button type="button" id="btn-mcp-list" class="sm">MCP liste</button>
-      <button type="button" id="btn-mcp-call" class="sm">MCP çağır</button>
-      <button type="button" id="btn-checkers" class="sm">Denetleyiciler</button>
-      <button type="button" id="btn-test-detect" class="sm">Test algıla</button>
-      <button type="button" id="btn-chat-new" class="sm">Yeni sohbet</button>
-      <button type="button" id="btn-chat-save" class="sm">Sohbet kaydet</button>
-      <button type="button" id="btn-chat-load" class="sm">Sohbet yükle</button>
-    </div>
-    <pre id="git-mcp-out" class="file-preview">—</pre>
-  </div>
-  <p id="sse-status" class="small-muted">SSE: bağlanıyor…</p>
-  <p id="credit-meter" class="small-muted">Token / kredi: 0</p>
-  <p id="shortcut-guide" class="small-muted">Ctrl+Enter gönder · Ctrl+K satır içi · Ctrl+Shift+P komut · @ bağlam</p>
+  </details>
 
   <div id="gpu-warming-banner" class="warming-banner" hidden>
     <span id="gpu-warming-text">GPU ısınıyor — Kredi düşülmedi.</span>
@@ -808,15 +1034,8 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
         </div>
 
         <section id="studio" class="section-card">
-          <h2>Stüdyo</h2>
-          <div class="pill-row">
-            <button type="button" id="btn-attach" class="sm">İliştir</button>
-            <button type="button" id="btn-canvas" class="sm">Tuval</button>
-            <button type="button" id="btn-github" class="sm">GitHub</button>
-            <button type="button" id="btn-overview" class="sm">Bakış</button>
-            <button type="button" id="btn-rea" class="sm">Tersten incele</button>
-            <button type="button" id="btn-trial-turkdini" class="sm primary">Deneme: turkdini.com</button>
-          </div>
+          <h2>Bağlam</h2>
+          <p class="small-muted">İliştir / REA / tuval → Daha fazla veya Komut paleti</p>
           <div id="attached-list" class="pill-row"></div>
           <pre id="rea-panel" class="file-preview" hidden>REA çıktısı burada.</pre>
         </section>
@@ -928,9 +1147,9 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
 
   const I18N = {
     tr: {
-      title: 'KAN.US — US Panel',
+      title: 'KAN.US',
       tokens: 'Bağlam',
-      cancel: 'İptal Et',
+      cancel: 'İptal',
       tabFiles: 'Dosya Gezgini',
       tabMap: 'Proje Haritası',
       refresh: 'Yenile',
@@ -958,7 +1177,7 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
       commercialNeed: 'Giriş gerekli'
     },
     en: {
-      title: 'KAN.US — US Panel',
+      title: 'KAN.US',
       tokens: 'Context',
       cancel: 'Cancel',
       tabFiles: 'File Explorer',
@@ -1404,6 +1623,12 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
     document.body.setAttribute('data-theme', theme);
     $('#btn-theme').textContent = theme === 'dark' ? (lang === 'tr' ? 'Açık Tema' : 'Light') : (lang === 'tr' ? 'Koyu Tema' : 'Dark');
   });
+  function showExt(notice) {
+    const box = $('#ext-out');
+    if (box) box.textContent = notice || '—';
+    const gm = $('#git-mcp-out');
+    if (gm && notice) gm.textContent = notice;
+  }
   function showPalette(show) {
     const el = $('#command-palette');
     if (!el) return;
@@ -1411,15 +1636,59 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
     if (show) {
       $('#palette-input').value = '';
       clearEl($('#palette-list'));
-      ['/plan', '/fix', '/test', '/review', '/explain', '/refactor', '/commit'].forEach((cmd) => {
+      const cmds = [
+        { label: '/plan', kind: 'slash' },
+        { label: '/fix', kind: 'slash' },
+        { label: '/test', kind: 'slash' },
+        { label: '/review', kind: 'slash' },
+        { label: '/explain', kind: 'slash' },
+        { label: '/refactor', kind: 'slash' },
+        { label: '/commit', kind: 'slash' },
+        { label: 'CLI çalıştır', kind: 'act', op: 'cli-help' },
+        { label: 'REA kurulum', kind: 'act', op: 'rea-setup-hint' },
+        { label: 'REA MCP bağla', kind: 'act', op: 'rea-mcp-register' },
+        { label: 'MCP profiller', kind: 'act', op: 'mcp-profile-list' },
+        { label: 'MCP araçlar', kind: 'act', op: 'mcp-tools', text: 'rea' },
+        { label: 'SSH durum', kind: 'act', op: 'ssh-status' },
+        { label: 'Tam proje tara', kind: 'act', op: 'project-scan' },
+        { label: '@ bağlam (full)', kind: 'ctx' },
+        { label: 'Tarayıcı allowlist', kind: 'act', op: 'browser-allowlist' },
+        { label: 'Dosya listele', kind: 'act', op: 'fs-list' },
+        { label: 'Ajan ayarları', kind: 'act', op: 'agent-settings-get' },
+        { label: 'Hesap durumu', kind: 'act', op: 'account-status' },
+        { label: 'IDE algıla', kind: 'act', op: 'ide-detect' },
+        { label: 'IDE kurulum', kind: 'act', op: 'ide-setup-hint' },
+        { label: 'Tünel eklentileri', kind: 'act', op: 'tunnel-plugin-list' },
+        { label: 'Checkpoint al', kind: 'act', op: 'checkpoint-create', text: 'manual' },
+        { label: 'Git durum', kind: 'act', op: 'git-status' },
+        { label: 'Daha fazla aç', kind: 'more' }
+      ];
+      cmds.forEach((cmd) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'sm';
-        b.textContent = cmd;
+        b.textContent = cmd.label;
         b.addEventListener('click', () => {
-          $('#prompt-input').value = cmd + ' ';
           el.hidden = true;
-          $('#prompt-input').focus();
+          if (cmd.kind === 'slash') {
+            $('#prompt-input').value = cmd.label + ' ';
+            $('#prompt-input').focus();
+            return;
+          }
+          if (cmd.kind === 'more') {
+            const d = $('#tools-drawer');
+            if (d) d.open = true;
+            return;
+          }
+          if (cmd.kind === 'ctx') {
+            apiAct({ op: 'context-pack-full', text: $('#prompt-input').value || '', n: 300000 }).then((st) => {
+              if (st) showExt(st.notice || '');
+            });
+            return;
+          }
+          apiAct({ op: cmd.op, text: cmd.text || '' }).then((st) => {
+            if (st) showExt(st.notice || '');
+          });
         });
         $('#palette-list').appendChild(b);
       });
@@ -1427,6 +1696,265 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
     }
   }
   $('#btn-palette').addEventListener('click', () => showPalette(true));
+  $('#btn-more').addEventListener('click', () => {
+    const d = $('#tools-drawer');
+    if (d) d.open = !d.open;
+  });
+  $('#btn-cli-run').addEventListener('click', () => {
+    apiAct({ op: 'cli-run', text: ($('#cli-input').value || '').trim() }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-cli-help').addEventListener('click', () => {
+    apiAct({ op: 'cli-help' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-rea-hint').addEventListener('click', () => {
+    apiAct({ op: 'rea-setup-hint' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-rea-mcp').addEventListener('click', () => {
+    apiAct({ op: 'rea-mcp-register' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-mcp-profiles').addEventListener('click', () => {
+    apiAct({ op: 'mcp-profile-list' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-mcp-tools').addEventListener('click', () => {
+    apiAct({ op: 'mcp-tools', text: 'rea' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ssh-status').addEventListener('click', () => {
+    apiAct({ op: 'ssh-status' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ssh-connect').addEventListener('click', () => {
+    const raw = window.prompt('SSH JSON (host,user,keyPath|password) — sırlar kaydedilmez', '{"host":"127.0.0.1","user":"","keyPath":""}') || '';
+    if (!raw.trim()) return;
+    apiAct({ op: 'ssh-connect', text: raw.trim() }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ssh-run').addEventListener('click', () => {
+    const cmd = window.prompt('Uzak komut', 'uname -a') || '';
+    if (!cmd.trim()) return;
+    apiAct({ op: 'ssh-run', text: cmd.trim() }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ssh-close').addEventListener('click', () => {
+    apiAct({ op: 'ssh-close' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-project-scan').addEventListener('click', () => {
+    apiAct({ op: 'project-scan' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-context-full').addEventListener('click', () => {
+    apiAct({ op: 'context-pack-full', text: ($('#prompt-input').value || ''), n: 300000 }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-theme-drawer').addEventListener('click', () => $('#btn-theme').click());
+  $('#btn-lang-drawer').addEventListener('click', () => $('#btn-lang').click());
+
+  let explorerCwd = '';
+  function renderFsList(notice) {
+    const box = $('#fs-list');
+    if (!box) return;
+    clearEl(box);
+    if (!notice || notice.indexOf('fs-list:') !== 0) return;
+    try {
+      const data = JSON.parse(notice.slice('fs-list:'.length));
+      explorerCwd = data.cwd || '';
+      $('#fs-cwd').textContent = 'cwd: /' + (explorerCwd || '');
+      if (data.parent !== undefined) {
+        const up = document.createElement('button');
+        up.type = 'button';
+        up.className = 'tree-item';
+        up.textContent = '..';
+        up.addEventListener('click', () => {
+          apiAct({ op: 'fs-list', text: data.parent || '' }).then((st) => {
+            if (st) { showExt(st.notice || ''); renderFsList(st.notice || ''); }
+          });
+        });
+        box.appendChild(up);
+      }
+      (data.entries || []).forEach((ent) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tree-item';
+        b.textContent = (ent.dir ? '[dir] ' : '') + (ent.name || ent.path);
+        b.addEventListener('click', () => {
+          apiAct({ op: 'fs-open', path: ent.path }).then((st) => {
+            if (!st) return;
+            showExt(st.notice || '');
+            if (st.notice && st.notice.indexOf('fs-list:') === 0) renderFsList(st.notice);
+          });
+        });
+        box.appendChild(b);
+      });
+    } catch (_) {}
+  }
+  function setBrowserFrame(url) {
+    const frame = $('#browser-frame');
+    if (!frame) return;
+    if (!url) {
+      frame.hidden = true;
+      frame.removeAttribute('src');
+      return;
+    }
+    frame.hidden = false;
+    frame.src = url; // allowlisted URL only — DOM text/src APIs, no HTML injection
+  }
+  $('#btn-browser-open').addEventListener('click', () => {
+    const raw = ($('#browser-url').value || '').trim();
+    apiAct({ op: 'browser-open', text: raw }).then((st) => {
+      if (!st) return;
+      showExt(st.notice || '');
+      if (st.notice && st.notice.indexOf('browser-url:') === 0) {
+        setBrowserFrame(st.notice.slice('browser-url:'.length));
+      }
+    });
+  });
+  $('#btn-browser-allow').addEventListener('click', () => {
+    apiAct({ op: 'browser-allowlist' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-fs-list').addEventListener('click', () => {
+    apiAct({ op: 'fs-list', text: explorerCwd }).then((st) => {
+      if (st) { showExt(st.notice || ''); renderFsList(st.notice || ''); }
+    });
+  });
+  $('#btn-fs-up').addEventListener('click', () => {
+    const parts = explorerCwd.split('/').filter(Boolean);
+    parts.pop();
+    apiAct({ op: 'fs-list', text: parts.join('/') }).then((st) => {
+      if (st) { showExt(st.notice || ''); renderFsList(st.notice || ''); }
+    });
+  });
+  $('#btn-fs-mkdir').addEventListener('click', () => {
+    const name = window.prompt('Yeni klasör (göreli yol)', explorerCwd ? (explorerCwd + '/yeni') : 'yeni') || '';
+    if (!name.trim()) return;
+    apiAct({ op: 'fs-mkdir', path: name.trim() }).then((st) => {
+      if (st) {
+        showExt(st.notice || $('#notice-text').textContent || '');
+        apiAct({ op: 'fs-list', text: explorerCwd }).then((s2) => {
+          if (s2) { showExt(s2.notice || ''); renderFsList(s2.notice || ''); }
+        });
+      }
+    });
+  });
+  function fillSettingsForm(s) {
+    $('#settings-mode').value = s.mode || 'agent';
+    $('#settings-model').value = s.modelHint || '';
+    $('#settings-budget').value = s.contextBudget || 4096;
+    $('#settings-mcp').value = s.mcpPolicy || 'always-ask';
+    $('#settings-credits').checked = !!s.showCredits;
+    $('#settings-tunnel-optin').checked = !!s.tunnelPluginsOptIn;
+    if ($('#settings-tabsize')) $('#settings-tabsize').value = s.tabSize || 4;
+    if ($('#settings-fontsize')) $('#settings-fontsize').value = s.fontSize || 13;
+    if ($('#settings-diff')) $('#settings-diff').value = s.diffDefault || 'unified';
+    if ($('#settings-wrap')) $('#settings-wrap').checked = !!s.wordWrap;
+    if ($('#settings-linenum')) $('#settings-linenum').checked = s.lineNumbers !== false;
+    if ($('#settings-autosave')) $('#settings-autosave').checked = !!s.autoSave;
+    if ($('#settings-autockpt')) $('#settings-autockpt').checked = s.autoCheckpoint !== false;
+    if ($('#settings-compact')) $('#settings-compact').checked = s.compactUI !== false;
+    if ($('#settings-confirm')) $('#settings-confirm').checked = s.confirmMutations !== false;
+    if ($('#settings-tokenmeter')) $('#settings-tokenmeter').checked = s.showTokenMeter !== false;
+    if (s.preferredIDE && $('#ide-select')) $('#ide-select').value = s.preferredIDE;
+    if (s.fontSize) document.documentElement.style.setProperty('--panel-font', s.fontSize + 'px');
+  }
+  $('#btn-settings-load').addEventListener('click', () => {
+    apiAct({ op: 'agent-settings-get' }).then((st) => {
+      if (!st || !st.notice || st.notice.indexOf('agent-settings:') !== 0) {
+        if (st) showExt(st.notice || '');
+        return;
+      }
+      try {
+        fillSettingsForm(JSON.parse(st.notice.slice('agent-settings:'.length)));
+        showExt(st.notice);
+      } catch (_) { showExt(st.notice); }
+    });
+  });
+  $('#btn-settings-save').addEventListener('click', () => {
+    const payload = {
+      version: 2,
+      mode: $('#settings-mode').value,
+      modelHint: ($('#settings-model').value || '').trim(),
+      contextBudget: Number($('#settings-budget').value || 4096),
+      mcpPolicy: $('#settings-mcp').value,
+      showCredits: !!$('#settings-credits').checked,
+      tunnelPluginsOptIn: !!$('#settings-tunnel-optin').checked,
+      locale: lang,
+      preferredIDE: ($('#ide-select') && $('#ide-select').value) || 'cursor',
+      tabSize: Number(($('#settings-tabsize') && $('#settings-tabsize').value) || 4),
+      fontSize: Number(($('#settings-fontsize') && $('#settings-fontsize').value) || 13),
+      diffDefault: ($('#settings-diff') && $('#settings-diff').value) || 'unified',
+      wordWrap: !!($('#settings-wrap') && $('#settings-wrap').checked),
+      lineNumbers: !!($('#settings-linenum') && $('#settings-linenum').checked),
+      autoSave: !!($('#settings-autosave') && $('#settings-autosave').checked),
+      autoCheckpoint: !!($('#settings-autockpt') && $('#settings-autockpt').checked),
+      compactUI: !!($('#settings-compact') && $('#settings-compact').checked),
+      confirmMutations: !!($('#settings-confirm') && $('#settings-confirm').checked),
+      showTokenMeter: !!($('#settings-tokenmeter') && $('#settings-tokenmeter').checked)
+    };
+    apiAct({ op: 'agent-settings-save', text: JSON.stringify(payload) }).then((st) => {
+      if (st) {
+        showExt(st.notice || '');
+        if (payload.mode) setMode(payload.mode);
+        fillSettingsForm(payload);
+      }
+    });
+  });
+  $('#btn-account-status').addEventListener('click', () => {
+    apiAct({ op: 'account-status' }).then((st) => {
+      if (!st) return;
+      showExt(st.notice || '');
+      if (st.notice && st.notice.indexOf('account-status:') === 0) {
+        try {
+          const a = JSON.parse(st.notice.slice('account-status:'.length));
+          const line = $('#account-status-line');
+          if (line) {
+            line.textContent = (a.signedIn ? 'Oturum açık' : 'Giriş yok') +
+              (a.emailHint ? (' · ' + a.emailHint) : '') +
+              (a.admin ? ' · admin' : '') +
+              ' · ' + (a.hintTR || '');
+          }
+        } catch (_) {}
+      }
+    });
+  });
+  $('#btn-account-profile').addEventListener('click', () => {
+    apiAct({ op: 'account-profile' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-account-pw').addEventListener('click', () => {
+    const email = ($('#acc-email').value || '').trim();
+    const oldPassword = window.prompt('Eski parola') || '';
+    if (!oldPassword) return;
+    const newPassword = window.prompt('Yeni parola (en az 12)') || '';
+    if (!newPassword) return;
+    apiAct({
+      op: 'account-change-password',
+      text: JSON.stringify({ email: email, oldPassword: oldPassword, newPassword: newPassword })
+    }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ide-detect').addEventListener('click', () => {
+    apiAct({ op: 'ide-detect' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ide-setup').addEventListener('click', () => {
+    apiAct({ op: 'ide-setup-hint' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ide-open').addEventListener('click', () => {
+    const ide = ($('#ide-select') && $('#ide-select').value) || 'cursor';
+    apiAct({ op: 'ide-open', text: ide }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ide-tab').addEventListener('click', () => {
+    const path = (lastState && lastState.openPath) ? lastState.openPath : '';
+    if (!path) { showExt('Önce bir dosya seçin'); return; }
+    apiAct({ op: 'ide-tab-open', path: path }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ide-tabs').addEventListener('click', () => {
+    apiAct({ op: 'ide-tabs' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-tunnel-list').addEventListener('click', () => {
+    apiAct({ op: 'tunnel-plugin-list' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-tunnel-status').addEventListener('click', () => {
+    apiAct({ op: 'tunnel-plugin-status' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-tunnel-start').addEventListener('click', () => {
+    const id = window.prompt('Tünel eklenti id', 'loopback-forward-8080') || '';
+    if (!id.trim()) return;
+    apiAct({ op: 'tunnel-plugin-start', text: id.trim() }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-tunnel-stop').addEventListener('click', () => {
+    apiAct({ op: 'tunnel-plugin-stop', text: '*' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
   $('#btn-plan-apply').addEventListener('click', () => {
     apiAct({ op: 'plan-apply', text: ($('#plan-body').textContent || '') || ($('#prompt-input').value || '') }).catch(() => {});
     setMode('agent');
@@ -1648,13 +2176,19 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
   });
   $('#accountform').addEventListener('submit', (e) => {
     e.preventDefault();
-    apiAct({ op: 'account-login', text: $('#acc-email').value, password: $('#acc-pass').value });
+    const email = ($('#acc-email').value || '').trim();
+    apiAct({ op: 'account-login', text: email, password: $('#acc-pass').value }).then((st) => {
+      if (st && email) apiAct({ op: 'account-remember-email', text: email });
+      if ($('#btn-account-status')) $('#btn-account-status').click();
+    });
   });
   $('#btn-account-register').addEventListener('click', () => {
     apiAct({ op: 'account-register', text: $('#acc-email').value, password: $('#acc-pass').value });
   });
   $('#btn-account-logout').addEventListener('click', () => {
-    apiAct({ op: 'account-logout' });
+    apiAct({ op: 'account-logout' }).then(() => {
+      if ($('#account-status-line')) $('#account-status-line').textContent = 'Oturum: kapalı';
+    });
   });
   $('#btn-account-balance').addEventListener('click', () => {
     apiAct({ op: 'account-balance' });

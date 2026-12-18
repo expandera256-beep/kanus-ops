@@ -94,6 +94,7 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 		st.mu.Unlock()
 		// Kill terminal-start child process as part of cancel scope.
 		g.term.stop()
+		g.panelExtCancel() // native SSH + panel-ext cancel
 		if g.s != nil {
 			g.s.longStop = true
 			if g.s.modelCancel != nil {
@@ -103,7 +104,7 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 				g.s.testCancel()
 			}
 			g.s.stopProgram()
-			g.s.notice = "İptal: model / terminal / alt süreç / onarım durduruldu."
+			g.s.notice = "İptal: model / terminal / SSH / alt süreç / onarım durduruldu."
 		}
 		if g.sse != nil {
 			g.sse.Publish(SSEEvent{Type: "cancel", Data: "scope"})
@@ -318,7 +319,11 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return true
 		}
-		extra := ResolveAtContext(g.s.root, refs)
+		ext := panelExtFor(g)
+		ext.mu.Lock()
+		scan := ext.lastScan
+		ext.mu.Unlock()
+		extra := ResolveAtContextExtended(g.s.root, refs, scan)
 		// Inject @ refs into model prompt appendix (no discarded extra).
 		appendix := strings.TrimSpace(packed + "\n" + extra)
 		st.mu.Lock()

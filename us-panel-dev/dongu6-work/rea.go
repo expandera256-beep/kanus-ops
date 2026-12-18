@@ -223,11 +223,10 @@ func reaBinary() (string, []string, error) {
 	return npx, []string{"--yes", "rea-agents@" + reaAgentsVersion()}, nil
 }
 
-// reaAgentsVersionDefault: pinned instead of @latest. The version in use
-// could not be determined offline (no lockfile / npx cache entry on the
-// build box) — FLAG: confirm the vetted version and set it here or via
-// US_REA_AGENTS_VERSION (strict semver only).
-const reaAgentsVersionDefault = "1.0.0"
+// reaAgentsVersionDefault: pinned instead of @latest. Official docs
+// (rea.tools / morluto/rea) document npx -y rea-agents@7.1.0 mcp.
+// Override with US_REA_AGENTS_VERSION (strict semver only).
+const reaAgentsVersionDefault = "7.1.0"
 
 const reaTimeout = 90 * time.Second
 

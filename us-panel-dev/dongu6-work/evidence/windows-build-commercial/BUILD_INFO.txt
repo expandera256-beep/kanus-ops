@@ -1,7 +1,1 @@
-channel=commercial
-r13bPatchSHA=2661c75669f2cc2997e1e0ce2730c0e94b2e903439e10cf199bec793e00dee67
-ldflags=-s -w -H=windowsgui -X main.r13bPatchSHA=2661c75669f2cc2997e1e0ce2730c0e94b2e903439e10cf199bec793e00dee67 -X main.releaseChannel=commercial -X main.embeddedGatewayURL=https://api.kanus.org -X main.embeddedLicenseURL=https://api.kanus.org
-embeddedGatewayURL=https://api.kanus.org
-embeddedLicenseURL=https://api.kanus.org
-shopifyOrdersPaidHook=https://api.kanus.org/webhooks/shopify/orders-paid
-note=Client fail-closes without HTTPS account session. Live SMTP/Shopify/DNS are server-side (Demir-gated). Overall commercial_ready stays false until AC matrix GO.
+commercial rebuild note

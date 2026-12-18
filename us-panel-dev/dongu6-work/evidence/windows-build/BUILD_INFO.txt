@@ -1,5 +1,5 @@
-r13bPatchSHA=2661c75669f2cc2997e1e0ce2730c0e94b2e903439e10cf199bec793e00dee67
-ldflags=-s -w -H=windowsgui -X main.r13bPatchSHA=2661c75669f2cc2997e1e0ce2730c0e94b2e903439e10cf199bec793e00dee67
+r13bPatchSHA=c66ee30c619dbaa910e3f6951b0224b80cd19f0966fe9a56e7c49e97ce5a8a79
+ldflags=-s -w -H=windowsgui -X main.r13bPatchSHA=c66ee30c619dbaa910e3f6951b0224b80cd19f0966fe9a56e7c49e97ce5a8a79
 icon_src=/agent/repos/kanus-ops/us-panel-dev/dongu6-work/../../us-panel/brand/ico/kanus-us.ico
 asInvoker=yes
 PerMonitorV2=documented (VERSIONINFO via external resource tooling when available)
