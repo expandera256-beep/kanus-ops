@@ -1,5 +1,9 @@
 name: KAN.US offline pipeline regression
 
+# Provenance note: adapted from AryanWarrior1915/kanus-ops. Experimental
+# panel/ is intentionally not product on expandera; panel and full pipeline
+# jobs run only when those trees exist. Missing trees skip — they do not FAIL.
+
 on:
   push:
     paths:
@@ -29,6 +33,36 @@ permissions:
   contents: read
 
 jobs:
+  tree-gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      panel: ${{ steps.detect.outputs.panel }}
+      pipeline: ${{ steps.detect.outputs.pipeline }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            panel
+            chatgpt-satis-hazir/pipeline
+            release
+      - id: detect
+        name: Detect optional product trees
+        run: |
+          if [ -f panel/go.mod ]; then
+            echo "panel=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "panel=false" >> "$GITHUB_OUTPUT"
+            echo "panel/ absent — panel-native/browser will skip (not product on this branch)"
+          fi
+          if [ -d chatgpt-satis-hazir/pipeline ]; then
+            echo "pipeline=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pipeline=false" >> "$GITHUB_OUTPUT"
+            echo "chatgpt-satis-hazir/pipeline absent — full offline-regression will skip"
+          fi
+
   original-panel:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
@@ -49,7 +83,23 @@ jobs:
           PY
       - name: Original .12 UI and unlicensed boundary; no model call
         run: python3 release/original_client_smoke.py --archive "$RUNNER_TEMP/US-panel-2026.11.06.12-attachments-linux-amd64-7107b16a32c7.tar.gz"
+
+  release-guards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            release
+            website/original-12-snapshot
+      - name: Release checksum and publication guards (fixture API only)
+        run: python3 -m unittest discover -s release -v
+
   panel-native:
+    needs: tree-gates
+    if: needs.tree-gates.outputs.panel == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -71,7 +121,10 @@ jobs:
       - name: Vet native panel source
         working-directory: panel
         run: go vet ./...
+
   panel-browser:
+    needs: tree-gates
+    if: needs.tree-gates.outputs.panel == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -92,7 +145,10 @@ jobs:
           KANUS_PLAYWRIGHT_MODULE: ${{ runner.temp }}/kanus-browser/node_modules/playwright
           KANUS_BROWSER_ARTIFACTS: ${{ runner.temp }}/kanus-browser-evidence
         run: node panel/browser_smoke.cjs
+
   offline-regression:
+    needs: tree-gates
+    if: needs.tree-gates.outputs.pipeline == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:

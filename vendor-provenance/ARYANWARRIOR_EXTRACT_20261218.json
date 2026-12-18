@@ -17,5 +17,6 @@
     "chatgpt-satis-hazir/docs/IMAGE_ADMISSION_FIX_20261216.md"
   ],
   "commercial_ready_inherited": false,
-  "notes_tr": "Yeni panel/ ürün olarak kopyalanmadı. commercial_ready=false korunur. Özgün .12 sürekliliği iddiası yok."
+  "ci_adaptation": "pipeline-regression.yml gates panel-native/panel-browser on panel/go.mod and offline-regression on chatgpt-satis-hazir/pipeline; absent trees skip instead of FAIL. release-guards + original-panel always run.",
+  "notes_tr": "Yeni panel/ ürün olarak kopyalanmadı. commercial_ready=false korunur. Özgün .12 sürekliliği iddiası yok. CI panel yokluğunda fail etmez."
 }
