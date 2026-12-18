@@ -179,17 +179,19 @@ func postCompletionContext(ctx context.Context, base string, worker workerID, ke
 	if err := validateGateway(base); err != nil {
 		return modelResult{body: err.Error(), elapsed: time.Since(started)}
 	}
-	if maxTokens <= 0 {
-		maxTokens = 2048
-	}
+	// Do not invent a client-side output cap. maxTokens<=0 omits max_tokens so
+	// the server can apply model-default continuation (matches .12 / site policy).
+	// Positive budgets (e.g. read-phase 512, repair 2048) remain explicit.
 	payload := map[string]any{
-		"model":      selectedModel(worker),
-		"stream":     true,
-		"max_tokens": maxTokens,
+		"model":  selectedModel(worker),
+		"stream": true,
 		"messages": []map[string]string{
 			{"role": "system", "content": system},
 			{"role": "user", "content": task},
 		},
+	}
+	if maxTokens > 0 {
+		payload["max_tokens"] = maxTokens
 	}
 	if enabled, ok := ctx.Value(modelActionsJSONKey{}).(bool); ok && enabled {
 		payload["response_format"] = map[string]string{"type": "json_object"}

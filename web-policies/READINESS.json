@@ -1,0 +1,50 @@
+{
+  "checked_utc": "2026-12-16T12:08:08.570759+00:00",
+  "store": "19einb-qz.myshopify.com",
+  "primary_domain": "https://shop.kanus.org",
+  "connected_app": "Shopify ChatGPT MCP App",
+  "owned_license_app_installed": true,
+  "write_legal_policies_granted": false,
+  "existing_policy_types": [
+    "PRIVACY_POLICY"
+  ],
+  "missing_policy_types": [
+    "REFUND_POLICY",
+    "SHIPPING_POLICY",
+    "TERMS_OF_SERVICE",
+    "CONTACT_INFORMATION"
+  ],
+  "policy_drafts_prepared": true,
+  "policies_published": false,
+  "seller_registered_name_provided": false,
+  "phone_publication_requested": false,
+  "private_shop_address_saved_or_published": false,
+  "connector_webhook_count": 0,
+  "webhook_scope_note": "Only connector-owned shop-scoped subscriptions are visible; other app/TOML subscriptions are not inferred absent",
+  "webhook_identity_migrated": false,
+  "payment_acceptance": "NOT VERIFIED",
+  "smtp_delivery": "NOT TESTED",
+  "customer_message_sent": false,
+  "provider_action_sent": false,
+  "policy_write_attempt": {
+    "type": "SHIPPING_POLICY",
+    "stage": "Shopify Admin GraphQL",
+    "result": "ACCESS_DENIED",
+    "reason": "Missing write_legal_policies OAuth access scope",
+    "shopify_write_sent": true,
+    "policy_changed": false,
+    "readback_existing_types": [
+      "PRIVACY_POLICY"
+    ]
+  },
+  "policy_write_attempt_history": [
+    {
+      "type": "SHIPPING_POLICY",
+      "stage": "automatic_approval_review",
+      "result": "REJECTED",
+      "reason": "Previous user preference against unnecessary publication; exact legal/customer-facing write not explicitly approved",
+      "shopify_write_sent": false
+    }
+  ],
+  "user_publication_approval_received": true
+}

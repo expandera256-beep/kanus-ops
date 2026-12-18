@@ -1,0 +1,145 @@
+name: KAN.US offline pipeline regression
+
+on:
+  push:
+    paths:
+      - 'chatgpt-satis-hazir/pipeline/**'
+      - 'chatgpt-satis-hazir/image-engine/**'
+      - 'chatgpt-satis-hazir/imageapi/**'
+      - '.github/workflows/pipeline-regression.yml'
+      - '.github/workflows/release-candidate.yml'
+      - 'release/**'
+      - 'panel/**'
+      - 'web-policies/**'
+      - 'website/**'
+  pull_request:
+    paths:
+      - 'chatgpt-satis-hazir/pipeline/**'
+      - 'chatgpt-satis-hazir/image-engine/**'
+      - 'chatgpt-satis-hazir/imageapi/**'
+      - '.github/workflows/pipeline-regression.yml'
+      - '.github/workflows/release-candidate.yml'
+      - 'release/**'
+      - 'panel/**'
+      - 'web-policies/**'
+      - 'website/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  original-panel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: release
+      - name: Download and verify the original .12 Linux distribution
+        env:
+          PYTHONPATH: release
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          from publish_candidate import DISTRIBUTIONS, download_distribution
+          distribution = DISTRIBUTIONS[1]
+          (pathlib.Path(os.environ['RUNNER_TEMP']) / distribution.name).write_bytes(download_distribution(distribution, prefer_mirror=True))
+          PY
+      - name: Original .12 UI and unlicensed boundary; no model call
+        run: python3 release/original_client_smoke.py --archive "$RUNNER_TEMP/US-panel-2026.11.06.12-attachments-linux-amd64-7107b16a32c7.tar.gz"
+  panel-native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: panel
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Native panel, file confinement and Windows DPAPI fixtures
+        working-directory: panel
+        run: go test -timeout=90s -count=1 ./...
+      - name: Vet native panel source
+        working-directory: panel
+        run: go vet ./...
+  panel-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: panel
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Install pinned browser fixture dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kanus-browser" --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/kanus-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser license, attachment, review, MCP and truncated-stream fixtures
+        env:
+          KANUS_PLAYWRIGHT_MODULE: ${{ runner.temp }}/kanus-browser/node_modules/playwright
+          KANUS_BROWSER_ARTIFACTS: ${{ runner.temp }}/kanus-browser-evidence
+        run: node panel/browser_smoke.cjs
+  offline-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      US_REAL_MODEL_TEST: '0'
+      US_REAL_MODEL_E2E: '0'
+      US_DOOR_PROBE: '0'
+      US_REA_NETWORK_TEST: '0'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            chatgpt-satis-hazir/pipeline
+            chatgpt-satis-hazir/image-engine
+            chatgpt-satis-hazir/imageapi
+            release
+            website/original-12-snapshot
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Verify source identities and tamper rejection
+        working-directory: chatgpt-satis-hazir/pipeline
+        run: |
+          python3 verify_recovered_sources.py
+          python3 -m unittest -v test_recovered_sources
+      - name: Cloud controller and continuation fixtures (no GCP calls)
+        working-directory: chatgpt-satis-hazir/pipeline/cloud
+        run: python3 -m unittest discover -v
+      - name: Preparation and registry fixtures (no deployment)
+        working-directory: chatgpt-satis-hazir/pipeline
+        run: python3 -m unittest -v test_cloud_prepare test_registry_publish
+      - name: VPS and panel acceptance fixtures (no live model)
+        working-directory: chatgpt-satis-hazir/pipeline
+        run: >-
+          python3 -m unittest -v test_output_recovery_probe
+          test_vps_output_recovery_upgrade test_panel_recovery_project_smoke
+          test_vps_native_output_upgrade test_panel_native_project_smoke
+          test_native_output_probe test_vps_provider_context_upgrade
+          test_vps_output_runtime_upgrade test_vps_nginx test_vps_policy_upgrade
+          test_vps_install test_provider_context_probe test_panel_project_smoke
+      - name: CPU image regression (missing external evidence remains SKIP)
+        working-directory: chatgpt-satis-hazir/image-engine
+        run: python3 -m unittest discover -s tests -v
+      - name: Image API fixtures (no tariff or live generator)
+        working-directory: chatgpt-satis-hazir/imageapi
+        run: go test -count=1 ./...
+      - name: Release checksum and publication guards (fixture API only)
+        run: python3 -m unittest discover -s release -v

@@ -1,0 +1,21 @@
+{
+  "extracted_utc": "2026-12-18T02:30:00Z",
+  "source_repository": "https://github.com/AryanWarrior1915/kanus-ops",
+  "source_commit": "b4068ae268035cf85b367c8c902195d57ab3c77c",
+  "destination_repository": "https://github.com/expandera256-beep/kanus-ops",
+  "scope": "Provenance-backed release/site/policy/workflow patches only",
+  "excluded": ["panel/", "entire experimental client as product"],
+  "included_trees": [
+    "release/",
+    "website/",
+    "web-policies/",
+    ".github/workflows/pipeline-regression.yml",
+    ".github/workflows/release-candidate.yml",
+    "chatgpt-satis-hazir/docs/COMMERCIAL_RELEASE_AUDIT_TR.md",
+    "chatgpt-satis-hazir/docs/ORIGINAL_12_RECOVERY_TR.md",
+    "chatgpt-satis-hazir/docs/PANEL_SOURCE_AUDIT_20261216.json",
+    "chatgpt-satis-hazir/docs/IMAGE_ADMISSION_FIX_20261216.md"
+  ],
+  "commercial_ready_inherited": false,
+  "notes_tr": "Yeni panel/ ürün olarak kopyalanmadı. commercial_ready=false korunur. Özgün .12 sürekliliği iddiası yok."
+}
