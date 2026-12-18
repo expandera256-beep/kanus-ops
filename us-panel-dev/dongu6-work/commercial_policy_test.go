@@ -50,6 +50,34 @@ func TestNewProjectCreationUsesFileActionProtocol(t *testing.T) {
 	}
 }
 
+func TestCommercialLocalAdminIsNotPaidCustomer(t *testing.T) {
+	old := releaseChannel
+	releaseChannel = "commercial"
+	t.Cleanup(func() { releaseChannel = old })
+	t.Setenv("US_GATEWAY_URL", "https://gateway.example.com")
+	s := newView("a100")
+	s.admin = true
+	s.key = strings.Repeat("s", 40)
+	s.accountGateway = "https://gateway.example.com"
+	if s.isAdmin() {
+		t.Fatal("commercial must not expose desktop admin")
+	}
+	if s.paidCustomerSessionReady() {
+		t.Fatal("admin flag must not satisfy paid customer session")
+	}
+	if ownerBridgeIsPaidCustomerProof {
+		t.Fatal("owner unlimited bridge must never count as paid proof")
+	}
+	s.admin = false
+	if !s.paidCustomerSessionReady() || s.modelKey() != s.key {
+		t.Fatal("verified HTTPS account should be paid-ready")
+	}
+	snap := s.buildCommercialSnap(time.Now())
+	if snap.OwnerBridgeIsPaidProof || !snap.PaidCustomerReady {
+		t.Fatalf("snap ownership/paid mismatch: %+v", snap)
+	}
+}
+
 func TestCommercialGatewayUsesReleaseURLWithoutLegacyFallback(t *testing.T) {
 	oldChannel, oldURL := releaseChannel, embeddedGatewayURL
 	releaseChannel, embeddedGatewayURL = "commercial", "https://verified-gateway.example/"

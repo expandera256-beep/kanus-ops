@@ -221,22 +221,24 @@ func postCompletionContext(ctx context.Context, base string, worker workerID, ke
 	if err := validateGateway(base); err != nil {
 		return modelResult{body: err.Error(), elapsed: time.Since(started)}
 	}
-	if maxTokens <= 0 {
-		maxTokens = 2048
-	}
 	useStream := true
 	// Direct SSH tunnel to ds-a100 drops mid-SSE often; non-stream is more reliable.
 	if strings.TrimSpace(os.Getenv("US_DEV_DIRECT_MODEL")) == "1" {
 		useStream = false
 	}
+	// Do not invent a client-side output cap. maxTokens<=0 omits max_tokens so
+	// the server can apply model-default continuation (matches .12 / site policy).
+	// Positive budgets (e.g. read-phase 512, repair 2048) remain explicit.
 	payload := map[string]any{
-		"model":      selectedModel(worker),
-		"stream":     useStream,
-		"max_tokens": maxTokens,
+		"model":  selectedModel(worker),
+		"stream": useStream,
 		"messages": []map[string]string{
 			{"role": "system", "content": system},
 			{"role": "user", "content": task},
 		},
+	}
+	if maxTokens > 0 {
+		payload["max_tokens"] = maxTokens
 	}
 	if enabled, ok := ctx.Value(modelActionsJSONKey{}).(bool); ok && enabled {
 		payload["response_format"] = map[string]string{"type": "json_object"}
