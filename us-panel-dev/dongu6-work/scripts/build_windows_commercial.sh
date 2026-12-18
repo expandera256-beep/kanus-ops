@@ -13,14 +13,15 @@ if [[ -z "$PATCH_SHA" ]]; then
     PATCH_SHA="$(find . -type f \( -name '*.go' -o -name 'gui.html' \) ! -path './evidence/*' | sort | xargs sha256sum | sha256sum | awk '{print $1}')"
   fi
 fi
-GATEWAY_URL="${US_EMBEDDED_GATEWAY_URL:-}"
+# Default to live api.kanus.org unless overridden (public URL, not a secret).
+GATEWAY_URL="${US_EMBEDDED_GATEWAY_URL:-https://api.kanus.org}"
+LICENSE_URL="${US_EMBEDDED_LICENSE_URL:-${GATEWAY_URL}}"
 OUT_DIR="${OUT_DIR:-$ROOT/evidence/windows-build-commercial}"
 mkdir -p "$OUT_DIR"
 
 LDFLAGS="-s -w -H=windowsgui -X main.r13bPatchSHA=${PATCH_SHA} -X main.releaseChannel=commercial"
-if [[ -n "$GATEWAY_URL" ]]; then
-  LDFLAGS="${LDFLAGS} -X main.embeddedGatewayURL=${GATEWAY_URL}"
-fi
+LDFLAGS="${LDFLAGS} -X main.embeddedGatewayURL=${GATEWAY_URL}"
+LDFLAGS="${LDFLAGS} -X main.embeddedLicenseURL=${LICENSE_URL}"
 
 build_one() {
   local arch="$1"
@@ -38,8 +39,10 @@ cat > "$OUT_DIR/BUILD_INFO.txt" <<EOF
 channel=commercial
 r13bPatchSHA=${PATCH_SHA}
 ldflags=${LDFLAGS}
-embeddedGatewayURL=${GATEWAY_URL:-NONE}
-note=Client fail-closes without HTTPS account session. Live SMTP/Shopify/DNS are server-side (Demir-gated).
+embeddedGatewayURL=${GATEWAY_URL}
+embeddedLicenseURL=${LICENSE_URL}
+shopifyOrdersPaidHook=https://api.kanus.org/webhooks/shopify/orders-paid
+note=Client fail-closes without HTTPS account session. Live SMTP/Shopify/DNS are server-side (Demir-gated). Overall commercial_ready stays false until AC matrix GO.
 EOF
 
 echo "Commercial Windows builds OK under $OUT_DIR"

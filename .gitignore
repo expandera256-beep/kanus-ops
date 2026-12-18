@@ -34,3 +34,5 @@ __pycache__/
 .cache/
 .pytest_cache/
 go-build/
+**/local-admin-credentials.txt
+**/admin-credentials.txt

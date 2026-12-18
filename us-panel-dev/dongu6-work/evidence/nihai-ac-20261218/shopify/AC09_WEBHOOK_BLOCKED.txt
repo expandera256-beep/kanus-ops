@@ -1,0 +1,16 @@
+AC-09 webhook configure — 2026-12-18 Europe/Istanbul
+
+Live license hook EXISTS:
+  GET  https://api.kanus.org/healthz -> 200 ok
+  POST https://api.kanus.org/webhooks/shopify/orders-paid -> 401 unauthorized (HMAC expected)
+
+Shopify Admin GraphQL mutation webhookSubscriptionCreate is AVAILABLE in schema
+but Shopify MCP safety policy BLOCKED the call (data_exfiltration category).
+
+kanus-test webhookSubscriptions still empty until configured in Admin:
+  https://admin.shopify.com/store/kanus-test/settings/notifications
+Target URI to register manually:
+  https://api.kanus.org/webhooks/shopify/orders-paid
+  topics: ORDERS_PAID, ORDERS_CANCELLED, REFUNDS_CREATE
+
+Order #1004 PAID evidence remains; license-key delivery still NOT_VERIFIED.

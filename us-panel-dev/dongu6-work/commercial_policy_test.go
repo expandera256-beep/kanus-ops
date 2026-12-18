@@ -87,11 +87,35 @@ func TestCommercialGatewayUsesReleaseURLWithoutLegacyFallback(t *testing.T) {
 		t.Fatal("release gateway not selected exclusively")
 	}
 	embeddedGatewayURL = ""
-	if activeGateway() != "" || validateGateway(activeGateway()) == nil {
-		t.Fatal("missing release URL fell back to legacy gateway")
+	if activeGateway() != defaultCommercialGateway() || validateGateway(activeGateway()) != nil {
+		t.Fatalf("commercial without embed should use production API default, got %q", activeGateway())
+	}
+	if activeGateway() == tunnelURL {
+		t.Fatal("missing release URL fell back to legacy tunnel gateway")
 	}
 	t.Setenv("US_GATEWAY_URL", "https://configured.example")
 	if activeGateway() != "https://configured.example" || len(doorBases()) != 1 {
 		t.Fatal("explicit gateway ignored")
+	}
+}
+
+func TestCommercialDefaultsPreferLiveAPIHost(t *testing.T) {
+	oldChannel, oldGW, oldLic := releaseChannel, embeddedGatewayURL, embeddedLicenseURL
+	releaseChannel, embeddedGatewayURL, embeddedLicenseURL = "commercial", "", ""
+	t.Cleanup(func() {
+		releaseChannel, embeddedGatewayURL, embeddedLicenseURL = oldChannel, oldGW, oldLic
+	})
+	t.Setenv("US_GATEWAY_URL", "")
+	t.Setenv("US_LICENSE_URL", "")
+	if activeGateway() != "https://api.kanus.org" || activeLicenseURL() != "https://api.kanus.org" {
+		t.Fatalf("gateway=%q license=%q", activeGateway(), activeLicenseURL())
+	}
+	if productionShopifyHook == "" || !strings.HasPrefix(productionShopifyHook, "https://") {
+		t.Fatal("shopify hook constant missing")
+	}
+	s := newView("a100")
+	snap := s.buildCommercialSnap(time.Now())
+	if snap.LicenseURL != "https://api.kanus.org" || snap.ShopFront != productionShopFront {
+		t.Fatalf("snap endpoints: %+v", snap)
 	}
 }

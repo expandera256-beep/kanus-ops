@@ -6,27 +6,28 @@ cursor:
 # KAN.US — Acceptance Matrix (AC-01…AC-13)
 
 **Overall: NO-GO** · `commercial_ready=false`  
-**Commit:** `4f81d85` · **Zaman:** 2026-12-18 06:40 Europe/Istanbul  
+**Base tip:** `cursor/us-panel-dongu7-ecd3` @ `979dcab`  
+**Branch:** `cursor/kanus-nihai-ac-8475` · **Zaman:** 2026-12-18 06:52 Europe/Istanbul  
 **Etiketler:** PASS / FAIL / BLOCKED / NOT RUN / DOĞRULANMADI — skip ≠ PASS.
 
-| ID | Kapı | Sonuç | Komut / yöntem | Kanıt | Commit | Zaman (TR) |
-|---|---|---|---|---|---|---|
-| AC-01 | Kaynak envanteri / özgün `.12` süreklilik | **BLOCKED** | Özgün `attachments.go`… yolları yok; `pinned/v12` ≠ attachments çalışma ağacı | `KANUS_INFRASTRUCTURE_INVENTORY.md`; MISSING listesi | `4f81d85` | 06:40 |
-| AC-02 | Panel birim/CI regresyon (repo) | **PASS** (kısmi suite) | `go test -run 'TestAttach…\|TestConn…\|TestSandbox…\|TestCommercial…\|TestPostCompletion…\|TestPaidCustomer' ./…` → ok; CI head PASS | `/tmp/kanus-p0-tests.log`; GitHub PR #5 CI | `4f81d85` | 06:40 |
-| AC-03 | Attachments `.12` kapasite (12/256KiB/1MiB) | **PASS** | `TestAttachEnforcesDot12Capacity` + `TestAttachEnforcesTotalBudget` | `zz_reconstructed_attachments*_test.go` | `4f81d85` | 06:40 |
-| AC-04 | HTTP MCP + app bağlantı profil CRUD/select/probe | **PASS** (birim) | `TestConnStoreCRUDSelectAndPersist` `TestConnProbeHTTPInitialize` | `zz_reconstructed_connections*_test.go` | `4f81d85` | 06:40 |
-| AC-05 | Ticari fail-closed: max_tokens omit + owner≠paid | **PASS** (birim) | `TestPostCompletionOmitsMaxTokensWhenUnset` `TestCommercialLocalAdminIsNotPaidCustomer` | `stream_integrity_test.go` `commercial_policy_test.go` | `4f81d85` | 06:40 |
-| AC-06 | Windows cross-build amd64/386 + commercial + SHA | **PASS** | `scripts/build_windows.sh` + `build_windows_commercial.sh` | `docs/us-panel-latest-build.md`; `media/us-panel-builds-latest/` | `4f81d85` | 06:24 |
-| AC-07 | Native Windows WebView2 duman (ürün yolu) | **BLOCKED** | Linux Cloud VM; `go-webview2` Windows-only | `evidence/…/WEBVIEW2_BLOCKER.txt`; `SMOKE_CHECKLIST_TR.md` | `4f81d85` | 06:40 |
-| AC-08 | Ücretli müşteri **fixture** (reserve/hold/debit/refund/idempotency) | **PASS** | `TestPaidCustomerAcceptance_NoUnlimitedReserveSettleRefund` | `licensesrv/zz_reconstructed_paid_customer_accept_test.go` | `4f81d85` | 06:40 |
-| AC-09 | Ücretli müşteri **canlı** Shopify/ödeme/teslim | **NOT RUN** | Canlı para/webhook Demir onayı yok; kimlik uydurulmadı | — | — | — |
-| AC-10 | Canlı site `.12` indirme SHA (HTTPS readback) | **PASS** | `curl` + `sha256sum` index/js/EXE | `evidence/commercial-accept-20261218/site-readback/`; durum.md | `4f81d85` | önceki tur |
-| AC-11 | Yeni ticari sürüm site publish (Hostinger yazma) | **NOT RUN** | Salt okunur list yapıldı; yazma kapalı (onay+AC-07/09) | Hostinger `kanus.org` list | — | — |
-| AC-12 | Metin model inference (ücretli yol, owner unlimited değil) | **NOT RUN** | GPU/kapı canlı çağrı Demir onayı yok | `internal/ds-a100-gcloud-block.md` bağlam | — | — |
-| AC-13 | Görsel/FLUX GPU + tarife / yasal politika yayını | **NOT RUN** | Ücretli GPU + Shopify legal write ayrı onay | Aryan `COMMERCIAL_RELEASE_AUDIT_TR.md` | — | — |
+| ID | Kapı | Sonuç | Komut / yöntem | Kanıt | Zaman (TR) |
+|---|---|---|---|---|---|
+| AC-01 | Özgün `.12` süreklilik | **BLOCKED** | Özgün kaynak yolları yok | inventory | 06:40 |
+| AC-02 | Panel birim/CI | **PASS** (kısmi) | Hedefli Go + CI | PR #7 CI | 06:46 |
+| AC-03 | Attachments `.12` | **PASS** | unit | unit | 06:40 |
+| AC-04 | HTTP MCP bağlantı | **PASS** (birim) | unit | unit | 06:40 |
+| AC-05 | max_tokens + owner≠paid | **PASS** (birim) | unit | unit | 06:40 |
+| AC-06 | Windows cross-build + SHA | **PASS** | build scripts | media | 06:24 |
+| AC-07 | Native Windows WebView2 | **BLOCKED** | Linux VM; VPS Ubuntu only | windows/AC07_BLOCKED.txt | 06:45 |
+| AC-08 | Paid fixture | **PASS** | unit | unit | 06:40 |
+| AC-09 | Canlı Shopify/ödeme/teslim | **FAIL** (kısmi) | `#1004` PAID + onay maili; `api.kanus.org` hook canlı (POST 401 HMAC); Shopify MCP webhookSubscriptionCreate BLOCKED; store webhooks hâlâ `[]` | shopify/* | 06:52 |
+| AC-10 | Canlı `.12` SHA HTTPS | **PASS** | curl + Hostinger read | SHA256SUMS_live | 06:45 |
+| AC-11 | Hostinger ticari publish | **PASS** (staging) | Free subdomain deploy (kök kanus.org dokunulmadı); EXE+SHA HTTPS 200 | hostinger/AC11_STAGING_DEPLOY.txt | 06:50 |
+| AC-12 | Metin GPU inference | **BLOCKED** | list-available-secrets=[]; gcloud auth yok; credential uydurulmadı | gcp/AC12_SECRETS_CHECK.txt | 06:52 |
+| AC-13 | FLUX + yasal politika | **FAIL** (kısmi) | Legal HTTP 200; FLUX/GPU BLOCKED | site/LEGAL_PAGES_HTTP.txt | 06:45 |
 
 ## Notlar
 
-- AC-02 tam `go test -race ./…` ortamda dongu7 tabanından gelen project-runner FAIL’leri var; hedefli ticari suite PASS. Tam race **DOĞRULANMADI** olarak ayrı tutulur (skip≠PASS).  
-- AC-03/04/05 rekonstrüksiyon: ürün niyeti kapatır, özgün kaynak sürekliliği (AC-01) PASS etmez.  
-- Overall **NO-GO** çünkü AC-01, AC-07, AC-09, AC-11, AC-12, AC-13 PASS değil.
+- AC-11 staging: `https://aerial-limegreen-tapir-48.hostingersite.com/` — müşteriye açılmış ticari sürüm değil.
+- AC-09 Admin webhook hedefi: `https://api.kanus.org/webhooks/shopify/orders-paid` → https://admin.shopify.com/store/kanus-test/settings/notifications
+- Overall **NO-GO**. `commercial_ready=false`.

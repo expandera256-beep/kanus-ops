@@ -42,6 +42,11 @@ func TestDongu6_AskModeBlocksWritesAndMutatingCommands(t *testing.T) {
 	if err := g.AllowMutatingCommand("rm -rf /tmp/x"); err == nil {
 		t.Fatal("expected cmd block")
 	}
+	for _, bad := range []string{"git add -A", "sed -i s/a/b/ file.go", "pip uninstall x", "npm uninstall lodash"} {
+		if err := g.AllowMutatingCommand(bad); err == nil {
+			t.Fatalf("expected blocked: %s", bad)
+		}
+	}
 	if err := g.AllowMutatingCommand("go test ./..."); err != nil {
 		t.Fatal(err)
 	}

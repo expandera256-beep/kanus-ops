@@ -66,7 +66,10 @@ func activeGateway() string {
 		return strings.TrimRight(raw, "/")
 	}
 	if commercialRequired() {
-		return strings.TrimRight(strings.TrimSpace(embeddedGatewayURL), "/")
+		if emb := strings.TrimRight(strings.TrimSpace(embeddedGatewayURL), "/"); emb != "" {
+			return emb
+		}
+		return defaultCommercialGateway()
 	}
 	if emb := strings.TrimRight(strings.TrimSpace(embeddedGatewayURL), "/"); emb != "" {
 		return emb

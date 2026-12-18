@@ -1,0 +1,4 @@
+dongu7_tip=979dcab703297f3f677bad4492a1dc7037677b6b
+note=tip moved (forced update) from 33c89994 to rewritten history; commercial messages retained
+nihai_branch_head=c010ad3f272cbdecaf53c4463d26b59186d1b21e
+main=37f5b125bb531cdddbf70e6053d60fbef80c1b94

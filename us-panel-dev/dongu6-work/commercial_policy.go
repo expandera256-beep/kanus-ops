@@ -47,7 +47,15 @@ func activeLicenseURL() string {
 	if raw := strings.TrimSpace(os.Getenv("US_LICENSE_URL")); raw != "" {
 		return strings.TrimRight(raw, "/")
 	}
-	return strings.TrimRight(strings.TrimSpace(embeddedLicenseURL), "/")
+	if emb := strings.TrimRight(strings.TrimSpace(embeddedLicenseURL), "/"); emb != "" {
+		return emb
+	}
+	// Commercial builds without an embedded URL still prefer the known live hook host
+	// over an empty string (fail-closed session still requires HTTPS account proof).
+	if commercialRequired() || hookLicenseMode() {
+		return defaultCommercialLicenseURL()
+	}
+	return ""
 }
 func hookTokenPresent(token string) bool {
 	parts := strings.Split(strings.TrimSpace(token), ".")

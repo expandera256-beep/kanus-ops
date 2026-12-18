@@ -20,6 +20,8 @@ type commercialSnap struct {
 	OwnerBridgeIsPaidProof bool   `json:"ownerBridgeIsPaidProof"` // always false
 	GatewayOK              bool   `json:"gatewayOK"`
 	Gateway                string `json:"gateway"`
+	LicenseURL             string `json:"licenseURL"`
+	ShopFront              string `json:"shopFront"`
 	HintTR                 string `json:"hintTR"`
 	HintEN                 string `json:"hintEN"`
 	NextStepTR             string `json:"nextStepTR"`
@@ -40,6 +42,8 @@ func (s *session) buildCommercialSnap(now time.Time) commercialSnap {
 		OwnerBridgeIsPaidProof: ownerBridgeIsPaidCustomerProof,
 		GatewayOK:              gwOK,
 		Gateway:                gw,
+		LicenseURL:             activeLicenseURL(),
+		ShopFront:              productionShopFront,
 		PlansTR:                pricingSummary(),
 	}
 	switch {

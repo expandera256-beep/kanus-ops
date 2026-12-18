@@ -1,0 +1,7 @@
+staging_domain=aerial-limegreen-tapir-48.hostingersite.com
+deploy_status=deployed
+kanus_org_root_touched=false
+checked_at_utc=2026-12-18T03:50:32Z
+GET / -> 200
+GET /BUILD_INFO.txt -> 200
+GET /us-panel-commercial-windows-amd64.sha256 -> 200
