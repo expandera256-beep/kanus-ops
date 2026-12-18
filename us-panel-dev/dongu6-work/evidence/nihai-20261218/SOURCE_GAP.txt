@@ -1,0 +1,8 @@
+checked_utc=2026-12-18T03:40:39Z
+commit=4f81d85d2b745d6d25d56af53df8dc06d36fb29a
+overall=NO-GO
+commercial_ready=false
+missing_originals=attachments.go,connections.go,gateway.go,gui.go,mcp_http.go,tool_runtime.go,panelmodel/,productcatalog/,sandbox_*.go
+pinned_v12_aggregate=f4e1477c033edb4427feb70099aa589186918f78fcce070ea408c6638163ee8f
+note=Reconstruction closes product intent gaps but does NOT prove .12 source continuity (AC-01 BLOCKED).
+native_windows=BLOCKED
