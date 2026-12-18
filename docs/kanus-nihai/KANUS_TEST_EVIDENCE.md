@@ -75,3 +75,16 @@ cat evidence/commercial-accept-20261218/windows-smoke/WEBVIEW2_BLOCKER.txt
 - Kanıt: `evidence/nihai-ac-20261218/hostinger/`
 
 Mock HTTP 200 ≠ inference. Cross-compile ≠ native GUI. Shopify confirmation ≠ license-key delivery.
+
+## AC-11 staging Hostinger (PASS staging) — 06:50 TR
+
+- Domain: https://aerial-limegreen-tapir-48.hostingersite.com/
+- Deploy: `hosting_deploy` static path → status deployed
+- HTTPS: index/BUILD_INFO/SHA/EXE all 200; amd64 SHA `a4e270bcd15ae291…`
+- `kanus.org` root: **not** deployed
+
+## AC-09 webhook path (06:52 TR)
+
+- `api.kanus.org/healthz` → 200 ok
+- POST orders-paid without HMAC → 401 unauthorized
+- Shopify MCP `webhookSubscriptionCreate` → blocked (safety)

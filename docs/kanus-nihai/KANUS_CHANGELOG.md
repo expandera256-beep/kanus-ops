@@ -35,3 +35,10 @@ cursor:
 ### Döngü 7 / 6 (PR #3 / #2)
 
 - Ask/admin/checkpoint harden; UI/API wiring; PE; REA/trial — ayrı PR’lar, kapatılmadı.
+
+### PR #7 follow-up (06:52 TR)
+
+- AC-11 staging Hostinger deploy: `aerial-limegreen-tapir-48.hostingersite.com` (kanus.org root untouched).
+- AC-09: live `api.kanus.org` license hook verified; Shopify MCP blocks webhook create.
+- AC-12: `list-available-secrets=[]` — no GCP SA; remains BLOCKED.
+- `commercial_ready=false` · Overall NO-GO.

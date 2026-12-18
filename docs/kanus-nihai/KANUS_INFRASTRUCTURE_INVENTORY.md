@@ -61,3 +61,9 @@ Yerel: `/agent/repos/kanus-ops`, `/agent/repos/kanus-ops-aryan`
 - Hostinger VPS: `srv1662550` Ubuntu 24.04, `srv2133566` Ubuntu 26.04 — **no Windows**.
 - Shopify connected: `kanus-test` (webhookSubscriptions empty).
 - GCP: gcloud CLI present; **no accounts**.
+
+## 2026-12-18 06:52 TR
+
+- Staging site: `aerial-limegreen-tapir-48.hostingersite.com` (u346856246, order 1010284397).
+- License API: `https://api.kanus.org/healthz` → ok.
+- App secrets (cursor-cloud): empty — no GCP SA.

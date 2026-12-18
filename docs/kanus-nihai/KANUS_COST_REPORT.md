@@ -25,3 +25,11 @@ Owner `unlimited=true` köprüsü ücretli müşteri maliyeti/kabulü sayılmaz.
 | Shopify test order #1004 | $2.98 marked paid on **kanus-test** (dev) |
 | ds-a100 GPU start | **NOT RUN** — no gcloud credentials this session |
 | Hostinger deploy | **NOT RUN** — root wipe avoided |
+
+## 2026-12-18 06:52 TR
+
+| Kalem | Durum |
+|---|---|
+| Hostinger free subdomain staging | Created + static deploy (no new purchase) |
+| GCP GPU | Still not started (no credentials) |
+| Shopify #1004 | Prior $2.98 test paid mark |
