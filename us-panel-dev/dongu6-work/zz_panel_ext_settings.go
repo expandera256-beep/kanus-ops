@@ -12,26 +12,53 @@ import (
 
 // AgentSettings is the durable agent preference document (no secrets).
 type AgentSettings struct {
-	Version            int     `json:"version"`
-	Mode               string  `json:"mode"`               // agent|plan|ask|debug
-	ModelHint          string  `json:"modelHint"`          // display / preferred id — not a key
-	ContextBudget      int     `json:"contextBudget"`      // tokens hint for packs
-	ShowCredits        bool    `json:"showCredits"`
-	MCPPolicy          string  `json:"mcpPolicy"`          // always-ask|read-only-auto|allowlist
-	TunnelPluginsOptIn bool    `json:"tunnelPluginsOptIn"` // requires non-commercial + opt-in
-	BrowserHome        string  `json:"browserHome"`        // path:index.html or loopback URL
-	Locale             string  `json:"locale"`             // tr|en
+	Version            int    `json:"version"`
+	Mode               string `json:"mode"`               // agent|plan|ask|debug
+	ModelHint          string `json:"modelHint"`          // display / preferred id — not a key
+	ContextBudget      int    `json:"contextBudget"`      // tokens hint for packs
+	ShowCredits        bool   `json:"showCredits"`
+	MCPPolicy          string `json:"mcpPolicy"`          // always-ask|read-only-auto|allowlist
+	TunnelPluginsOptIn bool   `json:"tunnelPluginsOptIn"` // requires non-commercial + opt-in
+	BrowserHome        string `json:"browserHome"`        // path:index.html or loopback URL
+	Locale             string `json:"locale"`             // tr|en
+	// Advanced (ileri seviye ayarlar)
+	PreferredIDE       string `json:"preferredIDE"`       // cursor|code|…
+	TabSize            int    `json:"tabSize"`
+	FontSize           int    `json:"fontSize"`
+	WordWrap           bool   `json:"wordWrap"`
+	LineNumbers        bool   `json:"lineNumbers"`
+	AutoSave           bool   `json:"autoSave"`
+	AutoCheckpoint     bool   `json:"autoCheckpoint"`
+	CompactUI          bool   `json:"compactUI"`
+	DiffDefault        string `json:"diffDefault"` // unified|side-by-side
+	ConfirmMutations   bool   `json:"confirmMutations"`
+	ExplorerMaxEntries int    `json:"explorerMaxEntries"`
+	SoftWrapChat       bool   `json:"softWrapChat"`
+	ShowTokenMeter     bool   `json:"showTokenMeter"`
 }
 
 func defaultAgentSettings() AgentSettings {
 	return AgentSettings{
-		Version:       1,
-		Mode:          string(ModeAgent),
-		ModelHint:     "",
-		ContextBudget: 4096,
-		ShowCredits:   true,
-		MCPPolicy:     string(PolicyAlwaysAsk),
-		Locale:        "tr",
+		Version:            2,
+		Mode:               string(ModeAgent),
+		ModelHint:          "",
+		ContextBudget:      4096,
+		ShowCredits:        true,
+		MCPPolicy:          string(PolicyAlwaysAsk),
+		Locale:             "tr",
+		PreferredIDE:       "cursor",
+		TabSize:            4,
+		FontSize:           13,
+		WordWrap:           true,
+		LineNumbers:        true,
+		AutoSave:           false,
+		AutoCheckpoint:     true,
+		CompactUI:          true,
+		DiffDefault:        string(DiffUnified),
+		ConfirmMutations:   true,
+		ExplorerMaxEntries: explorerMaxEntries,
+		SoftWrapChat:       true,
+		ShowTokenMeter:     true,
 	}
 }
 
@@ -53,7 +80,7 @@ func loadAgentSettings() (AgentSettings, error) {
 		return defaultAgentSettings(), err
 	}
 	if s.Version == 0 {
-		s.Version = 1
+		s.Version = 2
 	}
 	s = sanitizeAgentSettings(s)
 	return s, nil
@@ -85,7 +112,28 @@ func sanitizeAgentSettings(s AgentSettings) AgentSettings {
 	if s.Locale != "tr" && s.Locale != "en" {
 		s.Locale = "tr"
 	}
-	s.Version = 1
+	ide := strings.ToLower(strings.TrimSpace(s.PreferredIDE))
+	switch ide {
+	case "cursor", "code", "codium", "goland", "idea", "nvim", "vim":
+		s.PreferredIDE = ide
+	default:
+		s.PreferredIDE = def.PreferredIDE
+	}
+	if s.TabSize < 1 || s.TabSize > 8 {
+		s.TabSize = def.TabSize
+	}
+	if s.FontSize < 10 || s.FontSize > 28 {
+		s.FontSize = def.FontSize
+	}
+	switch DiffViewMode(s.DiffDefault) {
+	case DiffUnified, DiffSide:
+	default:
+		s.DiffDefault = def.DiffDefault
+	}
+	if s.ExplorerMaxEntries < 40 || s.ExplorerMaxEntries > 2000 {
+		s.ExplorerMaxEntries = def.ExplorerMaxEntries
+	}
+	s.Version = 2
 	return s
 }
 

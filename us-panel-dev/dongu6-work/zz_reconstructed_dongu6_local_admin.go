@@ -434,6 +434,7 @@ func (s *session) applyLocalSession(email, role, token string) {
 	s.key = token
 	s.accountGateway = "http://127.0.0.1:4477"
 	s.admin = role == "admin"
+	saveAccountSessionMeta(email)
 	if s.admin {
 		s.notice = "Admin girişi yapıldı: " + email
 	} else {
@@ -447,6 +448,7 @@ func (s *session) clearLocalSession() {
 	s.admin = false
 	s.accountGateway = ""
 	s.accountHistory = nil
+	clearAccountSessionMeta()
 	s.notice = "Hesap oturumu kapatıldı."
 	s.noteLog("hesap", s.notice)
 }
@@ -545,6 +547,7 @@ func (s *session) handleAccountOp(op, email, password, license string) {
 			s.key = rtok
 			s.accountGateway = strings.TrimRight(activeGateway(), "/")
 			s.admin = false // commercial never elevates desktop admin
+			saveAccountSessionMeta(email)
 			s.notice = "Hesap girişi yapıldı."
 			s.noteLog("hesap", s.notice)
 			return
@@ -571,6 +574,7 @@ func (s *session) handleAccountOp(op, email, password, license string) {
 		s.key = rtok
 		s.accountGateway = strings.TrimRight(activeGateway(), "/")
 		s.admin = isPersistentAdminEmail(email)
+		saveAccountSessionMeta(email)
 		if s.admin {
 			s.notice = "Online admin girişi yapıldı: " + normLocalEmail(email)
 		} else {

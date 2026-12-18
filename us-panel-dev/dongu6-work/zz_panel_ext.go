@@ -20,6 +20,8 @@ type panelExtState struct {
 	explorerCwd string
 	settings    AgentSettings
 	tunnels     *tunnelPluginRuntime
+	ideTabs     []EditorTab
+	ideActive   string
 }
 
 var (
@@ -71,6 +73,10 @@ func (g *guiServer) handlePanelExtAct(w http.ResponseWriter, op, text, path stri
 		return g.handleSettingsExt(w, st, op, text)
 	case "tunnel-plugin-list", "tunnel-plugin-status", "tunnel-plugin-start", "tunnel-plugin-stop":
 		return g.handleTunnelPluginExt(w, st, op, text)
+	case "account-status", "account-profile", "account-change-password", "account-remember-email":
+		return g.handleAccountExt(w, st, op, text, path)
+	case "ide-detect", "ide-status", "ide-open", "ide-tab-open", "ide-tab-save", "ide-tabs", "ide-setup-hint":
+		return g.handleIDEExt(w, st, op, text, path)
 	default:
 		return false
 	}

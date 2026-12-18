@@ -592,7 +592,9 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		"browser-allowlist", "browser-open", "browser-nav", "browser-status",
 		"fs-list", "fs-open", "fs-mkdir", "fs-write",
 		"agent-settings-get", "agent-settings-save",
-		"tunnel-plugin-list", "tunnel-plugin-status", "tunnel-plugin-start", "tunnel-plugin-stop":
+		"tunnel-plugin-list", "tunnel-plugin-status", "tunnel-plugin-start", "tunnel-plugin-stop",
+		"account-status", "account-profile", "account-change-password", "account-remember-email",
+		"ide-detect", "ide-status", "ide-open", "ide-tab-open", "ide-tab-save", "ide-tabs", "ide-setup-hint":
 		if handled := g.handlePanelExtAct(w, body.Op, body.Text, body.Path, body.Number); handled {
 			if w.Header().Get("Content-Type") == "" {
 				writeJSON(w, g.snapshot())

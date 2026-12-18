@@ -843,7 +843,33 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
           <div id="fs-list" class="tree-list"></div>
         </div>
         <div class="section-card">
-          <h3>Ajan ayarları</h3>
+          <h3>Hesap</h3>
+          <p id="account-status-line" class="small-muted">Oturum: —</p>
+          <div class="row">
+            <button type="button" id="btn-account-status" class="sm">Durum</button>
+            <button type="button" id="btn-account-profile" class="sm">Profil</button>
+            <button type="button" id="btn-account-pw" class="sm">Parola değiştir</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>IDE</h3>
+          <div class="row">
+            <select id="ide-select">
+              <option value="cursor">Cursor</option>
+              <option value="code">VS Code</option>
+              <option value="codium">VSCodium</option>
+            </select>
+            <button type="button" id="btn-ide-detect" class="sm">Algıla</button>
+            <button type="button" id="btn-ide-open" class="sm primary">Projeyi aç</button>
+            <button type="button" id="btn-ide-setup" class="sm">Kurulum</button>
+          </div>
+          <div class="row">
+            <button type="button" id="btn-ide-tab" class="sm">Sekmede aç</button>
+            <button type="button" id="btn-ide-tabs" class="sm">Sekmeler</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>Ayarlar</h3>
           <div class="row">
             <select id="settings-mode">
               <option value="agent">Agent</option>
@@ -861,6 +887,28 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
               <option value="allowlist">MCP: allowlist</option>
             </select>
           </div>
+          <details id="advanced-settings">
+            <summary>İleri seviye ayarlar</summary>
+            <div class="row">
+              <label class="small-muted">Sekme <input id="settings-tabsize" type="number" min="1" max="8" value="4" style="width:3.5rem"></label>
+              <label class="small-muted">Yazı <input id="settings-fontsize" type="number" min="10" max="28" value="13" style="width:3.5rem"></label>
+              <select id="settings-diff">
+                <option value="unified">Diff: birleşik</option>
+                <option value="side-by-side">Diff: yan yana</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="small-muted"><input type="checkbox" id="settings-wrap"> Sözcük kaydır</label>
+              <label class="small-muted"><input type="checkbox" id="settings-linenum"> Satır no</label>
+              <label class="small-muted"><input type="checkbox" id="settings-autosave"> Otomatik kaydet</label>
+              <label class="small-muted"><input type="checkbox" id="settings-autockpt"> Otomatik checkpoint</label>
+            </div>
+            <div class="row">
+              <label class="small-muted"><input type="checkbox" id="settings-compact"> Kompakt UI</label>
+              <label class="small-muted"><input type="checkbox" id="settings-confirm"> Yazma onayı</label>
+              <label class="small-muted"><input type="checkbox" id="settings-tokenmeter"> Token ölçer</label>
+            </div>
+          </details>
           <div class="row">
             <label class="small-muted"><input type="checkbox" id="settings-credits"> Kredi göster</label>
             <label class="small-muted"><input type="checkbox" id="settings-tunnel-optin"> Tünel eklenti opt-in</label>
@@ -1607,6 +1655,9 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
         { label: 'Tarayıcı allowlist', kind: 'act', op: 'browser-allowlist' },
         { label: 'Dosya listele', kind: 'act', op: 'fs-list' },
         { label: 'Ajan ayarları', kind: 'act', op: 'agent-settings-get' },
+        { label: 'Hesap durumu', kind: 'act', op: 'account-status' },
+        { label: 'IDE algıla', kind: 'act', op: 'ide-detect' },
+        { label: 'IDE kurulum', kind: 'act', op: 'ide-setup-hint' },
         { label: 'Tünel eklentileri', kind: 'act', op: 'tunnel-plugin-list' },
         { label: 'Checkpoint al', kind: 'act', op: 'checkpoint-create', text: 'manual' },
         { label: 'Git durum', kind: 'act', op: 'git-status' },
@@ -1778,6 +1829,26 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
       }
     });
   });
+  function fillSettingsForm(s) {
+    $('#settings-mode').value = s.mode || 'agent';
+    $('#settings-model').value = s.modelHint || '';
+    $('#settings-budget').value = s.contextBudget || 4096;
+    $('#settings-mcp').value = s.mcpPolicy || 'always-ask';
+    $('#settings-credits').checked = !!s.showCredits;
+    $('#settings-tunnel-optin').checked = !!s.tunnelPluginsOptIn;
+    if ($('#settings-tabsize')) $('#settings-tabsize').value = s.tabSize || 4;
+    if ($('#settings-fontsize')) $('#settings-fontsize').value = s.fontSize || 13;
+    if ($('#settings-diff')) $('#settings-diff').value = s.diffDefault || 'unified';
+    if ($('#settings-wrap')) $('#settings-wrap').checked = !!s.wordWrap;
+    if ($('#settings-linenum')) $('#settings-linenum').checked = s.lineNumbers !== false;
+    if ($('#settings-autosave')) $('#settings-autosave').checked = !!s.autoSave;
+    if ($('#settings-autockpt')) $('#settings-autockpt').checked = s.autoCheckpoint !== false;
+    if ($('#settings-compact')) $('#settings-compact').checked = s.compactUI !== false;
+    if ($('#settings-confirm')) $('#settings-confirm').checked = s.confirmMutations !== false;
+    if ($('#settings-tokenmeter')) $('#settings-tokenmeter').checked = s.showTokenMeter !== false;
+    if (s.preferredIDE && $('#ide-select')) $('#ide-select').value = s.preferredIDE;
+    if (s.fontSize) document.documentElement.style.setProperty('--panel-font', s.fontSize + 'px');
+  }
   $('#btn-settings-load').addEventListener('click', () => {
     apiAct({ op: 'agent-settings-get' }).then((st) => {
       if (!st || !st.notice || st.notice.indexOf('agent-settings:') !== 0) {
@@ -1785,34 +1856,90 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
         return;
       }
       try {
-        const s = JSON.parse(st.notice.slice('agent-settings:'.length));
-        $('#settings-mode').value = s.mode || 'agent';
-        $('#settings-model').value = s.modelHint || '';
-        $('#settings-budget').value = s.contextBudget || 4096;
-        $('#settings-mcp').value = s.mcpPolicy || 'always-ask';
-        $('#settings-credits').checked = !!s.showCredits;
-        $('#settings-tunnel-optin').checked = !!s.tunnelPluginsOptIn;
+        fillSettingsForm(JSON.parse(st.notice.slice('agent-settings:'.length)));
         showExt(st.notice);
       } catch (_) { showExt(st.notice); }
     });
   });
   $('#btn-settings-save').addEventListener('click', () => {
     const payload = {
-      version: 1,
+      version: 2,
       mode: $('#settings-mode').value,
       modelHint: ($('#settings-model').value || '').trim(),
       contextBudget: Number($('#settings-budget').value || 4096),
       mcpPolicy: $('#settings-mcp').value,
       showCredits: !!$('#settings-credits').checked,
       tunnelPluginsOptIn: !!$('#settings-tunnel-optin').checked,
-      locale: lang
+      locale: lang,
+      preferredIDE: ($('#ide-select') && $('#ide-select').value) || 'cursor',
+      tabSize: Number(($('#settings-tabsize') && $('#settings-tabsize').value) || 4),
+      fontSize: Number(($('#settings-fontsize') && $('#settings-fontsize').value) || 13),
+      diffDefault: ($('#settings-diff') && $('#settings-diff').value) || 'unified',
+      wordWrap: !!($('#settings-wrap') && $('#settings-wrap').checked),
+      lineNumbers: !!($('#settings-linenum') && $('#settings-linenum').checked),
+      autoSave: !!($('#settings-autosave') && $('#settings-autosave').checked),
+      autoCheckpoint: !!($('#settings-autockpt') && $('#settings-autockpt').checked),
+      compactUI: !!($('#settings-compact') && $('#settings-compact').checked),
+      confirmMutations: !!($('#settings-confirm') && $('#settings-confirm').checked),
+      showTokenMeter: !!($('#settings-tokenmeter') && $('#settings-tokenmeter').checked)
     };
     apiAct({ op: 'agent-settings-save', text: JSON.stringify(payload) }).then((st) => {
       if (st) {
         showExt(st.notice || '');
         if (payload.mode) setMode(payload.mode);
+        fillSettingsForm(payload);
       }
     });
+  });
+  $('#btn-account-status').addEventListener('click', () => {
+    apiAct({ op: 'account-status' }).then((st) => {
+      if (!st) return;
+      showExt(st.notice || '');
+      if (st.notice && st.notice.indexOf('account-status:') === 0) {
+        try {
+          const a = JSON.parse(st.notice.slice('account-status:'.length));
+          const line = $('#account-status-line');
+          if (line) {
+            line.textContent = (a.signedIn ? 'Oturum açık' : 'Giriş yok') +
+              (a.emailHint ? (' · ' + a.emailHint) : '') +
+              (a.admin ? ' · admin' : '') +
+              ' · ' + (a.hintTR || '');
+          }
+        } catch (_) {}
+      }
+    });
+  });
+  $('#btn-account-profile').addEventListener('click', () => {
+    apiAct({ op: 'account-profile' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-account-pw').addEventListener('click', () => {
+    const email = ($('#acc-email').value || '').trim();
+    const oldPassword = window.prompt('Eski parola') || '';
+    if (!oldPassword) return;
+    const newPassword = window.prompt('Yeni parola (en az 12)') || '';
+    if (!newPassword) return;
+    apiAct({
+      op: 'account-change-password',
+      text: JSON.stringify({ email: email, oldPassword: oldPassword, newPassword: newPassword })
+    }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ide-detect').addEventListener('click', () => {
+    apiAct({ op: 'ide-detect' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ide-setup').addEventListener('click', () => {
+    apiAct({ op: 'ide-setup-hint' }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ide-open').addEventListener('click', () => {
+    const ide = ($('#ide-select') && $('#ide-select').value) || 'cursor';
+    apiAct({ op: 'ide-open', text: ide }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ide-tab').addEventListener('click', () => {
+    const path = (lastState && lastState.openPath) ? lastState.openPath : '';
+    if (!path) { showExt('Önce bir dosya seçin'); return; }
+    apiAct({ op: 'ide-tab-open', path: path }).then((st) => { if (st) showExt(st.notice || ''); });
+  });
+  $('#btn-ide-tabs').addEventListener('click', () => {
+    apiAct({ op: 'ide-tabs' }).then((st) => { if (st) showExt(st.notice || ''); });
   });
   $('#btn-tunnel-list').addEventListener('click', () => {
     apiAct({ op: 'tunnel-plugin-list' }).then((st) => { if (st) showExt(st.notice || ''); });
@@ -2049,13 +2176,19 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
   });
   $('#accountform').addEventListener('submit', (e) => {
     e.preventDefault();
-    apiAct({ op: 'account-login', text: $('#acc-email').value, password: $('#acc-pass').value });
+    const email = ($('#acc-email').value || '').trim();
+    apiAct({ op: 'account-login', text: email, password: $('#acc-pass').value }).then((st) => {
+      if (st && email) apiAct({ op: 'account-remember-email', text: email });
+      if ($('#btn-account-status')) $('#btn-account-status').click();
+    });
   });
   $('#btn-account-register').addEventListener('click', () => {
     apiAct({ op: 'account-register', text: $('#acc-email').value, password: $('#acc-pass').value });
   });
   $('#btn-account-logout').addEventListener('click', () => {
-    apiAct({ op: 'account-logout' });
+    apiAct({ op: 'account-logout' }).then(() => {
+      if ($('#account-status-line')) $('#account-status-line').textContent = 'Oturum: kapalı';
+    });
   });
   $('#btn-account-balance').addEventListener('click', () => {
     apiAct({ op: 'account-balance' });
