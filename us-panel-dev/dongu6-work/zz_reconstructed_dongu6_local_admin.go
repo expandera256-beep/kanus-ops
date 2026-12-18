@@ -1,4 +1,4 @@
-// RECONSTRUCTED — NOT ORIGINAL (Döngü 6+ yerel admin hesabı, 2026-12-18)
+// RECONSTRUCTED — NOT ORIGINAL (Döngü 6+ kalıcı/online admin, 2026-12-18)
 package main
 
 import (
@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -19,16 +20,25 @@ import (
 const (
 	localAdminEmailDefault = "admin@kanus.local"
 	localAdminFileName     = "local-accounts.json"
+	localAdminCredsFile    = "admin-credentials.txt"
 	localAdminMinPass      = 12
 	localAdminMaxPass      = 72
 )
 
-// localAccountFile is a loopback-only credential store. Never used against a
-// remote commercial gateway. Passwords are bcrypt hashes only.
+// localAccountFile is the durable credential store under UserConfigDir/us
+// (shared across every panel build/version). Passwords are bcrypt hashes only.
 type localAccountFile struct {
-	Version  int                `json:"version"`
-	Accounts []localAccountRec  `json:"accounts"`
-	Updated  time.Time          `json:"updated"`
+	Version  int               `json:"version"`
+	Accounts []localAccountRec `json:"accounts"`
+	Online   localOnlineMeta   `json:"online,omitempty"`
+	Updated  time.Time         `json:"updated"`
+}
+
+type localOnlineMeta struct {
+	Gateway   string    `json:"gateway,omitempty"`
+	SyncedAt  time.Time `json:"synced_at,omitempty"`
+	LastError string    `json:"last_error,omitempty"`
+	OK        bool      `json:"ok,omitempty"`
 }
 
 type localAccountRec struct {
@@ -56,12 +66,24 @@ func localAdminDummyHash() []byte {
 	return localDummyHash
 }
 
-func localAccountsPath(root string) string {
-	root = strings.TrimSpace(root)
-	if root == "" {
-		root = "."
+// persistentAdminDir is shared by every EXE/version on this machine.
+func persistentAdminDir() string {
+	if d := strings.TrimSpace(os.Getenv("US_ADMIN_DIR")); d != "" {
+		return d
 	}
-	return filepath.Join(root, ".uspanel", localAdminFileName)
+	dir, err := os.UserConfigDir()
+	if err != nil || strings.TrimSpace(dir) == "" {
+		return filepath.Join(".", ".uspanel")
+	}
+	return filepath.Join(dir, "us")
+}
+
+func localAccountsPath(_ string) string {
+	return filepath.Join(persistentAdminDir(), localAdminFileName)
+}
+
+func localAdminCredentialsPath() string {
+	return filepath.Join(persistentAdminDir(), localAdminCredsFile)
 }
 
 func loadLocalAccounts(path string) (localAccountFile, error) {
@@ -98,6 +120,24 @@ func saveLocalAccounts(path string, f localAccountFile) error {
 	return os.Rename(tmp, path)
 }
 
+func migrateProjectAdminIfNeeded(projectRoot string) {
+	projectRoot = strings.TrimSpace(projectRoot)
+	if projectRoot == "" {
+		return
+	}
+	legacy := filepath.Join(projectRoot, ".uspanel", localAdminFileName)
+	dest := localAccountsPath("")
+	if _, err := os.Stat(dest); err == nil {
+		return
+	}
+	raw, err := os.ReadFile(legacy)
+	if err != nil {
+		return
+	}
+	_ = os.MkdirAll(filepath.Dir(dest), 0o700)
+	_ = os.WriteFile(dest, raw, 0o600)
+}
+
 func normLocalEmail(email string) string {
 	return strings.ToLower(strings.TrimSpace(email))
 }
@@ -117,7 +157,6 @@ func generateLocalPassword() (string, error) {
 	if _, err := rand.Read(buf); err != nil {
 		return "", err
 	}
-	// URL-safe, no padding — easy to paste into the panel.
 	return base64.RawURLEncoding.EncodeToString(buf), nil
 }
 
@@ -129,10 +168,30 @@ func mintLocalSessionToken() (string, error) {
 	return "usa1." + hex.EncodeToString(buf), nil
 }
 
+func writeAdminCredentialsFile(email, password string) error {
+	path := localAdminCredentialsPath()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	body := fmt.Sprintf(
+		"email=%s\npassword=%s\nstore=%s\nscope=persistent-across-versions\nnote=shared UserConfigDir/us; online sync when US_GATEWAY_URL is https\n",
+		email, password, localAccountsPath(""),
+	)
+	return os.WriteFile(path, []byte(body), 0o600)
+}
+
+func findAdminLocked(f localAccountFile) *localAccountRec {
+	for i := range f.Accounts {
+		if f.Accounts[i].Role == "admin" {
+			return &f.Accounts[i]
+		}
+	}
+	return nil
+}
+
 // BootstrapLocalAdmin creates the first admin when the store is empty.
-// If email/password are empty, defaults to admin@kanus.local + random password.
-// Returns email, plaintext password (only on create), and error.
 func BootstrapLocalAdmin(root, email, password string) (string, string, error) {
+	migrateProjectAdminIfNeeded(root)
 	localAdminMu.Lock()
 	defer localAdminMu.Unlock()
 
@@ -141,10 +200,8 @@ func BootstrapLocalAdmin(root, email, password string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	for _, a := range f.Accounts {
-		if a.Role == "admin" {
-			return "", "", errors.New("yerel admin zaten var: " + a.Email)
-		}
+	if a := findAdminLocked(f); a != nil {
+		return "", "", errors.New("kalıcı admin zaten var: " + a.Email)
 	}
 	email = normLocalEmail(email)
 	if email == "" {
@@ -178,14 +235,98 @@ func BootstrapLocalAdmin(root, email, password string) (string, string, error) {
 	if err := saveLocalAccounts(path, f); err != nil {
 		return "", "", err
 	}
-	if !generated {
-		// Caller supplied password — do not echo it back.
-		return email, "", nil
+	if generated {
+		_ = writeAdminCredentialsFile(email, password)
+		return email, password, nil
 	}
-	return email, password, nil
+	_ = writeAdminCredentialsFile(email, password)
+	return email, "", nil
+}
+
+// EnsurePersistentAdmin guarantees an admin exists for every version on this machine.
+// Returns email, plaintext password (only when newly created), created flag, error.
+func EnsurePersistentAdmin(projectRoot string) (email, password string, created bool, err error) {
+	migrateProjectAdminIfNeeded(projectRoot)
+	localAdminMu.Lock()
+	path := localAccountsPath("")
+	f, err := loadLocalAccounts(path)
+	if err != nil {
+		localAdminMu.Unlock()
+		return "", "", false, err
+	}
+	if a := findAdminLocked(f); a != nil {
+		localAdminMu.Unlock()
+		return a.Email, "", false, nil
+	}
+	localAdminMu.Unlock()
+	email, password, err = BootstrapLocalAdmin(projectRoot, localAdminEmailDefault, "")
+	if err != nil {
+		// race: another process created it
+		if strings.Contains(err.Error(), "zaten var") {
+			return localAdminEmailDefault, "", false, nil
+		}
+		return "", "", false, err
+	}
+	return email, password, true, nil
+}
+
+// SyncAdminOnline registers the durable admin against a remote HTTPS gateway when configured.
+// Loopback / empty gateway → skipped (offline OK). Does not send plaintext to logs.
+func SyncAdminOnline(email, password string) (string, error) {
+	if hookLicenseMode() || commercialRequired() {
+		return "hook/commercial: skip", nil
+	}
+	gw := strings.TrimSpace(os.Getenv("US_GATEWAY_URL"))
+	if gw == "" {
+		gw = strings.TrimSpace(embeddedGatewayURL)
+	}
+	gw = strings.TrimRight(gw, "/")
+	if gw == "" || isLoopbackGateway(gw) {
+		return "offline/loopback: local-only", nil
+	}
+	if err := validateGateway(gw); err != nil {
+		return "", err
+	}
+	if !strings.HasPrefix(strings.ToLower(gw), "https://") {
+		return "", errors.New("online admin yalnız HTTPS kapıda")
+	}
+	_, err := accountRequest(gw, "register", email, password, "")
+	meta := localOnlineMeta{Gateway: gw, SyncedAt: time.Now().UTC()}
+	if err != nil {
+		// Already registered is success for "accessible every version"
+		msg := err.Error()
+		if strings.Contains(strings.ToLower(msg), "conflict") ||
+			strings.Contains(strings.ToLower(msg), "reddedildi") ||
+			strings.Contains(msg, "409") {
+			meta.OK = true
+			meta.LastError = "already-exists-or-rejected"
+			_ = patchOnlineMeta(meta)
+			return "online: hesap zaten var veya kayıt reddi (erişim denenebilir)", nil
+		}
+		meta.OK = false
+		meta.LastError = truncateRunes(msg, 120)
+		_ = patchOnlineMeta(meta)
+		return "", err
+	}
+	meta.OK = true
+	_ = patchOnlineMeta(meta)
+	return "online: admin kaydı tamam", nil
+}
+
+func patchOnlineMeta(meta localOnlineMeta) error {
+	localAdminMu.Lock()
+	defer localAdminMu.Unlock()
+	path := localAccountsPath("")
+	f, err := loadLocalAccounts(path)
+	if err != nil {
+		return err
+	}
+	f.Online = meta
+	return saveLocalAccounts(path, f)
 }
 
 func registerLocalAccount(root, email, password string) (role string, err error) {
+	migrateProjectAdminIfNeeded(root)
 	localAdminMu.Lock()
 	defer localAdminMu.Unlock()
 
@@ -211,8 +352,8 @@ func registerLocalAccount(root, email, password string) (role string, err error)
 		return "", err
 	}
 	role = "user"
-	if len(f.Accounts) == 0 {
-		role = "admin" // first local account is admin
+	if findAdminLocked(f) == nil {
+		role = "admin"
 	}
 	f.Accounts = append(f.Accounts, localAccountRec{
 		Email:        email,
@@ -227,6 +368,7 @@ func registerLocalAccount(root, email, password string) (role string, err error)
 }
 
 func loginLocalAccount(root, email, password string) (role, session string, err error) {
+	migrateProjectAdminIfNeeded(root)
 	localAdminMu.Lock()
 	defer localAdminMu.Unlock()
 
@@ -246,7 +388,6 @@ func loginLocalAccount(root, email, password string) (role, session string, err 
 			break
 		}
 	}
-	// Timing equalizer: always bcrypt even when missing.
 	hash := localAdminDummyHash()
 	if rec != nil {
 		hash = []byte(rec.PasswordHash)
@@ -262,6 +403,19 @@ func loginLocalAccount(root, email, password string) (role, session string, err 
 	return rec.Role, tok, nil
 }
 
+func isPersistentAdminEmail(email string) bool {
+	email = normLocalEmail(email)
+	path := localAccountsPath("")
+	f, err := loadLocalAccounts(path)
+	if err != nil {
+		return email == localAdminEmailDefault
+	}
+	if a := findAdminLocked(f); a != nil {
+		return a.Email == email
+	}
+	return email == localAdminEmailDefault
+}
+
 func preferLocalAccountAuth() bool {
 	if hookLicenseMode() || commercialRequired() {
 		return false
@@ -270,7 +424,6 @@ func preferLocalAccountAuth() bool {
 	if gw == "" || isLoopbackGateway(gw) {
 		return true
 	}
-	// No remote account path configured for offline studio.
 	if strings.TrimSpace(os.Getenv("US_GATEWAY_URL")) == "" && strings.TrimSpace(embeddedGatewayURL) == "" {
 		return true
 	}
@@ -282,9 +435,9 @@ func (s *session) applyLocalSession(email, role, token string) {
 	s.accountGateway = "http://127.0.0.1:4477"
 	s.admin = role == "admin"
 	if s.admin {
-		s.notice = "Yerel admin girişi yapıldı: " + email
+		s.notice = "Admin girişi yapıldı: " + email
 	} else {
-		s.notice = "Yerel hesap girişi yapıldı: " + email
+		s.notice = "Hesap girişi yapıldı: " + email
 	}
 	s.noteLog("hesap", s.notice)
 }
@@ -298,6 +451,27 @@ func (s *session) clearLocalSession() {
 	s.noteLog("hesap", s.notice)
 }
 
+func (s *session) ensureAdminReady() {
+	if hookLicenseMode() {
+		return
+	}
+	email, pass, created, err := EnsurePersistentAdmin(s.root)
+	if err != nil {
+		s.notice = "Admin hazırlığı: " + err.Error()
+		return
+	}
+	if !created {
+		return
+	}
+	note, syncErr := SyncAdminOnline(email, pass)
+	if syncErr != nil {
+		s.notice = "Kalıcı admin oluşturuldu (" + email + "); online: " + syncErr.Error()
+	} else {
+		s.notice = "Kalıcı admin oluşturuldu (" + email + "); " + note
+	}
+	s.noteLog("hesap", s.notice)
+}
+
 func (s *session) handleAccountOp(op, email, password, license string) {
 	if hookLicenseMode() {
 		s.notice = "Bu sürümde Python hesap işlemleri kapalıdır."
@@ -308,49 +482,67 @@ func (s *session) handleAccountOp(op, email, password, license string) {
 		s.clearLocalSession()
 		return
 	case "account-register":
-		if preferLocalAccountAuth() {
-			role, err := registerLocalAccount(s.root, email, password)
-			if err != nil {
-				s.notice = "Kayıt başarısız: " + err.Error()
+		// Always keep a durable local copy so every version can authenticate offline.
+		role, err := registerLocalAccount(s.root, email, password)
+		if err != nil && preferLocalAccountAuth() {
+			s.notice = "Kayıt başarısız: " + err.Error()
+			return
+		}
+		if !preferLocalAccountAuth() {
+			if vErr := validateGateway(activeGateway()); vErr != nil {
+				if err != nil {
+					s.notice = "Kayıt başarısız: " + err.Error()
+					return
+				}
+				s.notice = "Yerel hesap açıldı (" + role + "). Kapı yok; online atlandı."
 				return
 			}
-			s.notice = "Hesap açıldı (" + role + "). Giriş yapın."
-			s.noteLog("hesap", s.notice)
+			if _, rErr := accountRequest(activeGateway(), "register", email, password, license); rErr != nil {
+				if err != nil {
+					s.notice = rErr.Error()
+					return
+				}
+				s.notice = "Yerel hesap açıldı (" + role + "); online: " + rErr.Error()
+				return
+			}
+			s.notice = "Hesap açıldı (yerel+" + role + " + online). Giriş yapın."
 			return
 		}
-		if err := validateGateway(activeGateway()); err != nil {
-			s.notice = "Kapı ayarlanmadı; yerel kayıt için gateway boş/loopback olmalı."
+		if err != nil {
+			s.notice = "Kayıt başarısız: " + err.Error()
 			return
 		}
-		if _, err := accountRequest(activeGateway(), "register", email, password, license); err != nil {
-			s.notice = err.Error()
-			return
-		}
-		s.notice = "Hesap açıldı. Giriş yapın."
+		s.notice = "Hesap açıldı (" + role + "). Giriş yapın."
+		s.noteLog("hesap", s.notice)
 		return
 	case "account-login":
-		if preferLocalAccountAuth() {
-			role, tok, err := loginLocalAccount(s.root, email, password)
-			if err != nil {
-				s.notice = err.Error()
-				return
-			}
+		// Prefer durable local admin (works every version / offline).
+		role, tok, err := loginLocalAccount(s.root, email, password)
+		if err == nil {
 			s.applyLocalSession(normLocalEmail(email), role, tok)
 			return
 		}
-		if err := validateGateway(activeGateway()); err != nil {
-			s.notice = "Kapı ayarlanmadı."
-			return
-		}
-		tok, err := accountRequest(activeGateway(), "login", email, password, license)
-		if err != nil {
+		if preferLocalAccountAuth() {
 			s.notice = err.Error()
 			return
 		}
-		s.key = tok
+		if vErr := validateGateway(activeGateway()); vErr != nil {
+			s.notice = err.Error()
+			return
+		}
+		rtok, rErr := accountRequest(activeGateway(), "login", email, password, license)
+		if rErr != nil {
+			s.notice = rErr.Error()
+			return
+		}
+		s.key = rtok
 		s.accountGateway = strings.TrimRight(activeGateway(), "/")
-		s.admin = false
-		s.notice = "Hesap girişi yapıldı."
+		s.admin = isPersistentAdminEmail(email)
+		if s.admin {
+			s.notice = "Online admin girişi yapıldı: " + normLocalEmail(email)
+		} else {
+			s.notice = "Hesap girişi yapıldı."
+		}
 		s.noteLog("hesap", s.notice)
 		return
 	case "account-balance", "account-credits", "account-redeem", "account-requests", "account-workers":
@@ -362,7 +554,7 @@ func (s *session) handleAccountOp(op, email, password, license string) {
 			s.notice = "Yerel stüdyo: uzak bakiye/kredi yok (offline)."
 			return
 		}
-		s.notice = "Uzak hesap işlemi bu çevrimdışı derlemede sınırlı."
+		s.notice = "Uzak hesap işlemi bu derlemede sınırlı."
 		return
 	default:
 		s.notice = "Bilinmeyen hesap işlemi."

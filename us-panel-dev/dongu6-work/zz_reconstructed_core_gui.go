@@ -143,6 +143,9 @@ func serveGUI(s *session) error {
 	if s.modelCh == nil {
 		s.modelCh = make(chan modelResult, 4)
 	}
+	if s != nil {
+		s.ensureAdminReady()
+	}
 	ln, err := net.Listen("tcp", guiAddr)
 	if err != nil {
 		return err
@@ -303,10 +306,6 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Bu sürümde Python hesap işlemleri kapalıdır.", http.StatusConflict)
 			return
 		}
-		if !preferLocalAccountAuth() {
-			http.Error(w, "Yerel admin yalnız offline/loopback stüdyoda.", http.StatusConflict)
-			return
-		}
 		email := body.Text
 		pass := body.Password
 		gotEmail, gotPass, err := BootstrapLocalAdmin(g.s.root, email, pass)
@@ -314,14 +313,17 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 			g.s.notice = err.Error()
 			break
 		}
-		msg := "Yerel admin oluşturuldu: " + gotEmail
+		msg := "Kalıcı admin oluşturuldu: " + gotEmail + " (tüm sürümler · UserConfigDir/us)"
 		if gotPass != "" {
-			msg += " (parola bir kez üretildi; panel dışı güvenli yerde saklayın)"
-			// Do not put plaintext password into notice/journal — only confirm creation.
+			note, syncErr := SyncAdminOnline(gotEmail, gotPass)
+			if syncErr != nil {
+				msg += "; online: " + syncErr.Error()
+			} else {
+				msg += "; " + note
+			}
 		}
 		g.s.notice = msg
 		g.s.noteLog("hesap", msg)
-		_ = gotPass
 	case "task":
 		if g.mode != nil && g.mode.Mode() == ModeAsk {
 			// Ask: read-only Q&A path — still allow chat text, block write ops elsewhere.

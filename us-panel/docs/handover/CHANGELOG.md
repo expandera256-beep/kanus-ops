@@ -16,6 +16,8 @@
 - **Deneme site scaffold:** `op:trial-build` → `trials/<dir>/` HTML/CSS + local FileServer; Ask mode blocks writes (403).
 - **turkdini.com offline trial:** panel button + materialized `trials/turkdini-com/` (no live DNS/hosting).
 - **Yerel admin hesabı:** `.uspanel/local-accounts.json` (bcrypt); ilk kayıt admin; `account-register`/`login`/`logout` + UI parola alanı; hook profili hâlâ 409.
+- **Kalıcı/online admin:** `UserConfigDir/us` (sürümler arası); açılışta `EnsurePersistentAdmin`; HTTPS `US_GATEWAY_URL` ile `SyncAdminOnline`.
+- **GUI v2:** teal/lime canlı tema, ambient gradient, motion (pulse/shimmer/rise-in); marka vurgusu güçlendirildi.
 
 ## Cycle 5 (zip baseline)
 
