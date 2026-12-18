@@ -266,7 +266,7 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		if g.mode == nil {
 			g.mode = NewModeGuard(ModePlan)
 		}
-		plan, err := BuildPlanFromTask(g.s.root, body.Text)
+		plan, err := BuildPlanFromTaskStructured(g.s.root, body.Text)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
@@ -275,11 +275,17 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, err.Error(), http.StatusConflict)
 			return
 		}
-		g.s.notice = "Plan Agent moduna aktarıldı."
+		g.s.notice = "Plan Agent moduna aktarıldı (" + itoaDongu7(len(plan.Steps)) + " adım)."
 		if g.sse != nil {
 			g.sse.Publish(SSEEvent{Type: "plan", Data: plan})
 		}
 	case "inline-accept", "inline-reject":
+		if handled := g.handleDongu7Act(w, body.Op, body.Text, body.Path, body.Number); handled {
+			if w.Header().Get("Content-Type") == "" {
+				writeJSON(w, g.snapshot())
+			}
+			return
+		}
 		g.s.notice = body.Op
 		if g.sse != nil {
 			g.sse.Publish(SSEEvent{Type: "inline", Data: body.Op})
@@ -451,6 +457,12 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		g.s.visual = "/view?engine=tuval"
 		g.s.notice = "Otomatik inceleme tamamlandı."
 	case "run":
+		if g.mode != nil {
+			if err := g.mode.AllowWrite("run"); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return
+			}
+		}
 		msg := g.s.startProgram(g.s.root, "")
 		g.s.runStatus = msg
 		if g.s.runStarted {
@@ -459,6 +471,12 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 			g.s.noteLog("işlem", "Program başlatılamadı: "+msg)
 		}
 	case "terminal-start":
+		if g.mode != nil {
+			if err := g.mode.AllowMutatingCommand(body.Text); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return
+			}
+		}
 		if err := g.term.start(g.s.root, body.Text, 30*time.Second); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
@@ -466,6 +484,12 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 	case "terminal-stop":
 		g.term.stop()
 	case "project-tests", "test-run":
+		if g.mode != nil {
+			if err := g.mode.AllowWrite("project-tests"); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return
+			}
+		}
 		if g.s.testing {
 			http.Error(w, "Test zaten sürüyor.", http.StatusConflict)
 			return
@@ -496,6 +520,12 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	case "proposal-apply":
+		if g.mode != nil {
+			if err := g.mode.AllowWrite("proposal-apply"); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return
+			}
+		}
 		g.s.applyProposal()
 	case "proposal-reject":
 		g.s.proposal = nil
@@ -505,12 +535,30 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		g.s.notice = "Öneri reddedildi."
 		g.s.noteLog("öneri", g.s.notice)
 	case "undo":
+		if g.mode != nil {
+			if err := g.mode.AllowWrite("undo"); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return
+			}
+		}
 		restored, uerr := g.s.undoLast()
 		if uerr != nil {
 			g.s.notice = "Geri alınamadı: " + uerr.Error()
 		} else {
 			g.s.notice = "Geri alındı: " + restored
 			g.s.noteLog("geri-al", g.s.notice)
+		}
+	case "checkpoint-create", "checkpoint-restore", "checkpoint-list",
+		"hunk-apply", "hunk-accept", "hunk-reject", "diff-view",
+		"inline-edit", "at-complete", "context-pack",
+		"mcp-list", "mcp-call", "git-status", "git-diff", "git-commit",
+		"chat-save", "chat-load", "chat-new", "checkers", "test-detect",
+		"debug-analyze", "agent-plan", "cancel-scope":
+		if handled := g.handleDongu7Act(w, body.Op, body.Text, body.Path, body.Number); handled {
+			if w.Header().Get("Content-Type") == "" {
+				writeJSON(w, g.snapshot())
+			}
+			return
 		}
 	case "license":
 		g.s.notice = g.s.acceptLicense(body.Text, time.Now())

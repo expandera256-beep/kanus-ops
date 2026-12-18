@@ -28,8 +28,12 @@ func TestDongu6_AtMentionsAndSlashCommands(t *testing.T) {
 	if !ok || mode != ModeAsk {
 		t.Fatal(mode, ok)
 	}
-	diff, err := BuildInlineEditDiff("a\nb\nc\n", InlineEditRequest{Path: "x.go", Start: 2, End: 2, Instruction: "rename"})
-	if err != nil || !strings.Contains(diff.After, "ctrl-k") {
+	_, err := BuildInlineEditDiff("a\nb\nc\n", InlineEditRequest{Path: "x.go", Start: 2, End: 2, Instruction: "rename"})
+	if err == nil {
+		t.Fatal("expected ErrInlineEditNeedsModel without model after")
+	}
+	diff, err := BuildInlineEditDiffFromModel("a\nb\nc\n", InlineEditRequest{Path: "x.go", Start: 2, End: 2, Instruction: "rename"}, "b2")
+	if err != nil || diff.After != "b2" {
 		t.Fatal(diff, err)
 	}
 	diff.Accept()

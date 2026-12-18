@@ -96,7 +96,16 @@ func (g *ModeGuard) AllowWrite(op string) error {
 	return nil
 }
 
-// AllowMutatingCommand blocks shell mutations in Ask mode.
+// askReadOnlyCommands are the only terminal prefixes allowed in Ask mode.
+var askReadOnlyCommands = []string{
+	"ls", "dir", "pwd", "echo", "cat", "type", "head", "tail", "wc",
+	"git status", "git diff", "git log", "git show", "git branch",
+	"go env", "go list", "go version", "go test", "go doc",
+	"python3 -m py_compile", "node --version", "npm --version",
+	"rg ", "grep ", "find ", "where ", "which ",
+}
+
+// AllowMutatingCommand blocks shell mutations in Ask mode (allowlist only).
 func (g *ModeGuard) AllowMutatingCommand(cmd string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -104,12 +113,26 @@ func (g *ModeGuard) AllowMutatingCommand(cmd string) error {
 		return nil
 	}
 	folded := strings.ToLower(strings.TrimSpace(cmd))
-	for _, bad := range []string{"rm ", "del ", "write", ">", "mv ", "cp ", "chmod", "git commit", "git push", "git reset"} {
+	if folded == "" {
+		return fmt.Errorf("Ask modu salt okunur; boş komut engellendi")
+	}
+	// Hard refuse obvious writers even if disguised.
+	for _, bad := range []string{
+		"rm ", "del ", ">", ">>", "|", ";", "&&", "||",
+		"mv ", "cp ", "chmod", "chown", "git commit", "git push", "git reset",
+		"git checkout", "git merge", "git rebase", "git clean", "write", "tee ",
+		"npm install", "go get", "pip install", "mkdir", "touch ",
+	} {
 		if strings.Contains(folded, bad) {
 			return fmt.Errorf("Ask modu salt okunur; komut engellendi")
 		}
 	}
-	return nil
+	for _, ok := range askReadOnlyCommands {
+		if folded == ok || strings.HasPrefix(folded, ok+" ") || strings.HasPrefix(folded, ok+"\t") {
+			return nil
+		}
+	}
+	return fmt.Errorf("Ask modu salt okunur; komut engellendi")
 }
 
 // BuildPlanFromTask creates a structured plan (Plan mode) without writing files.
@@ -206,7 +229,8 @@ func RunAgentBoundedLoop(ctx context.Context, g *ModeGuard, root, task string, a
 		return AgentTurn{Err: err.Error()}, err
 	}
 	turn := AgentTurn{ContextFiles: files}
-	proposal := "DOSYA\n# plan-only marker\n"
+	// Prefer caller-supplied apply; no fixed "plan-only marker" stub.
+	proposal := buildAgentProposal(root, task, files)
 	if apply != nil {
 		if err := apply(proposal); err != nil {
 			turn.Err = err.Error()
@@ -242,6 +266,42 @@ func truncateRunes(s string, n int) string {
 		return s
 	}
 	return string(r[:n]) + "…"
+}
+
+// buildAgentProposal drafts a SEARCH/REPLACE-oriented proposal from context files.
+// Without a live model it still avoids the old fixed "plan-only marker" stub.
+func buildAgentProposal(root, task string, files []string) string {
+	var b strings.Builder
+	b.WriteString("# Agent önerisi\n# görev: ")
+	b.WriteString(truncateRunes(task, 120))
+	b.WriteByte('\n')
+	for _, f := range files {
+		if f == "" {
+			continue
+		}
+		abs := filepath.Join(root, filepath.FromSlash(f))
+		if !insideRoot(root, abs) {
+			continue
+		}
+		raw, err := os.ReadFile(abs)
+		if err != nil || len(raw) == 0 {
+			continue
+		}
+		b.WriteString("\nDOSYA ")
+		b.WriteString(f)
+		b.WriteString("\nSEARCH\n")
+		// Keep first line as exact context anchor when present.
+		line := strings.SplitN(string(raw), "\n", 2)[0]
+		b.WriteString(line)
+		b.WriteString("\nREPLACE\n")
+		b.WriteString(line)
+		b.WriteString("\n")
+		break
+	}
+	if b.Len() < 40 {
+		b.WriteString("\n# bağlam dosyası yok; model SEARCH/REPLACE üretmeli\n")
+	}
+	return b.String()
 }
 
 // SafeWriteFile writes only when ModeGuard allows and path is inside root.

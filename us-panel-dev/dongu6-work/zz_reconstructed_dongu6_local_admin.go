@@ -168,13 +168,18 @@ func mintLocalSessionToken() (string, error) {
 	return "usa1." + hex.EncodeToString(buf), nil
 }
 
+// writeAdminCredentialsFile writes plaintext credentials only when the explicit
+// developer opt-in US_ADMIN_PLAINTEXT_CREDS=1 is set. Default: never write plaintext.
 func writeAdminCredentialsFile(email, password string) error {
+	if strings.TrimSpace(os.Getenv("US_ADMIN_PLAINTEXT_CREDS")) != "1" {
+		return nil
+	}
 	path := localAdminCredentialsPath()
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
 	body := fmt.Sprintf(
-		"email=%s\npassword=%s\nstore=%s\nscope=persistent-across-versions\nnote=shared UserConfigDir/us; online sync when US_GATEWAY_URL is https\n",
+		"WARNING=plaintext-opt-in-US_ADMIN_PLAINTEXT_CREDS\nemail=%s\npassword=%s\nstore=%s\nscope=persistent-across-versions\nnote=DEV ONLY — do not ship as artifact\n",
 		email, password, localAccountsPath(""),
 	)
 	return os.WriteFile(path, []byte(body), 0o600)
@@ -270,11 +275,15 @@ func EnsurePersistentAdmin(projectRoot string) (email, password string, created 
 	return email, password, true, nil
 }
 
-// SyncAdminOnline registers the durable admin against a remote HTTPS gateway when configured.
-// Loopback / empty gateway → skipped (offline OK). Does not send plaintext to logs.
+// SyncAdminOnline registers the durable admin against a remote HTTPS gateway.
+// Default closed: requires US_ADMIN_ONLINE_SYNC=1. Loopback/empty → local-only.
+// 409 / "reddedildi" is NOT treated as success.
 func SyncAdminOnline(email, password string) (string, error) {
 	if hookLicenseMode() || commercialRequired() {
 		return "hook/commercial: skip", nil
+	}
+	if strings.TrimSpace(os.Getenv("US_ADMIN_ONLINE_SYNC")) != "1" {
+		return "online sync kapalı (US_ADMIN_ONLINE_SYNC≠1)", nil
 	}
 	gw := strings.TrimSpace(os.Getenv("US_GATEWAY_URL"))
 	if gw == "" {
@@ -293,16 +302,7 @@ func SyncAdminOnline(email, password string) (string, error) {
 	_, err := accountRequest(gw, "register", email, password, "")
 	meta := localOnlineMeta{Gateway: gw, SyncedAt: time.Now().UTC()}
 	if err != nil {
-		// Already registered is success for "accessible every version"
 		msg := err.Error()
-		if strings.Contains(strings.ToLower(msg), "conflict") ||
-			strings.Contains(strings.ToLower(msg), "reddedildi") ||
-			strings.Contains(msg, "409") {
-			meta.OK = true
-			meta.LastError = "already-exists-or-rejected"
-			_ = patchOnlineMeta(meta)
-			return "online: hesap zaten var veya kayıt reddi (erişim denenebilir)", nil
-		}
 		meta.OK = false
 		meta.LastError = truncateRunes(msg, 120)
 		_ = patchOnlineMeta(meta)

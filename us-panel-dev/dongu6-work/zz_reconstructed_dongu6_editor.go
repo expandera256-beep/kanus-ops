@@ -9,10 +9,22 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
 )
+
+// checkpointIDPattern rejects path traversal and malformed restore IDs.
+var checkpointIDPattern = regexp.MustCompile(`^[0-9TZ]+-[0-9a-f]{12}$`)
+
+func validCheckpointID(id string) bool {
+	id = strings.TrimSpace(id)
+	if id == "" || strings.ContainsAny(id, `/\`) || strings.Contains(id, "..") {
+		return false
+	}
+	return checkpointIDPattern.MatchString(id)
+}
 
 const checkpointDir = ".uspanel-checkpoints"
 
@@ -88,6 +100,9 @@ func (c *checkpointStore) Create(note string, files map[string]string) (Checkpoi
 func (c *checkpointStore) Restore(id string) (Checkpoint, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if !validCheckpointID(id) {
+		return Checkpoint{}, errors.New("checkpoint kimliği geçersiz veya yol geçişi reddedildi")
+	}
 	path := filepath.Join(c.dir(), id+".json")
 	if !insideRoot(c.root, path) {
 		return Checkpoint{}, errors.New("checkpoint kök dışı")
@@ -174,32 +189,48 @@ func ParseSearchReplaceHunks(blob string) []HunkDiff {
 func (h *HunkDiff) Accept() { h.Accepted = true; h.Rejected = false }
 func (h *HunkDiff) Reject() { h.Rejected = true; h.Accepted = false }
 
-// ApplyAcceptedHunks applies only accepted hunks with exact context match.
+// ApplyAcceptedHunks applies only accepted hunks via atomic applyProposalBatch.
+// SEARCH must match exactly once (0 or >1 → fail closed, no writes).
 func ApplyAcceptedHunks(root string, hunks []HunkDiff) (applied int, err error) {
+	var files []proposedFile
 	for i := range hunks {
 		h := &hunks[i]
 		if !h.Accepted || h.Rejected {
 			continue
 		}
-		abs := filepath.Join(root, filepath.FromSlash(h.Path))
+		rel := filepath.ToSlash(filepath.Clean(h.Path))
+		if !validProposalPath(rel) {
+			return 0, errors.New("kök dışı veya geçersiz yol: " + h.Path)
+		}
+		abs := filepath.Join(root, filepath.FromSlash(rel))
 		if !insideRoot(root, abs) {
-			return applied, errors.New("kök dışı: " + h.Path)
+			return 0, errors.New("kök dışı: " + h.Path)
 		}
 		raw, err := os.ReadFile(abs)
 		if err != nil {
-			return applied, err
+			return 0, err
 		}
 		body := string(raw)
-		if !strings.Contains(body, h.Search) {
-			return applied, errors.New("SEARCH eşleşmedi: " + h.Path)
+		n := strings.Count(body, h.Search)
+		if n != 1 {
+			return 0, errors.New("SEARCH tam 1 kez eşleşmeli (0 veya >1 reddedilir): " + h.Path)
 		}
 		next := strings.Replace(body, h.Search, h.Replace, 1)
-		if err := os.WriteFile(abs, []byte(next), 0o644); err != nil {
-			return applied, err
-		}
-		applied++
+		files = append(files, proposedFile{
+			Path:    rel,
+			Existed: true,
+			Old:     body,
+			New:     next,
+			OldHash: hashContent(raw),
+		})
 	}
-	return applied, nil
+	if len(files) == 0 {
+		return 0, nil
+	}
+	if _, err := applyProposalBatch(root, files, writeModelFileAt); err != nil {
+		return 0, err
+	}
+	return len(files), nil
 }
 
 // LightHighlight returns a trivial offline token list for line display (no CDN).

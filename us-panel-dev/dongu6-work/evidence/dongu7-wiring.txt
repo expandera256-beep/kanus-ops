@@ -1,0 +1,81 @@
+=== WIRING ===
+-- EventSource -> /api/events
+gui.html:1577:      const es = new EventSource('/api/events');
+zz_reconstructed_core_gui.go:178:	mux.HandleFunc("/api/events", g.eventsAPI)
+zz_reconstructed_dongu6_features_test.go:122:	req := httptest.NewRequest(http.MethodGet, "/api/events", nil)
+-- inline-edit -> BuildInlineEditDiff
+zz_reconstructed_core_gui.go:553:		"inline-edit", "at-complete", "context-pack",
+zz_reconstructed_dongu7_wire.go:213:	case "inline-edit":
+gui.html:1359:    apiAct({ op: 'inline-edit', path: path, text: instruction, n: 1 }).then((st) => {
+zz_reconstructed_dongu7_wire.go:234:		diff, err := BuildInlineEditDiffFromModel(src, req, modelAfter)
+zz_reconstructed_dongu6_features_test.go:31:	_, err := BuildInlineEditDiff("a\nb\nc\n", InlineEditRequest{Path: "x.go", Start: 2, End: 2, Instruction: "rename"})
+zz_reconstructed_dongu6_features_test.go:35:	diff, err := BuildInlineEditDiffFromModel("a\nb\nc\n", InlineEditRequest{Path: "x.go", Start: 2, End: 2, Instruction: "rename"}, "b2")
+-- checkpoint-restore -> validCheckpointID
+zz_reconstructed_core_gui.go:551:	case "checkpoint-create", "checkpoint-restore", "checkpoint-list",
+zz_reconstructed_dongu7_wire.go:119:	case "checkpoint-restore":
+zz_reconstructed_dongu7_wire.go:121:			if err := g.mode.AllowWrite("checkpoint-restore"); err != nil {
+zz_reconstructed_dongu7_wire.go:483:			if validCheckpointID(id) {
+zz_reconstructed_dongu6_editor.go:21:func validCheckpointID(id string) bool {
+zz_reconstructed_dongu6_editor.go:103:	if !validCheckpointID(id) {
+-- hunk-apply -> ApplyAcceptedHunks
+zz_reconstructed_core_gui.go:552:		"hunk-apply", "hunk-accept", "hunk-reject", "diff-view",
+zz_reconstructed_dongu7_wire.go:168:	case "hunk-apply":
+zz_reconstructed_dongu7_wire.go:170:			if err := g.mode.AllowWrite("hunk-apply"); err != nil {
+zz_reconstructed_dongu7_wire.go:185:		nApplied, err := ApplyAcceptedHunks(g.s.root, hunks)
+zz_reconstructed_dongu6_editor.go:192:// ApplyAcceptedHunks applies only accepted hunks via atomic applyProposalBatch.
+zz_reconstructed_dongu6_editor.go:194:func ApplyAcceptedHunks(root string, hunks []HunkDiff) (applied int, err error) {
+-- at-complete -> AutocompleteAt
+zz_reconstructed_core_gui.go:553:		"inline-edit", "at-complete", "context-pack",
+zz_reconstructed_dongu7_wire.go:280:	case "at-complete":
+gui.html:1427:      apiAct({ op: 'at-complete', text: prefix }).then((st) => {
+zz_reconstructed_dongu7_wire.go:282:		sugs := AutocompleteAt(g.s.root, text, intel)
+zz_reconstructed_dongu6_context.go:92:// AutocompleteAtSuggests bounded offline suggestions for an @ query prefix.
+zz_reconstructed_dongu6_context.go:93:func AutocompleteAt(root, prefix string, intel ProjectIntelMap) []ContextRef {
+-- mcp-list -> Discover
+zz_reconstructed_core_gui.go:554:		"mcp-list", "mcp-call", "git-status", "git-diff", "git-commit",
+zz_reconstructed_dongu7_wire.go:303:	case "mcp-list":
+gui.html:665:      <button type="button" id="btn-mcp-list" class="sm">MCP liste</button>
+zz_reconstructed_dongu7_wire.go:304:		names := st.mcp.Discover()
+zz_reconstructed_dongu7_wire.go:309:			names = st.mcp.Discover()
+zz_reconstructed_dongu6_tools.go:132:func (c *MCPClient) Discover() []string {
+-- git-status -> GitPanelStatus
+zz_reconstructed_core_gui.go:554:		"mcp-list", "mcp-call", "git-status", "git-diff", "git-commit",
+zz_reconstructed_dongu7_wire.go:339:	case "git-status":
+zz_reconstructed_dongu7_wire.go:346:		g.s.notice = "git-status:" + string(raw)
+zz_reconstructed_dongu7_wire.go:340:		gs, err := GitPanelStatus(context.Background(), g.s.root)
+zz_reconstructed_dongu7_wire.go:370:			gs, _ := GitPanelStatus(context.Background(), g.s.root)
+zz_reconstructed_dongu6_tools.go:282:func GitPanelStatus(ctx context.Context, root string) (GitStatus, error) {
+-- cancel-scope -> CancelScope
+zz_reconstructed_core_gui.go:556:		"debug-analyze", "agent-plan", "cancel-scope":
+zz_reconstructed_dongu7_wire.go:75:	case "cancel-scope":
+gui.html:1465:    apiAct({ op: 'cancel-scope' });
+zz_reconstructed_dongu7_wire.go:22:	cancel      *CancelScope
+zz_reconstructed_dongu7_wire.go:49:			cancel:   NewCancelScope(context.Background()),
+zz_reconstructed_dongu7_wire.go:80:		st.cancel = NewCancelScope(context.Background())
+-- agent-plan -> BuildPlanFromTaskStructured
+zz_reconstructed_core_gui.go:556:		"debug-analyze", "agent-plan", "cancel-scope":
+zz_reconstructed_dongu7_wire.go:439:	case "agent-plan":
+zz_reconstructed_dongu7_wire.go:440:		plan, err := BuildPlanFromTaskStructured(g.s.root, text)
+zz_reconstructed_dongu7_wire.go:557:// BuildPlanFromTaskStructured prefers model-shaped steps when US_PLAN_JSON is set;
+zz_reconstructed_dongu7_wire.go:559:func BuildPlanFromTaskStructured(root, task string) (ModePlanDoc, error) {
+-- chat-save -> saveProjectChat
+zz_reconstructed_core_gui.go:555:		"chat-save", "chat-load", "chat-new", "checkers", "test-detect",
+zz_reconstructed_dongu7_wire.go:381:	case "chat-save":
+gui.html:668:      <button type="button" id="btn-chat-save" class="sm">Sohbet kaydet</button>
+zz_reconstructed_dongu7_wire.go:382:		if err := saveProjectChat(g.s); err != nil {
+zz_reconstructed_dongu7_wire.go:635:func saveProjectChat(s *session) error {
+-- checkers -> DetectCheckers
+zz_reconstructed_core_gui.go:555:		"chat-save", "chat-load", "chat-new", "checkers", "test-detect",
+zz_reconstructed_dongu7_wire.go:408:	case "checkers":
+zz_reconstructed_dongu7_wire.go:411:		g.s.notice = "checkers:" + string(raw)
+zz_reconstructed_dongu7_wire.go:409:		warns := DetectCheckers()
+zz_reconstructed_dongu6_tools.go:37:func DetectCheckers() []CheckerWarning {
+zz_reconstructed_dongu6_tools.go:53:	for _, c := range DetectCheckers() {
+-- context-pack -> PackRelevantContext
+zz_reconstructed_core_gui.go:553:		"inline-edit", "at-complete", "context-pack",
+zz_reconstructed_dongu7_wire.go:287:	case "context-pack":
+gui.html:1445:            apiAct({ op: 'context-pack', text: $('#prompt-input').value });
+zz_reconstructed_dongu7_wire.go:289:		packed, files, tokens, err := PackRelevantContext(g.s.root, text, 4096)
+zz_reconstructed_dongu7_wire.go:574:	_, files, _, err := PackRelevantContext(root, task, 2048)
+zz_reconstructed_dongu6_modes.go:147:	packed, files, _, err := PackRelevantContext(root, task, 2048)
+innerHTML count: 0
