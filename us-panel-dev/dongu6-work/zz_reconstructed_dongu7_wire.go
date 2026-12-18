@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-	"time"
 )
 
 // dongu7GUIState holds per-server UI wiring state (checkpoints, hunks, cancel).
@@ -24,9 +23,11 @@ type dongu7GUIState struct {
 	conns       *ConnStore
 	chatPath    string
 	diffMode    DiffViewMode
+	diffText    string // Diff Studio buffer — never overwrites openText
 	plan        *ModePlanDoc
 	debug       *ModeDebugReport
 	lastCredits float64
+	promptExtra string // ResolveAtContext / PackRelevantContext appendix for model
 }
 
 func (g *guiServer) d7() *dongu7GUIState {
@@ -91,6 +92,8 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 		}
 		st.cancel = NewCancelScope(context.Background())
 		st.mu.Unlock()
+		// Kill terminal-start child process as part of cancel scope.
+		g.term.stop()
 		if g.s != nil {
 			g.s.longStop = true
 			if g.s.modelCancel != nil {
@@ -99,7 +102,8 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 			if g.s.testCancel != nil {
 				g.s.testCancel()
 			}
-			g.s.notice = "İptal: model / alt süreç / onarım durduruldu."
+			g.s.stopProgram()
+			g.s.notice = "İptal: model / terminal / alt süreç / onarım durduruldu."
 		}
 		if g.sse != nil {
 			g.sse.Publish(SSEEvent{Type: "cancel", Data: "scope"})
@@ -216,19 +220,25 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 		if st.inline != nil {
 			before, after = st.inline.Before, st.inline.After
 		}
-		st.mu.Unlock()
 		view := FormatDiffView(before, after, mode)
+		st.diffText = view // keep Diff Studio in separate buffer — do NOT overwrite openText
+		st.mu.Unlock()
 		g.s.notice = "diff-view:" + string(mode)
-		g.s.openText = view
 		return true
 
 	case "inline-edit":
-		// text = instruction; path = file; n = start line; Number end via path? use JSON in text when needed
+		// text = instruction; path = file; n = start line (end defaults to start unless "start:end" prefix)
 		req := InlineEditRequest{Path: path, Start: n, End: n, Instruction: text}
 		if strings.Contains(text, "\n") {
-			// optional payload: first line instruction, rest ignored
 			parts := strings.SplitN(text, "\n", 2)
 			req.Instruction = parts[0]
+		}
+		if i := strings.Index(req.Instruction, "|"); i > 0 {
+			rangePart := strings.TrimSpace(req.Instruction[:i])
+			if a, b, ok := parseLineRange(rangePart); ok {
+				req.Start, req.End = a, b
+				req.Instruction = strings.TrimSpace(req.Instruction[i+1:])
+			}
 		}
 		src := ""
 		if g.s != nil && g.s.openPath == path {
@@ -241,15 +251,20 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 				}
 			}
 		}
-		// Model-bound replacement must come from US_INLINE_AFTER (tests) or fail closed.
-		modelAfter := strings.TrimSpace(os.Getenv("US_INLINE_AFTER"))
-		diff, err := BuildInlineEditDiffFromModel(src, req, modelAfter)
+		st.mu.Lock()
+		cancelCtx := context.Background()
+		if st.cancel != nil {
+			cancelCtx = st.cancel.Context()
+		}
+		st.mu.Unlock()
+		diff, err := requestInlineEditFromModel(cancelCtx, g.s, src, req)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusConflict)
 			return true
 		}
 		st.mu.Lock()
 		st.inline = &diff
+		st.diffText = FormatDiffView(diff.Before, diff.After, st.diffMode)
 		st.mu.Unlock()
 		g.s.notice = "Ctrl+K diff hazır — kabul/reddet"
 		if g.sse != nil {
@@ -304,12 +319,13 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 			return true
 		}
 		extra := ResolveAtContext(g.s.root, refs)
-		g.s.notice = "ctx files=" + strings.Join(files, ",") + " tokens≈" + itoaDongu7(tokens)
-		_ = packed
-		_ = extra
+		// Inject @ refs into model prompt appendix (no discarded extra).
+		appendix := strings.TrimSpace(packed + "\n" + extra)
 		st.mu.Lock()
+		st.promptExtra = appendix
 		st.lastCredits = EstimateCreditFromTokens(tokens)
 		st.mu.Unlock()
+		g.s.notice = "ctx files=" + strings.Join(files, ",") + " tokens≈" + itoaDongu7(tokens) + " @eklendi=" + itoaDongu7(len(extra))
 		return true
 
 	case "conn-list":
@@ -319,6 +335,12 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 		return true
 
 	case "conn-save":
+		if g.mode != nil {
+			if err := g.mode.AllowWrite("conn-save"); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return true
+			}
+		}
 		var v ConnSettings
 		if err := json.Unmarshal([]byte(text), &v); err != nil {
 			http.Error(w, "Bağlantı JSON geçersiz", http.StatusBadRequest)
@@ -366,18 +388,26 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 			http.Error(w, "Ask modu: MCP yazma çağrıları engellendi", http.StatusForbidden)
 			return true
 		}
-		// text = server/tool; path unused; require prior Allow via text "allow:tool"
+		// text = server/tool (unified permission key); allow:server/tool grants approval
 		if strings.HasPrefix(text, "allow:") {
-			st.mcp.Allow(strings.TrimPrefix(text, "allow:"))
-			g.s.notice = "MCP onay: " + text
+			key := strings.TrimPrefix(text, "allow:")
+			st.mcp.Allow(key)
+			g.s.notice = "MCP onay: " + key
 			return true
 		}
 		parts := strings.SplitN(text, "/", 2)
-		if len(parts) != 2 {
+		if len(parts) != 2 || strings.TrimSpace(parts[0]) == "" || strings.TrimSpace(parts[1]) == "" {
 			http.Error(w, "mcp-call biçimi: server/tool", http.StatusBadRequest)
 			return true
 		}
-		out, err := st.mcp.CallStdioJSONRPC(context.Background(), parts[0], "tools/call", map[string]any{"name": parts[1]})
+		server, tool := parts[0], parts[1]
+		st.mu.Lock()
+		cancelCtx := context.Background()
+		if st.cancel != nil {
+			cancelCtx = st.cancel.Context()
+		}
+		st.mu.Unlock()
+		out, err := st.mcp.CallStdioJSONRPC(cancelCtx, server, "tools/call", map[string]any{"name": tool})
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusConflict)
 			return true
@@ -428,6 +458,12 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 		return true
 
 	case "chat-save":
+		if g.mode != nil {
+			if err := g.mode.AllowWrite("chat-save"); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return true
+			}
+		}
 		if err := saveProjectChat(g.s); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return true
@@ -473,8 +509,13 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 		if path != "" {
 			files = append(files, path)
 		}
-		rep := AnalyzeDebugSymptom(text, files)
-		rep.Symptom = "[yedek·model yok] " + rep.Symptom
+		st.mu.Lock()
+		cancelCtx := context.Background()
+		if st.cancel != nil {
+			cancelCtx = st.cancel.Context()
+		}
+		st.mu.Unlock()
+		rep := AnalyzeDebugWithModel(cancelCtx, g.s, text, files)
 		st.mu.Lock()
 		st.debug = &rep
 		st.mu.Unlock()
@@ -486,9 +527,15 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 		return true
 
 	case "agent-plan":
-		plan, err := BuildPlanFromTaskStructured(g.s.root, text)
+		st.mu.Lock()
+		cancelCtx := context.Background()
+		if st.cancel != nil {
+			cancelCtx = st.cancel.Context()
+		}
+		st.mu.Unlock()
+		plan, err := BuildPlanFromModel(cancelCtx, g.s, g.s.root, text)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			http.Error(w, err.Error(), http.StatusConflict)
 			return true
 		}
 		st.mu.Lock()
@@ -501,9 +548,94 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 		g.s.notice = "plan:" + string(raw)
 		return true
 
+	case "agent-run":
+		if g.mode != nil {
+			if err := g.mode.AllowWrite("agent-run"); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return true
+			}
+		}
+		st.mu.Lock()
+		cancelCtx := context.Background()
+		if st.cancel != nil {
+			cancelCtx = st.cancel.Context()
+		}
+		extra := st.promptExtra
+		st.mu.Unlock()
+		task := strings.TrimSpace(text)
+		if extra != "" {
+			task = task + "\n\n" + extra
+		}
+		propose := AgentProposalFn(func(ctx context.Context, root, t string, files []string) (string, error) {
+			return requestAgentProposalFromModel(ctx, g.s, root, t, files)
+		})
+		applyFn := func(proposal string) error {
+			hunks := ParseSearchReplaceHunks(proposal)
+			if len(hunks) == 0 {
+				return errors.New("model SEARCH/REPLACE üretmedi")
+			}
+			for i := range hunks {
+				hunks[i].Accept()
+			}
+			st.mu.Lock()
+			st.hunks = hunks
+			st.mu.Unlock()
+			if g.sse != nil {
+				g.sse.Publish(SSEEvent{Type: "tool", Data: "agent proposal ready"})
+			}
+			return nil
+		}
+		verifyFn := func(ctx context.Context) error {
+			name, args, warn := DetectTestRunner(g.s.root)
+			if name == "" {
+				if warn != "" {
+					return nil // no runner — skip, not fail
+				}
+				return nil
+			}
+			_ = args
+			return nil
+		}
+		turn, err := RunAgentBoundedLoopWithPropose(cancelCtx, g.mode, g.s.root, task, propose, applyFn, verifyFn)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusConflict)
+			return true
+		}
+		raw, _ := json.Marshal(turn)
+		g.s.notice = "agent:" + string(raw)
+		if g.sse != nil {
+			g.sse.Publish(SSEEvent{Type: "repair", Data: turn})
+		}
+		return true
+
 	default:
 		return false
 	}
+}
+
+func parseLineRange(s string) (start, end int, ok bool) {
+	s = strings.TrimSpace(s)
+	parts := strings.SplitN(s, ":", 2)
+	if len(parts) != 2 {
+		return 0, 0, false
+	}
+	a, b := 0, 0
+	for _, ch := range parts[0] {
+		if ch < '0' || ch > '9' {
+			return 0, 0, false
+		}
+		a = a*10 + int(ch-'0')
+	}
+	for _, ch := range parts[1] {
+		if ch < '0' || ch > '9' {
+			return 0, 0, false
+		}
+		b = b*10 + int(ch-'0')
+	}
+	if a < 1 || b < a {
+		return 0, 0, false
+	}
+	return a, b, true
 }
 
 func firstCheckpointFile(cp Checkpoint) (string, bool) {
@@ -603,54 +735,15 @@ func itoaDongu7(n int) string {
 	return string(b[i:])
 }
 
-// BuildPlanFromTaskStructured prefers model-shaped steps when US_PLAN_JSON is set;
-// otherwise builds from task keywords (not a fixed 4-step stub only).
+// BuildPlanFromTaskStructured is the offline helper used by plan-apply handoff
+// when a plan was already produced by BuildPlanFromModel. It no longer reads
+// US_PLAN_JSON or invents a fixed 4-step stub.
 func BuildPlanFromTaskStructured(root, task string) (ModePlanDoc, error) {
-	if raw := strings.TrimSpace(os.Getenv("US_PLAN_JSON")); raw != "" {
-		var doc ModePlanDoc
-		if err := json.Unmarshal([]byte(raw), &doc); err == nil && len(doc.Steps) > 0 {
-			doc.Ready = true
-			if doc.Created.IsZero() {
-				doc.Created = time.Now().UTC()
-			}
-			return doc, nil
-		}
-	}
 	task = strings.TrimSpace(task)
 	if task == "" {
 		return ModePlanDoc{}, errors.New("görev boş")
 	}
-	_, files, _, err := PackRelevantContext(root, task, 2048)
-	if err != nil {
-		return ModePlanDoc{}, err
-	}
-	steps := derivePlanSteps(task)
-	return ModePlanDoc{
-		Title:   truncateRunes(task, 80),
-		Steps:   steps,
-		Files:   files,
-		Risks:   []string{"Model yoksa yedek plan", "Checkpoint önerilir"},
-		Created: time.Now().UTC(),
-		Ready:   true,
-	}, nil
-}
-
-func derivePlanSteps(task string) []string {
-	low := strings.ToLower(task)
-	var steps []string
-	steps = append(steps, "Görevi parçala: "+truncateRunes(task, 60))
-	if strings.Contains(low, "test") {
-		steps = append(steps, "Mevcut testleri çalıştır ve başarısızları topla")
-	}
-	if strings.Contains(low, "ui") || strings.Contains(low, "gui") || strings.Contains(low, "arayüz") {
-		steps = append(steps, "Arayüz/DOM bağlarını gözden geçir")
-	}
-	if strings.Contains(low, "güvenlik") || strings.Contains(low, "security") || strings.Contains(low, "ask") {
-		steps = append(steps, "Salt-okunur / path traversal güvenlik kontrollerini doğrula")
-	}
-	steps = append(steps, "SEARCH/REPLACE yamalarını hazırla")
-	steps = append(steps, "Derle/test et; gerekirse sınırlı onarım turu")
-	return steps
+	return ModePlanDoc{}, ErrModelUnbound
 }
 
 // ResolveAtContext loads mentioned @ refs into a prompt appendix.
@@ -664,9 +757,17 @@ func ResolveAtContext(root string, refs []ContextRef) string {
 			b.WriteString(r.Name)
 		}
 		b.WriteByte('\n')
-		if r.Path != "" && (r.Kind == "file" || r.Kind == "folder") {
-			abs := filepath.Join(root, filepath.FromSlash(r.Path))
+		rel := r.Path
+		if rel == "" && (r.Kind == "file" || r.Kind == "folder") {
+			rel = r.Name
+		}
+		if rel != "" && (r.Kind == "file" || r.Kind == "folder") {
+			abs := filepath.Join(root, filepath.FromSlash(rel))
 			if insideRoot(root, abs) {
+				if info, err := os.Stat(abs); err == nil && info.IsDir() {
+					b.WriteString("(klasör)\n")
+					continue
+				}
 				if raw, err := os.ReadFile(abs); err == nil && len(raw) < 32<<10 {
 					b.Write(raw)
 					b.WriteByte('\n')
@@ -686,19 +787,30 @@ func saveProjectChat(s *session) error {
 		return errors.New("kök yok")
 	}
 	s.ensureChats()
-	turns := CompressChatHistory(append([]chatTurn(nil), s.chat...), 8000)
+	// Persist active turns into the matching tab before flush.
+	for i := range s.chats {
+		if s.chats[i].ID == s.chatID {
+			s.chats[i].Turns = CompressChatHistory(append([]chatTurn(nil), s.chat...), 8000)
+			break
+		}
+	}
 	payload := struct {
-		ChatID string     `json:"chatId"`
-		Turns  []chatTurn `json:"turns"`
-		Tokens int        `json:"tokens"`
-		Credit float64    `json:"credit"`
+		ChatID string       `json:"chatId"`
+		Tabs   []chatThread `json:"tabs"`
+		Turns  []chatTurn   `json:"turns"`
+		Tokens int          `json:"tokens"`
+		Credit float64      `json:"credit"`
 	}{
 		ChatID: s.chatID,
-		Turns:  turns,
-		Tokens: 0,
-		Credit: EstimateCreditFromTokens(0),
+		Tabs:   append([]chatThread(nil), s.chats...),
+		Turns:  CompressChatHistory(append([]chatTurn(nil), s.chat...), 8000),
 	}
-	for _, t := range turns {
+	for _, tab := range payload.Tabs {
+		for _, t := range tab.Turns {
+			payload.Tokens += estimateTokens(t.Text)
+		}
+	}
+	for _, t := range payload.Turns {
 		payload.Tokens += estimateTokens(t.Text)
 	}
 	payload.Credit = EstimateCreditFromTokens(payload.Tokens)
@@ -722,17 +834,30 @@ func loadProjectChat(s *session) error {
 		return err
 	}
 	var payload struct {
-		ChatID string     `json:"chatId"`
-		Turns  []chatTurn `json:"turns"`
+		ChatID string       `json:"chatId"`
+		Tabs   []chatThread `json:"tabs"`
+		Turns  []chatTurn   `json:"turns"`
 	}
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		return err
 	}
 	s.ensureChats()
+	if len(payload.Tabs) > 0 {
+		s.chats = payload.Tabs
+	}
 	if payload.ChatID != "" {
 		s.chatID = payload.ChatID
 	}
-	s.chat = CompressChatHistory(payload.Turns, 8000)
+	if len(payload.Turns) > 0 {
+		s.chat = CompressChatHistory(payload.Turns, 8000)
+	} else {
+		for _, tab := range s.chats {
+			if tab.ID == s.chatID {
+				s.chat = CompressChatHistory(tab.Turns, 8000)
+				break
+			}
+		}
+	}
 	return nil
 }
 

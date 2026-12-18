@@ -46,6 +46,9 @@ func TestHookReleaseDefaultsNeverSelectPythonOrCloudRun(t *testing.T) {
 	}
 }
 func TestHookReleaseUsesRemoteLedgerWithoutDesktopSigningSecret(t *testing.T) {
+	// studio_test.go may Setenv US_DEV_DIRECT_MODEL=1 for the package process;
+	// this case needs streaming against the SSE upstream fixture.
+	t.Setenv("US_DEV_DIRECT_MODEL", "")
 	_, st, key := gatewayCreditFixture(t)
 	calls := 0
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

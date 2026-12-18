@@ -1,0 +1,16 @@
+Building GOOS=windows GOARCH=amd64 -> /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-amd64.exe
+go: downloading github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808
+go: downloading github.com/jchv/go-winloader v0.0.0-20250406163304-c1995be93bd1
+b02308a5e7bd705a53b9e8f60cdc605d619e1c32c5522f4e2fac679b3a14a5d0  /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-amd64.exe
+8814592 /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-amd64.exe
+Building GOOS=windows GOARCH=386 -> /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-386.exe
+975165f76d1db9220d73929e7852e270d472acc1e605e9085255e3006f2ed1e8  /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-386.exe
+8250880 /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-386.exe
+Windows builds OK under /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build
+Building commercial GOOS=windows GOARCH=amd64 -> /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-amd64.exe
+a242dda686a9926da14d637ad0109ceda1eb3f29ab28e7714bff2cbb4c3e6870  /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-amd64.exe
+8814592 /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-amd64.exe
+Building commercial GOOS=windows GOARCH=386 -> /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-386.exe
+4cb342ffdc42021d797a2aa7de020a22bd825d66a55492b8d59383a051e7ab5d  /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-386.exe
+8250880 /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial/us-panel-commercial-windows-386.exe
+Commercial Windows builds OK under /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build-commercial

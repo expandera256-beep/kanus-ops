@@ -32,11 +32,13 @@ func runProjectTestsWithContext(parent context.Context, root string, timeout tim
 	if err != nil || !info.IsDir() || refusedFolder(root) {
 		return "Test çalıştırılamadı: geçerli proje klasörü yok."
 	}
-	// Surface DetectTestRunner / DetectCheckers warnings before selecting a runner.
-	if detName, detArgs, detWarn := DetectTestRunner(root); detWarn != "" && detName == "" {
+	// Hard-fail only when a project marker exists but its toolchain is missing.
+	// "test koşucusu algılanamadı" is soft — fall through to go/node/python discovery.
+	if detName, detArgs, detWarn := DetectTestRunner(root); detWarn != "" && detName == "" && detWarn != "test koşucusu algılanamadı" {
 		return "sözdizimi denetimi / test koşucusu bu araç eksik olduğu için çalıştırılmadı: " + detWarn
 	} else if detWarn != "" {
 		_ = detArgs // detected but warning retained in notice path via checkers op
+		_ = detName
 	}
 	var bin string
 	var args []string

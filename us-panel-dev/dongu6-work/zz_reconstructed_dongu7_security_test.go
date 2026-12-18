@@ -37,6 +37,9 @@ func TestDongu7_AskModeReturns403ForMutatingOps(t *testing.T) {
 		`{"op":"terminal-start","text":"rm -rf /tmp/x"}`,
 		`{"op":"hunk-apply","text":"DOSYA a.txt\nSEARCH\nhello\nREPLACE\nx\n"}`,
 		`{"op":"checkpoint-restore","text":"20260101T000000-abcdef012345"}`,
+		`{"op":"render","path":"board.svg"}`,
+		`{"op":"conn-save","text":"{\"profiles\":[],\"selected\":\"\"}"}`,
+		`{"op":"chat-save"}`,
 	} {
 		req := httptest.NewRequest(http.MethodPost, "/api/act", strings.NewReader(op))
 		req.Host = "127.0.0.1:4477"
@@ -46,6 +49,13 @@ func TestDongu7_AskModeReturns403ForMutatingOps(t *testing.T) {
 		if w.Code != http.StatusForbidden {
 			t.Fatalf("op %s want 403 got %d body=%s", op, w.Code, w.Body.String())
 		}
+	}
+	got, _ := os.ReadFile(filepath.Join(root, "a.txt"))
+	if string(got) != "hello\n" {
+		t.Fatalf("Ask mutating ops wrote disk: %q", got)
+	}
+	if _, err := os.Stat(filepath.Join(root, "board.svg")); err == nil {
+		t.Fatal("Ask render wrote board.svg")
 	}
 
 	// Read-only terminal allowed in Ask.
@@ -162,7 +172,6 @@ func TestDongu7_WireOpsReachAPI(t *testing.T) {
 	ops := []string{
 		`{"op":"checkers"}`,
 		`{"op":"test-detect"}`,
-		`{"op":"agent-plan","text":"güvenlik ask testi"}`,
 		`{"op":"debug-analyze","text":"undefined: Foo","path":"main.go"}`,
 		`{"op":"git-status"}`,
 		`{"op":"at-complete","text":"@file:main"}`,
@@ -184,5 +193,17 @@ func TestDongu7_WireOpsReachAPI(t *testing.T) {
 		if snap["notice"] == nil || snap["notice"] == "" {
 			t.Fatalf("empty notice for %s", body)
 		}
+	}
+	// agent-plan without bound model must fail closed (no US_PLAN_JSON stub).
+	planReq := httptest.NewRequest(http.MethodPost, "/api/act", strings.NewReader(`{"op":"agent-plan","text":"güvenlik ask testi"}`))
+	planReq.Host = "127.0.0.1:4477"
+	planReq.Header.Set("Content-Type", "application/json")
+	pw := httptest.NewRecorder()
+	mux.ServeHTTP(pw, planReq)
+	if pw.Code != http.StatusConflict {
+		t.Fatalf("unbound agent-plan want 409 got %d %s", pw.Code, pw.Body.String())
+	}
+	if !strings.Contains(pw.Body.String(), "model bağlı değil") {
+		t.Fatalf("body=%s", pw.Body.String())
 	}
 }

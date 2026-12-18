@@ -222,6 +222,7 @@ type session struct {
 	longActive        bool
 	longStop          bool
 	reviewBeforeApply bool
+	askReadOnly       bool // Ask mode: model DOSYA blocks must not write disk
 	proposal          *fileProposal
 	testReport        string
 	accountGateway    string

@@ -730,9 +730,12 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
       <button type="button" id="btn-git-diff" class="sm">Diff önizle</button>
       <button type="button" id="btn-git-commit" class="sm">Commit (onaylı)</button>
       <button type="button" id="btn-mcp-list" class="sm">MCP liste</button>
+      <button type="button" id="btn-mcp-call" class="sm">MCP çağır</button>
       <button type="button" id="btn-checkers" class="sm">Denetleyiciler</button>
+      <button type="button" id="btn-test-detect" class="sm">Test algıla</button>
       <button type="button" id="btn-chat-new" class="sm">Yeni sohbet</button>
       <button type="button" id="btn-chat-save" class="sm">Sohbet kaydet</button>
+      <button type="button" id="btn-chat-load" class="sm">Sohbet yükle</button>
     </div>
     <pre id="git-mcp-out" class="file-preview">—</pre>
   </div>
@@ -1277,6 +1280,8 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
     const fill = $('#token-bar-fill');
     fill.style.width = pct + '%';
     fill.style.background = pct > 85 ? 'var(--red)' : (pct > 65 ? 'var(--amber)' : 'linear-gradient(90deg, var(--accent), var(--indigo))');
+    const credit = (typeof s.credit === 'number' && s.credit > 0) ? s.credit : (used / 4000);
+    $('#credit-meter').textContent = (lang === 'tr' ? 'Token / kredi: ' : 'Tokens / credits: ') + used + ' / ~' + Number(credit).toFixed(3);
 
     const c = s.commercial || {};
     const strip = $('#commercial-strip');
@@ -1454,8 +1459,16 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
   $('#btn-checkpoint-restore').addEventListener('click', () => {
     apiAct({ op: 'checkpoint-restore', text: ($('#checkpoint-id').value || '').trim() });
   });
-  $('#btn-diff-unified').addEventListener('click', () => apiAct({ op: 'diff-view', text: 'unified' }));
-  $('#btn-diff-side').addEventListener('click', () => apiAct({ op: 'diff-view', text: 'side' }));
+  $('#btn-diff-unified').addEventListener('click', () => {
+    apiAct({ op: 'diff-view', text: 'unified' }).then((st) => {
+      if (st && st.diffText) $('#inline-after').textContent = String(st.diffText).slice(0, 800);
+    });
+  });
+  $('#btn-diff-side').addEventListener('click', () => {
+    apiAct({ op: 'diff-view', text: 'side' }).then((st) => {
+      if (st && st.diffText) $('#inline-after').textContent = String(st.diffText).slice(0, 800);
+    });
+  });
   $('#btn-git-status').addEventListener('click', () => {
     apiAct({ op: 'git-status' }).then((st) => { if (st) $('#git-mcp-out').textContent = st.notice || st.repo || ''; });
   });
@@ -1468,11 +1481,22 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
   $('#btn-mcp-list').addEventListener('click', () => {
     apiAct({ op: 'mcp-list' }).then((st) => { if (st) $('#git-mcp-out').textContent = st.notice || ''; });
   });
+  $('#btn-mcp-call').addEventListener('click', () => {
+    const key = window.prompt('MCP server/tool (önce allow:server/tool)', 'demo/echo') || '';
+    if (!key.trim()) return;
+    apiAct({ op: 'mcp-call', text: key.trim() }).then((st) => { if (st) $('#git-mcp-out').textContent = st.notice || ''; });
+  });
   $('#btn-checkers').addEventListener('click', () => {
     apiAct({ op: 'checkers' }).then((st) => { if (st) $('#git-mcp-out').textContent = st.notice || ''; });
   });
+  $('#btn-test-detect').addEventListener('click', () => {
+    apiAct({ op: 'test-detect' }).then((st) => { if (st) $('#git-mcp-out').textContent = st.notice || ''; });
+  });
   $('#btn-chat-new').addEventListener('click', () => apiAct({ op: 'chat-new' }));
   $('#btn-chat-save').addEventListener('click', () => apiAct({ op: 'chat-save' }));
+  $('#btn-chat-load').addEventListener('click', () => {
+    apiAct({ op: 'chat-load' }).then((st) => { if (st) $('#git-mcp-out').textContent = st.notice || ''; });
+  });
   document.addEventListener('keydown', (ev) => {
     if (ev.ctrlKey && ev.shiftKey && (ev.key === 'P' || ev.key === 'p')) {
       ev.preventDefault();
@@ -1526,7 +1550,8 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
       $('#at-suggest').hidden = true;
     }
     const tokens = Math.ceil(v.length / 4);
-    $('#credit-meter').textContent = (lang === 'tr' ? 'Token / kredi: ' : 'Tokens / credits: ') + tokens + ' / ~' + (tokens / 4000).toFixed(3);
+    const credit = tokens / 4000;
+    $('#credit-meter').textContent = (lang === 'tr' ? 'Token / kredi: ' : 'Tokens / credits: ') + tokens + ' / ~' + credit.toFixed(3);
   });
   document.body.setAttribute('data-theme', theme);
   $('#btn-theme').textContent = theme === 'dark' ? (lang === 'tr' ? 'Açık Tema' : 'Light') : (lang === 'tr' ? 'Koyu Tema' : 'Dark');
@@ -1684,9 +1709,10 @@ body[data-theme="dark"] .code-pre { color: #e2e8f0; }
           if (typ === 'cancel') {
             $('#notice-text').textContent = 'İptal edildi (SSE)';
           }
-          if (lastState && lastState.tokenUsed != null) {
+          if (lastState) {
             const tok = lastState.tokenUsed || 0;
-            $('#credit-meter').textContent = (lang === 'tr' ? 'Token / kredi: ' : 'Tokens / credits: ') + tok + ' / ~' + (tok / 4000).toFixed(3);
+            const credit = (typeof lastState.credit === 'number' && lastState.credit > 0) ? lastState.credit : (tok / 4000);
+            $('#credit-meter').textContent = (lang === 'tr' ? 'Token / kredi: ' : 'Tokens / credits: ') + tok + ' / ~' + Number(credit).toFixed(3);
           }
         } catch (_) {}
       };

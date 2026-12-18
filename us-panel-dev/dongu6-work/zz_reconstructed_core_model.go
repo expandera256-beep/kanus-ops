@@ -801,6 +801,13 @@ func (s *session) askModel(task string, in intent) {
 					}
 				}
 			}
+			if s.askReadOnly {
+				// Ask: parse/show DOSYA but never write (disk writes = 0).
+				failTask("ask salt okunur")
+				s.noteLog("işlem", "Ask modu: DOSYA yazımı engellendi")
+				s.finishReply(task, "Ask salt okunur", "Ask modu salt okunur; DOSYA blokları diske yazılmadı.\n\n"+res.body)
+				return
+			}
 			if s.reviewBeforeApply {
 				prop, err := prepareProposalWithEvidence(s.root, res.body, allowed, hashes, nil)
 				if err != nil {
