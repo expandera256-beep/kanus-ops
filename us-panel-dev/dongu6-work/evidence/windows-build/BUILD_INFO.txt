@@ -1,6 +1,13 @@
-r13bPatchSHA=2661c75669f2cc2997e1e0ce2730c0e94b2e903439e10cf199bec793e00dee67
-ldflags=-s -w -H=windowsgui -X main.r13bPatchSHA=2661c75669f2cc2997e1e0ce2730c0e94b2e903439e10cf199bec793e00dee67
-icon_src=/agent/repos/kanus-ops/us-panel-dev/dongu6-work/../../us-panel/brand/ico/kanus-us.ico
-asInvoker=yes
-PerMonitorV2=documented (VERSIONINFO via external resource tooling when available)
-WebView2_missing=show TR/EN install guidance + local browser fallback (window_windows.go)
+Panel-ext Windows rebuild — 2026-12-19 Europe/Istanbul (machine UTC 2026-12-18 22:08)
+Branch: cursor/panel-ext-demir-5dfe
+Tree: us-panel-dev/dongu6-work/
+
+studio amd64  9410560  c995c98cd721a39b0d5c300d2cff2404c8ff1b4093e1b9c4c57cffab3f44b7c2
+studio 386    8808960  374b2add3cdc72b7260a4992e3802f3dfccd7c713eec3eb13f015e740d951650
+commercial amd64 9410560  69184fd0a1ea1561368ba32f777a55ad6994d488a0c181be583208f482b8a4b3
+commercial 386   8808960  c86d5090f1733a93d0f2877e5c2f5f2792cf802b4e210ebb8829177c5205503a
+
+Notes:
+- Official REA MCP pin: npx -y rea-agents@7.1.0 mcp (US_REA_AGENTS_VERSION override)
+- No invented REA HTTP endpoints; offline-first UI; innerHTML=0
+- go vet + PanelExt/Dongu7/Dongu8 race subset PASS

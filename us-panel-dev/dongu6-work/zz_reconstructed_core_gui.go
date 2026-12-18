@@ -583,7 +583,18 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		"mcp-list", "mcp-call", "conn-list", "conn-save", "conn-select", "conn-probe",
 		"git-status", "git-diff", "git-commit",
 		"chat-save", "chat-load", "chat-new", "checkers", "test-detect",
-		"debug-analyze", "agent-plan", "agent-run", "cancel-scope":
+		"debug-analyze", "agent-plan", "agent-run", "cancel-scope",
+		"cli-run", "cli-help",
+		"ssh-connect", "ssh-run", "ssh-close", "ssh-status",
+		"mcp-profile-list", "mcp-profile-load", "mcp-profile-save", "mcp-tools", "mcp-allow",
+		"project-scan", "context-pack-full",
+		"rea-setup-hint", "rea-mcp-register":
+		if handled := g.handlePanelExtAct(w, body.Op, body.Text, body.Path, body.Number); handled {
+			if w.Header().Get("Content-Type") == "" {
+				writeJSON(w, g.snapshot())
+			}
+			return
+		}
 		if handled := g.handleDongu7Act(w, body.Op, body.Text, body.Path, body.Number); handled {
 			if w.Header().Get("Content-Type") == "" {
 				writeJSON(w, g.snapshot())
