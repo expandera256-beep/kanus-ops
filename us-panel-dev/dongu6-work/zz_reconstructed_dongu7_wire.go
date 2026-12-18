@@ -21,6 +21,7 @@ type dongu7GUIState struct {
 	inline      *InlineEditDiff
 	cancel      *CancelScope
 	mcp         *MCPClient
+	conns       *ConnStore
 	chatPath    string
 	diffMode    DiffViewMode
 	plan        *ModePlanDoc
@@ -49,6 +50,17 @@ func dongu7For(g *guiServer) *dongu7GUIState {
 			cancel:   NewCancelScope(context.Background()),
 		}
 		dongu7ByGUI[g] = st
+	}
+	if st.conns == nil {
+		path := ""
+		if g != nil && g.s != nil && strings.TrimSpace(g.s.root) != "" {
+			path = filepath.Join(g.s.root, ".uspanel-connections.json")
+		}
+		cs, err := newConnStore(path)
+		if err != nil {
+			cs, _ = newConnStore("")
+		}
+		st.conns = cs
 	}
 	return st
 }
@@ -298,6 +310,43 @@ func (g *guiServer) handleDongu7Act(w http.ResponseWriter, op, text, path string
 		st.mu.Lock()
 		st.lastCredits = EstimateCreditFromTokens(tokens)
 		st.mu.Unlock()
+		return true
+
+	case "conn-list":
+		view := st.conns.View()
+		raw, _ := json.Marshal(view)
+		g.s.notice = "conn:" + string(raw)
+		return true
+
+	case "conn-save":
+		var v ConnSettings
+		if err := json.Unmarshal([]byte(text), &v); err != nil {
+			http.Error(w, "Bağlantı JSON geçersiz", http.StatusBadRequest)
+			return true
+		}
+		if err := st.conns.Save(v, nil); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return true
+		}
+		g.s.notice = "Bağlantılar kaydedildi."
+		return true
+
+	case "conn-select":
+		if err := st.conns.Select(text); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return true
+		}
+		g.s.notice = "Bağlantı seçildi: " + text
+		return true
+
+	case "conn-probe":
+		out, err := st.conns.Probe(context.Background(), text)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return true
+		}
+		raw, _ := json.Marshal(out)
+		g.s.notice = "probe:" + string(raw)
 		return true
 
 	case "mcp-list":

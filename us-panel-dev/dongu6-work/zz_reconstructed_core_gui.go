@@ -551,7 +551,8 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 	case "checkpoint-create", "checkpoint-restore", "checkpoint-list",
 		"hunk-apply", "hunk-accept", "hunk-reject", "diff-view",
 		"inline-edit", "at-complete", "context-pack",
-		"mcp-list", "mcp-call", "git-status", "git-diff", "git-commit",
+		"mcp-list", "mcp-call", "conn-list", "conn-save", "conn-select", "conn-probe",
+		"git-status", "git-diff", "git-commit",
 		"chat-save", "chat-load", "chat-new", "checkers", "test-detect",
 		"debug-analyze", "agent-plan", "cancel-scope":
 		if handled := g.handleDongu7Act(w, body.Op, body.Text, body.Path, body.Number); handled {

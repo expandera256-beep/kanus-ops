@@ -1,0 +1,7 @@
+host_os=linux
+webview2_native=IRREDUCIBLE_BLOCKER
+reason=This Cloud Agent VM is Linux; github.com/jchv/go-webview2 requires Windows + WebView2 runtime.
+cross_build=PASS (see *.sha256 in this directory)
+interactive_gui_smoke=NOT TESTED
+required_environment=Demir Windows desktop (e.g. DESKTOP-48D4KOL) with WebView2
+product_path_intent=.12 attachments-connections (reconstructed UI + attach limits + conn profiles)

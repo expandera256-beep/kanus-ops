@@ -1,0 +1,6 @@
+layer=paid_customer_fixture
+test=TestPaidCustomerAcceptance_NoUnlimitedReserveSettleRefund
+live_shopify=false
+owner_unlimited_bridge=false
+result=PASS_FIXTURE
+commercial_ready_contribution=INSUFFICIENT_ALONE

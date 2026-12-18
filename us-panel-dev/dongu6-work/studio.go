@@ -199,36 +199,8 @@ func (s *session) useProject(n int) {
 }
 
 func (s *session) attach(rel string) {
-	rel = strings.TrimSpace(rel)
-	if rel == "" {
-		s.notice = "Dosya seçilmedi."
-		return
-	}
-	full, err := s.safePath(rel)
-	if err != nil {
-		s.notice = "Dosya klasörün dışında."
-		return
-	}
-	info, err := os.Stat(full)
-	if err != nil || info.IsDir() {
-		s.notice = "Dosya yok."
-		return
-	}
-	rel = relPath(s.root, full)
-	for _, item := range s.attached {
-		if item == rel {
-			s.notice = ""
-			return
-		}
-	}
-	if len(s.attached) >= 12 {
-		s.notice = "Ek çok."
-		return
-	}
-	s.attached = append(s.attached, rel)
-	s.notice = ""
-	s.noteLog("işlem", "iliştir "+rel)
-	s.syncProject()
+	// Delegate to .12 capacity gates (12 files / 256 KiB / 1 MiB).
+	s.attachWithLimits(rel)
 }
 
 func (s *session) detach(rel string) {

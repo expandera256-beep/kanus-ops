@@ -1,0 +1,5 @@
+channel=commercial
+r13bPatchSHA=73cd3d6bbaa1a42bf182d90abd9d5fb173a2f238ceb8406a9e3de2a3c1e4adcb
+ldflags=-s -w -H=windowsgui -X main.r13bPatchSHA=73cd3d6bbaa1a42bf182d90abd9d5fb173a2f238ceb8406a9e3de2a3c1e4adcb -X main.releaseChannel=commercial
+embeddedGatewayURL=NONE
+note=Client fail-closes without HTTPS account session. Live SMTP/Shopify/DNS are server-side (Demir-gated).

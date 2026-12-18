@@ -1,0 +1,8 @@
+checked_utc=2026-12-18T02:39:27Z
+index_html_sha256=78aac6c9620370af4fd481d4b8f09786e6395d4b1f0fe84cc8c103ad6ea66d14
+js_sha256=265beadacd8da52b45efad1f22537087db63a85904d909f3b969e2ea648b07a4
+windows_exe_url=https://kanus.org/downloads/US-panel-2026.11.06.12-attachments-windows-amd64-7a826392097b.exe
+windows_exe_sha256=7a826392097bb2de86819c081a8b2610467780efb1e61540592afb5816bc9917
+windows_exe_sha_verified=PASS
+site_write_sent=false
+commercial_ready=false
