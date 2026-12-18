@@ -587,7 +587,14 @@ body[data-theme="light"] .app-shell { background: var(--bg-0); color: var(--text
           <input id="accesskey" type="password" placeholder="Erişim anahtarı">
           <form id="licenseform" class="row"><input id="license-token" name="token" placeholder="us1.*"><button type="submit" class="sm">Kaydet</button></form>
           <form id="gatewayform"><input id="gateway-input" name="gateway" placeholder="https://api.kanus.org"><button type="submit" class="sm">Güncelle</button></form>
-          <form id="accountform"><input id="acc-email" name="email" placeholder="E-posta"><input id="acc-pass" name="password" type="password" placeholder="Parola"><button type="submit" class="sm">Giriş</button></form>
+          <form id="accountform">
+            <input id="acc-email" name="email" placeholder="E-posta (admin@kanus.local)">
+            <input id="acc-pass" name="password" type="password" placeholder="Parola (min 12)">
+            <button type="submit" class="sm" id="btn-account-login">Giriş</button>
+            <button type="button" class="sm" id="btn-account-register">Hesap aç</button>
+            <button type="button" class="sm ghost" id="btn-account-logout">Çıkış</button>
+          </form>
+          <p id="account-hint" class="small-muted">Offline: ilk hesap admin olur. Uzak satış hesabı değil.</p>
           <section id="accountrequests"></section>
           <section id="accountworkers"></section>
         </details>
@@ -1247,7 +1254,13 @@ body[data-theme="light"] .app-shell { background: var(--bg-0); color: var(--text
   });
   $('#accountform').addEventListener('submit', (e) => {
     e.preventDefault();
-    apiAct({ op: 'account-login', text: $('#acc-email').value });
+    apiAct({ op: 'account-login', text: $('#acc-email').value, password: $('#acc-pass').value });
+  });
+  $('#btn-account-register').addEventListener('click', () => {
+    apiAct({ op: 'account-register', text: $('#acc-email').value, password: $('#acc-pass').value });
+  });
+  $('#btn-account-logout').addEventListener('click', () => {
+    apiAct({ op: 'account-logout' });
   });
 
   document.addEventListener('keydown', (e) => {

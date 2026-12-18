@@ -15,6 +15,7 @@
 - **REA (tersten mühendis):** `op:rea`, Turkish prompt detection, `US_REA`/`npx` path + `US_REA_OFFLINE` static analyzers (`zz_reconstructed_dongu6_rea.go`), SSE `rea` events, REA panel in `gui.html`.
 - **Deneme site scaffold:** `op:trial-build` → `trials/<dir>/` HTML/CSS + local FileServer; Ask mode blocks writes (403).
 - **turkdini.com offline trial:** panel button + materialized `trials/turkdini-com/` (no live DNS/hosting).
+- **Yerel admin hesabı:** `.uspanel/local-accounts.json` (bcrypt); ilk kayıt admin; `account-register`/`login`/`logout` + UI parola alanı; hook profili hâlâ 409.
 
 ## Cycle 5 (zip baseline)
 

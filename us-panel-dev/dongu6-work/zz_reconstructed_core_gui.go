@@ -214,10 +214,11 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	var body struct {
-		Op     string `json:"op"`
-		Text   string `json:"text"`
-		Path   string `json:"path"`
-		Number int    `json:"n"`
+		Op       string `json:"op"`
+		Text     string `json:"text"`
+		Path     string `json:"path"`
+		Password string `json:"password"`
+		Number   int    `json:"n"`
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 24<<20)).Decode(&body) != nil {
 		http.Error(w, "İstek okunamadı veya çok büyük.", http.StatusBadRequest)
@@ -284,6 +285,43 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Bu sürümde Python hesap işlemleri kapalıdır.", http.StatusConflict)
 			return
 		}
+		email := body.Text
+		pass := body.Password
+		if pass == "" {
+			pass = body.Path // legacy: some clients put password in path
+		}
+		lic := ""
+		if body.Op == "account-redeem" || body.Op == "account-register" {
+			lic = strings.TrimSpace(body.Path)
+			if body.Op == "account-register" && body.Password != "" {
+				lic = "" // path is not license when password field is used
+			}
+		}
+		g.s.handleAccountOp(body.Op, email, pass, lic)
+	case "admin-bootstrap":
+		if hookLicenseMode() {
+			http.Error(w, "Bu sürümde Python hesap işlemleri kapalıdır.", http.StatusConflict)
+			return
+		}
+		if !preferLocalAccountAuth() {
+			http.Error(w, "Yerel admin yalnız offline/loopback stüdyoda.", http.StatusConflict)
+			return
+		}
+		email := body.Text
+		pass := body.Password
+		gotEmail, gotPass, err := BootstrapLocalAdmin(g.s.root, email, pass)
+		if err != nil {
+			g.s.notice = err.Error()
+			break
+		}
+		msg := "Yerel admin oluşturuldu: " + gotEmail
+		if gotPass != "" {
+			msg += " (parola bir kez üretildi; panel dışı güvenli yerde saklayın)"
+			// Do not put plaintext password into notice/journal — only confirm creation.
+		}
+		g.s.notice = msg
+		g.s.noteLog("hesap", msg)
+		_ = gotPass
 	case "task":
 		if g.mode != nil && g.mode.Mode() == ModeAsk {
 			// Ask: read-only Q&A path — still allow chat text, block write ops elsewhere.
