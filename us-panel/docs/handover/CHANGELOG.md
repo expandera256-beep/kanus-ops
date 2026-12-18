@@ -1,0 +1,18 @@
+# Changelog — US Panel
+
+## Döngü 6+ (2026-12-18, Europe/Istanbul)
+
+- Added Studio modes: Agent, Plan, Ask, Debug (`zz_reconstructed_dongu6_modes.go`).
+- Added `@` context autocomplete, slash commands, Ctrl+K inline edit, command palette UI.
+- Added BM25 `/api/search`, panel rules loader, credit hard cap helpers.
+- Added SSE `/api/events` hub with loopback/Origin guards; cancel scope helpers.
+- Added checkpoints + SEARCH/REPLACE hunk apply; diff view formatters.
+- Added MCP client policy layer, checker warnings, test-runner detection, safe git helpers.
+- Fixed `LookupEntitlement` hybrid `sub`/`use` + `100000` availability cap.
+- Added `scripts/build_windows.sh` with `-H=windowsgui` and `-X main.r13bPatchSHA`.
+- UI: mode bar, theme toggle, palette, plan card, credit meter (offline `textContent` only).
+- Hardened flaky `TestAccountLoginSlowServerWithinBudgetSucceeds` for `-race`.
+
+## Cycle 5 (zip baseline)
+
+- Reconstructed core GUI/model/store/imagegate layers present in uploaded zip (see `RECONSTRUCTED` markers).

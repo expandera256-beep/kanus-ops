@@ -460,6 +460,18 @@ button.sm { padding: 4px 8px; font-size: 11.5px; }
 .pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
 details summary { cursor: pointer; font-weight: 600; color: var(--text-1); font-size: 12px; }
 .small-muted { font-size: 11.5px; color: var(--text-2); margin: 0; }
+.palette {
+  position: fixed; z-index: 40; left: 50%; top: 18%; transform: translateX(-50%);
+  width: min(560px, 92vw); background: var(--bg-1, #12141a); border: 1px solid var(--line, #2a3140);
+  border-radius: 12px; padding: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.35);
+}
+.palette input { width: 100%; margin-bottom: 8px; }
+body[data-theme="light"] {
+  --bg-0: #f4f6fa; --bg-1: #ffffff; --text-0: #12141a; --text-1: #243047; --text-2: #5b6b82; --line: #d7deea;
+  color-scheme: light;
+}
+body[data-theme="light"] .app-shell { background: var(--bg-0); color: var(--text-0); }
+#mode-bar .on { background: #d6f25c; color: #1a2208; }
 </style>
 </head>
 <body>
@@ -481,9 +493,40 @@ details summary { cursor: pointer; font-weight: 600; color: var(--text-1); font-
       <div class="token-track"><div id="token-bar-fill" class="token-fill"></div></div>
     </div>
     <span id="allowance-badge" class="badge">Lisans bekleniyor</span>
+    <div id="mode-bar" class="pill-row" role="group" aria-label="Studio mode">
+      <button type="button" id="mode-agent" class="sm on" data-mode="agent">Agent</button>
+      <button type="button" id="mode-plan" class="sm" data-mode="plan">Plan</button>
+      <button type="button" id="mode-ask" class="sm" data-mode="ask">Ask</button>
+      <button type="button" id="mode-debug" class="sm" data-mode="debug">Debug</button>
+    </div>
+    <button type="button" id="btn-theme" class="ghost sm">Tema</button>
+    <button type="button" id="btn-palette" class="ghost sm" title="Ctrl+Shift+P">Komut</button>
     <button type="button" id="btn-lang" class="ghost sm">TR / EN</button>
     <button type="button" id="btn-cancel" class="danger sm">İptal Et</button>
   </header>
+  <div id="command-palette" class="palette" hidden>
+    <input id="palette-input" type="text" placeholder="/plan /fix /test · @file @symbol">
+    <div id="palette-list" class="tree-list"></div>
+  </div>
+  <div id="at-suggest" class="palette" hidden>
+    <div id="at-list" class="tree-list"></div>
+  </div>
+  <div id="inline-k" class="section-card" hidden>
+    <strong id="lbl-inline-k">Ctrl+K satır içi düzenleme</strong>
+    <pre id="inline-before" class="file-preview"></pre>
+    <pre id="inline-after" class="file-preview"></pre>
+    <div class="row">
+      <button type="button" id="btn-inline-accept" class="success sm">Kabul</button>
+      <button type="button" id="btn-inline-reject" class="danger sm">Reddet</button>
+    </div>
+  </div>
+  <div id="plan-card" class="section-card" hidden>
+    <strong id="lbl-plan-title">Plan</strong>
+    <pre id="plan-body" class="file-preview"></pre>
+    <button type="button" id="btn-plan-apply" class="primary sm">Planı Uygula</button>
+  </div>
+  <p id="credit-meter" class="small-muted">Token / kredi: 0</p>
+  <p id="shortcut-guide" class="small-muted">Ctrl+Enter gönder · Ctrl+K satır içi · Ctrl+Shift+P komut · @ bağlam</p>
 
   <div id="gpu-warming-banner" class="warming-banner" hidden>
     <span id="gpu-warming-text">GPU ısınıyor — Kredi düşülmedi.</span>
@@ -684,6 +727,8 @@ details summary { cursor: pointer; font-weight: 600; color: var(--text-1); font-
   };
 
   let lang = 'tr';
+  let theme = 'dark';
+  let studioMode = 'agent';
   let lastState = null;
 
   const $ = (sel) => document.querySelector(sel);
@@ -1024,6 +1069,102 @@ details summary { cursor: pointer; font-weight: 600; color: var(--text-1); font-
     }
   }
 
+  function setMode(mode) {
+    studioMode = mode || 'agent';
+    ['agent', 'plan', 'ask', 'debug'].forEach((m) => {
+      const btn = $('#mode-' + m);
+      if (!btn) return;
+      if (m === studioMode) btn.classList.add('on');
+      else btn.classList.remove('on');
+    });
+    apiAct({ op: 'set-mode', text: studioMode }).catch(() => {});
+  }
+  ['agent', 'plan', 'ask', 'debug'].forEach((m) => {
+    const btn = $('#mode-' + m);
+    if (btn) btn.addEventListener('click', () => setMode(m));
+  });
+  $('#btn-theme').addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    document.body.setAttribute('data-theme', theme);
+    $('#btn-theme').textContent = theme === 'dark' ? (lang === 'tr' ? 'Açık Tema' : 'Light') : (lang === 'tr' ? 'Koyu Tema' : 'Dark');
+  });
+  function showPalette(show) {
+    const el = $('#command-palette');
+    if (!el) return;
+    el.hidden = !show;
+    if (show) {
+      $('#palette-input').value = '';
+      clearEl($('#palette-list'));
+      ['/plan', '/fix', '/test', '/review', '/explain', '/refactor', '/commit'].forEach((cmd) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sm';
+        b.textContent = cmd;
+        b.addEventListener('click', () => {
+          $('#prompt-input').value = cmd + ' ';
+          el.hidden = true;
+          $('#prompt-input').focus();
+        });
+        $('#palette-list').appendChild(b);
+      });
+      $('#palette-input').focus();
+    }
+  }
+  $('#btn-palette').addEventListener('click', () => showPalette(true));
+  $('#btn-plan-apply').addEventListener('click', () => {
+    apiAct({ op: 'plan-apply', text: ($('#plan-body').textContent || '') }).catch(() => {});
+    setMode('agent');
+  });
+  $('#btn-inline-accept').addEventListener('click', () => {
+    apiAct({ op: 'inline-accept' }).catch(() => {});
+    $('#inline-k').hidden = true;
+  });
+  $('#btn-inline-reject').addEventListener('click', () => {
+    apiAct({ op: 'inline-reject' }).catch(() => {});
+    $('#inline-k').hidden = true;
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.ctrlKey && ev.shiftKey && (ev.key === 'P' || ev.key === 'p')) {
+      ev.preventDefault();
+      showPalette(true);
+    }
+    if (ev.ctrlKey && (ev.key === 'k' || ev.key === 'K')) {
+      ev.preventDefault();
+      $('#inline-k').hidden = false;
+      $('#lbl-inline-k').textContent = 'Ctrl+K';
+      $('#inline-before').textContent = ($('#file-preview').textContent || '').slice(0, 400);
+      $('#inline-after').textContent = ($('#inline-before').textContent || '') + '\n// ctrl-k';
+    }
+    if (ev.key === 'Escape') {
+      showPalette(false);
+      $('#at-suggest').hidden = true;
+    }
+  });
+  $('#prompt-input').addEventListener('input', () => {
+    const v = $('#prompt-input').value || '';
+    const at = v.lastIndexOf('@');
+    if (at >= 0 && v.slice(at).length < 40) {
+      $('#at-suggest').hidden = false;
+      clearEl($('#at-list'));
+      ['@file', '@folder', '@symbol', '@git', '@terminal', '@errors', '@docs'].forEach((hint) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sm';
+        b.textContent = hint;
+        b.addEventListener('click', () => {
+          $('#prompt-input').value = v.slice(0, at) + hint + ' ';
+          $('#at-suggest').hidden = true;
+          $('#prompt-input').focus();
+        });
+        $('#at-list').appendChild(b);
+      });
+    } else {
+      $('#at-suggest').hidden = true;
+    }
+    const tokens = Math.ceil(v.length / 4);
+    $('#credit-meter').textContent = (lang === 'tr' ? 'Token / kredi: ' : 'Tokens / credits: ') + tokens + ' / ~' + (tokens / 4000).toFixed(3);
+  });
+  document.body.setAttribute('data-theme', theme);
   $('#btn-lang').addEventListener('click', () => {
     lang = lang === 'tr' ? 'en' : 'tr';
     applyLang();

@@ -32,6 +32,8 @@ type guiServer struct {
 	term         panelTerminal
 	owner        string
 	queueRunning bool
+	sse          *SSEHub // Döngü 6+: optional event fan-out
+	mode         *ModeGuard
 }
 
 type guiRow struct {
@@ -151,7 +153,7 @@ func serveGUI(s *session) error {
 }
 
 func guiMux(s *session) http.Handler {
-	g := &guiServer{s: s, owner: newQueueOwner()}
+	g := &guiServer{s: s, owner: newQueueOwner(), sse: NewSSEHub(), mode: NewModeGuard(ModeAgent)}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
@@ -167,6 +169,9 @@ func guiMux(s *session) http.Handler {
 	mux.HandleFunc("/api/state", g.state)
 	mux.HandleFunc("/api/act", g.act)
 	mux.HandleFunc("/api/project-map", g.projectMap)
+	mux.HandleFunc("/api/search", g.searchAPI)
+	mux.HandleFunc("/api/rules", g.rulesAPI)
+	mux.HandleFunc("/api/events", g.eventsAPI)
 	mux.HandleFunc("/view", g.viewFile)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !isLoopbackHostHeader(r.Host) {
@@ -243,12 +248,57 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 			g.s.testCancel()
 		}
 		g.s.notice = "Test iptal edildi."
+	case "set-mode":
+		if g.mode == nil {
+			g.mode = NewModeGuard(ModeAgent)
+		}
+		if err := g.mode.SetMode(StudioMode(body.Text)); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		g.s.notice = "Mod: " + string(g.mode.Mode())
+	case "plan-apply":
+		if g.mode == nil {
+			g.mode = NewModeGuard(ModePlan)
+		}
+		plan, err := BuildPlanFromTask(g.s.root, body.Text)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if err := ApplyPlanToAgent(g.mode, plan); err != nil {
+			http.Error(w, err.Error(), http.StatusConflict)
+			return
+		}
+		g.s.notice = "Plan Agent moduna aktarıldı."
+		if g.sse != nil {
+			g.sse.Publish(SSEEvent{Type: "plan", Data: plan})
+		}
+	case "inline-accept", "inline-reject":
+		g.s.notice = body.Op
+		if g.sse != nil {
+			g.sse.Publish(SSEEvent{Type: "inline", Data: body.Op})
+		}
 	case "account-login", "account-register", "account-redeem", "account-logout", "account-balance", "account-credits", "account-requests", "account-workers":
 		if hookLicenseMode() {
 			http.Error(w, "Bu sürümde Python hesap işlemleri kapalıdır.", http.StatusConflict)
 			return
 		}
 	case "task":
+		if g.mode != nil && g.mode.Mode() == ModeAsk {
+			// Ask: read-only Q&A path — still allow chat text, block write ops elsewhere.
+			g.s.notice = "Ask modu: salt okunur yanıt"
+		}
+		if mode, rest, ok := ApplySlashCommand(strings.TrimSpace(body.Text)); ok {
+			if g.mode == nil {
+				g.mode = NewModeGuard(mode)
+			} else {
+				_ = g.mode.SetMode(mode)
+			}
+			if rest != "" {
+				body.Text = rest
+			}
+		}
 		g.s.noteLog("istem", "kullanıcı: "+body.Text)
 		if reaPrompt(body.Text) {
 			root := g.s.root
@@ -277,6 +327,12 @@ func (g *guiServer) act(w http.ResponseWriter, r *http.Request) {
 	case "worker":
 		g.s.retarget(workerID(body.Text))
 	case "save":
+		if g.mode != nil {
+			if err := g.mode.AllowWrite("save"); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return
+			}
+		}
 		g.s.saveFile(body.Path, body.Text)
 	case "read":
 		g.s.readFile(body.Path)

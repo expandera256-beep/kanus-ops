@@ -543,47 +543,7 @@ type EntitlementView struct {
 }
 
 // LookupEntitlement resolves a license key or usa1. session into a read-only view.
+// Döngü 6+: hybrid sub/use sessions report Kind "hybrid" and Available is capped at MaxCreditCap.
 func (s *Store) LookupEntitlement(key string, now time.Time) (EntitlementView, bool) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if strings.HasPrefix(key, "usa1.") {
-		acc, err := s.sessionAccountLocked(key, now)
-		if err != nil {
-			return EntitlementView{}, false
-		}
-		avail := 0
-		anyValid := false
-		kind := ""
-		for _, k := range acc.Licenses {
-			l := s.st.Licenses[k]
-			if l == nil {
-				continue
-			}
-			if kind == "" {
-				kind = l.Plan.Kind
-			}
-			if validLicense(l, now) {
-				anyValid = true
-				kind = l.Plan.Kind
-				a := l.Credits - l.Reserved
-				if a > 0 {
-					avail += a
-				}
-			}
-		}
-		return EntitlementView{Valid: anyValid, Kind: kind, Available: avail}, true
-	}
-	l, ok := s.st.Licenses[key]
-	if !ok || l == nil {
-		return EntitlementView{}, false
-	}
-	avail := l.Credits - l.Reserved
-	if avail < 0 {
-		avail = 0
-	}
-	return EntitlementView{
-		Valid:     validLicense(l, now),
-		Kind:      l.Plan.Kind,
-		Available: avail,
-	}, true
+	return s.LookupEntitlementHybrid(key, now, "")
 }

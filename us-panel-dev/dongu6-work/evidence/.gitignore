@@ -1,0 +1,2 @@
+windows-build/*.exe
+go_test_race_verbose.log

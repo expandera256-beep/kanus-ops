@@ -1,0 +1,6 @@
+r13bPatchSHA=26250dd0649d56a7cceb2a820a5c945cf253919785562718b5a16bae067ac418
+ldflags=-s -w -H=windowsgui -X main.r13bPatchSHA=26250dd0649d56a7cceb2a820a5c945cf253919785562718b5a16bae067ac418
+icon_src=/agent/repos/kanus-ops/us-panel-dev/dongu6-work/../../us-panel/brand/ico/kanus-us.ico
+asInvoker=yes
+PerMonitorV2=documented (VERSIONINFO via external resource tooling when available)
+WebView2_missing=show TR/EN install guidance + local browser fallback (window_windows.go)
