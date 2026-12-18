@@ -1,0 +1,16 @@
+checked_utc=2026-12-18T02:40:00Z
+branch=cursor/kanus-devral-commercial-8475
+commercial_ready=false
+
+repo_unit_tests=PASS (targeted attach/conn/sandbox/paid/max_tokens)
+ci_head=PASS (prior 8e1d2bd; new push pending)
+cross_build_windows_commercial=PASS (sha256 under windows-smoke/)
+native_windows_webview2=NOT TESTED (IRREDUCIBLE on Linux VM — see WEBVIEW2_BLOCKER.txt)
+paid_customer_fixture=PASS (licensesrv TestPaidCustomerAcceptance_*)
+paid_customer_live_shopify=OPEN
+site_public_https_hash_readback=PASS (index/js/.12 exe)
+site_hostinger_write=NOT SENT (accept package incomplete)
+attachments_dot12_capacity=PASS (reconstructed gates 12/256KiB/1MiB)
+http_mcp_conn_profiles=PASS (conn-list/save/select/probe unit)
+sandbox_policy_layer=PASS (RECONSTRUCTED; not OS isolation)
+original_dot12_source_continuity=NOT CLAIMED
