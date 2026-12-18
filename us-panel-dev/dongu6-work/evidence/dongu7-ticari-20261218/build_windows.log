@@ -1,0 +1,7 @@
+Building GOOS=windows GOARCH=amd64 -> /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-amd64.exe
+a3c589e76497b7d68189d6b15cdb031e813a1c1cccd06c27afa8d23f7d03cf4f  /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-amd64.exe
+8814592 /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-amd64.exe
+Building GOOS=windows GOARCH=386 -> /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-386.exe
+c54841e661f1087ffb515b693f021b8ee79bf5e298365f4051123fed84cbc2a4  /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-386.exe
+8250880 /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build/us-panel-windows-386.exe
+Windows builds OK under /agent/repos/kanus-ops/us-panel-dev/dongu6-work/evidence/windows-build

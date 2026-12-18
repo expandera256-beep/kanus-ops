@@ -1,0 +1,29 @@
+AC-09 Shopify + license live chain — 2026-12-18 Europe/Istanbul
+branch=cursor/dongu7-ticari-42c7
+commercial_ready=false
+
+store=kanus-test.myshopify.com (Basic App Development)
+shopify_mcp_store_info=OK
+
+webhookSubscriptions=STILL_EMPTY []
+  Admin target (manual; MCP webhookSubscriptionCreate previously safety-blocked):
+  https://admin.shopify.com/store/kanus-test/settings/notifications
+  URI: https://api.kanus.org/webhooks/shopify/orders-paid
+  topics needed: ORDERS_PAID, ORDERS_CANCELLED, REFUNDS_CREATE
+
+live_hook:
+  GET  https://api.kanus.org/healthz -> 200 ok
+  POST https://api.kanus.org/webhooks/shopify/orders-paid (empty body) -> 401 unauthorized (HMAC expected)
+  HMAC secret: NOT inventable / not in CLOUD_AGENT secrets (only token1, HOSTINGER_API_TOKEN)
+
+orders_readback (Admin GraphQL):
+  #1004 PAID  createdAt=2026-12-18T03:44:37Z email=nihai-ac09-20261218@kanus.org
+  #1003 REFUNDED
+  #1002 REFUNDED
+  #1001 REFUNDED
+
+license_email_delivery=NOT_VERIFIED (no webhook delivery while subscriptions=[])
+admin_unlimited_is_paid_proof=false (code constant ownerBridgeIsPaidCustomerProof=false)
+unit_hmac_idempotency_refunds=PASS under licensesrv/*_test.go (not live)
+
+result=FAIL (partial) — paid order exists + hook HMAC gate live; webhook wiring + license email still open

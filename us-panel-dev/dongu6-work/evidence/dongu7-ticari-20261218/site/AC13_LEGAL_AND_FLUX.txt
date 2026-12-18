@@ -1,0 +1,15 @@
+AC-13 FLUX + yasal politika — 2026-12-18 Europe/Istanbul
+branch=cursor/dongu7-ticari-42c7
+
+legal_http (kanus.org):
+  / -> 200
+  /gizlilik -> 200
+  /kvkk -> 200
+  /mesafeli-satis -> 200
+  /iade -> 200
+
+flux_unit=PASS (imagegate klein-only Option A; schnell BLOCKED; idempotency/refunds unit)
+flux_live_gpu=BLOCKED (same credential gap as AC-12; no invent secrets)
+
+result=FAIL (partial) — legal pages live; live FLUX.2 klein 4B inference not run
+commercial_ready=false
