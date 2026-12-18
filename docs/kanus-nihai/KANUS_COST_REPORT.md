@@ -17,3 +17,11 @@ cursor:
 | Public HTTPS GET | ücretsiz | Hash doğrulama |
 
 Owner `unlimited=true` köprüsü ücretli müşteri maliyeti/kabulü sayılmaz.
+
+## 2026-12-18 06:45 TR
+
+| Kalem | Durum |
+|---|---|
+| Shopify test order #1004 | $2.98 marked paid on **kanus-test** (dev) |
+| ds-a100 GPU start | **NOT RUN** — no gcloud credentials this session |
+| Hostinger deploy | **NOT RUN** — root wipe avoided |

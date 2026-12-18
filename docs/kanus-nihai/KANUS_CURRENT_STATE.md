@@ -5,33 +5,23 @@ cursor:
 
 # KAN.US — Current State
 
-**Zaman:** 2026-12-18 06:40 Europe/Istanbul (`2026-12-18T03:40:39Z`)  
-**Commit:** `4f81d85d2b745d6d25d56af53df8dc06d36fb29a`  
+**Zaman:** 2026-12-18 06:45 Europe/Istanbul  
+**dongu7 tip:** `979dcab (rewritten post-#5; was 33c89994)df4ce349a2b4005aaceef6b513835abf` (PR #5 merge)  
+**Çalışma branşı:** `cursor/kanus-nihai-ac-8475`  
 **Overall:** **NO-GO** · `commercial_ready=false`
 
-## Özet
+## Tip sağlığı
 
-| Alan | Durum |
+| Ref | SHA |
 |---|---|
-| Expandera tip | PR #5 @ `4f81d85` temiz |
-| AryanWarrior | `b4068ae` salt okunur klon |
-| Panel ağacı | `us-panel-dev/dongu6-work` RECONSTRUCTED |
-| pinned/v12 aggregate | `f4e1477c…8163ee8f` (dokunulmadı) |
-| Özgün yollar | `attachments.go` `connections.go` `gateway.go` `gui.go` `mcp_http.go` `tool_runtime.go` **MISSING** |
-| Son build paketi | `media/us-panel-builds-latest/` (zip+EXE) |
-| CI #5 head | PASS (`4f81d85`) |
-| Native Windows | **BLOCKED** (Linux VM; WebView2 yok) |
-| Canlı paid / GPU / site yazma | **NOT RUN** / Demir onayı |
+| `cursor/us-panel-dongu7-ecd3` | `979dcab (rewritten post-#5; was 33c89994)…` (includes `39f1c35`) |
+| `main` | `37f5b125…` (untouched) |
+| `cursor/kanus-nihai-ac-8475` | tip = dongu7 + nihai AC commits |
 
-## P0 durumu
+## Bloklar (dürüst)
 
-- Envanter: tamamlandı (bu doküman + inventory).  
-- Güvenli ticari yamalar #5’te: max_tokens omit, owner≠paid, attach/.12, conn/*, sandbox politika, paid fixture.  
-- Kritik: özgün kaynak kurtarma hâlâ açık → yeni “özgün .12 ikili yeniden üretildi” iddiası yok.  
-- Sonraki bağımsız P0/P1: yerel race odaklı regresyon, handover senkron, AC kanıt doldurma; GPU/DNS/deploy yok.
-
-## Bloklar
-
-1. **AC-07** Native Windows WebView2 — Windows host şart.  
-2. **AC-09 / AC-12 / AC-13** canlı paid, metin GPU, görsel/FLUX — Demir onayı + kimlik.  
-3. **AC-11** Hostinger yeni sürüm yazma — native+paid sonrası + onay.
+1. AC-01 özgün `.12` kaynak  
+2. AC-07 Native Windows  
+3. AC-09 lisans anahtarı webhook/teslim (ödeme kanıtı var)  
+4. AC-11 Hostinger güvenli tek-dosya yazma API yok  
+5. AC-12/13 GPU auth yok bu oturumda  

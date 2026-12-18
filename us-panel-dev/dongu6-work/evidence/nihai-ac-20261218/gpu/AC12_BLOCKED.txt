@@ -1,0 +1,5 @@
+AC-12 BLOCKED — 2026-12-18 Europe/Istanbul
+gcloud CLI installed (596.0.1) but no credentialed accounts.
+Cloud agent secrets present: HOSTINGER_API_TOKEN, token1 — no GCP SA / ADC.
+Metadata server unavailable. Cannot start ds-a100 or call deepseek without inventing credentials.
+Prior PASS evidence exists in store internal/ds-a100-gcloud-block.md from earlier authenticated session — not replayable here.

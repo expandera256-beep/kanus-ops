@@ -1,0 +1,10 @@
+checked_at_utc=2026-12-18T03:44:57Z
+/terms 200
+/privacy 200
+/refund 200
+/shipping 200
+/contact 200
+/terms-of-service 200
+/privacy-policy 200
+/refund-policy 200
+/shipping-policy 200

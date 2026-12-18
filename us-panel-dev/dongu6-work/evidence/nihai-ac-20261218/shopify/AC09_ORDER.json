@@ -1,0 +1,18 @@
+{
+  "store": "kanus-test.myshopify.com",
+  "draftOrderId": "gid://shopify/DraftOrder/1645435027709",
+  "orderId": "gid://shopify/Order/19145462710525",
+  "orderName": "#1004",
+  "createdAt": "2026-12-18T03:44:37Z",
+  "email": "nihai-ac09-20261218@kanus.org",
+  "financialStatus": "PAID",
+  "sku": "US-CREDIT-1",
+  "amount": "2.98",
+  "currency": "USD",
+  "adminUrl": "https://admin.shopify.com/store/kanus-test/orders/19145462710525",
+  "shopifyOrderConfirmationEmail": "SENT (event: Sipariş onayı e-postası … nihai-ac09-20261218@kanus.org)",
+  "webhookSubscriptionsOnStore": [],
+  "kanusLicenseKeyEmail": "NOT_VERIFIED",
+  "licenseHook": "license.kanus.org NXDOMAIN; no webhookSubscriptions on kanus-test",
+  "note": "Live draftOrderCreate+draftOrderComplete → order #1004 PAID. Shopify confirmation email fired. KAN.US license-key webhook path not wired on this store."
+}

@@ -55,12 +55,23 @@ cat evidence/commercial-accept-20261218/windows-smoke/WEBVIEW2_BLOCKER.txt
 | `8e1d2bd` | PASS |
 | `75a1a4b` | FAIL (panel tree yok; sonradan gate) |
 
-## NOT RUN / Demir onayı
+## Canlı Shopify AC-09 (2026-12-18 06:44 TR)
 
-- Canlı Shopify ödeme/teslim  
-- ds-a100 metin inference  
-- FLUX/görsel GPU  
-- Hostinger yazma / DNS  
-- SMTP müşteri maili  
+- Store: `kanus-test.myshopify.com`  
+- Order [#1004](https://admin.shopify.com/store/kanus-test/orders/19145462710525) · PAID · US-CREDIT-1 · $2.98  
+- Shopify sipariş onay e-postası: SENT  
+- `webhookSubscriptions`: **[]** → KAN.US lisans anahtarı e-postası **NOT_VERIFIED**  
+- Kanıt: `us-panel-dev/dongu6-work/evidence/nihai-ac-20261218/shopify/AC09_ORDER.json`
 
-Mock HTTP 200 ≠ inference. Cross-compile ≠ native GUI.
+## GPU AC-12 (BLOCKED)
+
+- gcloud 596.0.1 kurulu; credentialed accounts: none  
+- Kanıt: `evidence/nihai-ac-20261218/gpu/AC12_BLOCKED.txt`
+
+## Hostinger AC-11 (BLOCKED — no root wipe)
+
+- Live SHA256SUMS readback refreshed  
+- Full `hosting_deploy` to site root **not** executed  
+- Kanıt: `evidence/nihai-ac-20261218/hostinger/`
+
+Mock HTTP 200 ≠ inference. Cross-compile ≠ native GUI. Shopify confirmation ≠ license-key delivery.

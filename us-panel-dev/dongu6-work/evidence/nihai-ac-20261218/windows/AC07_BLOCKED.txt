@@ -1,0 +1,3 @@
+AC-07 BLOCKED — Linux Cloud VM + Hostinger VPS are Ubuntu only (srv1662550, srv2133566).
+No Windows host/path available for WebView2 native smoke.
+Cross-compile (AC-06) remains PASS; native ≠ cross-compile.

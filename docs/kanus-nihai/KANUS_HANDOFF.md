@@ -50,3 +50,9 @@ cursor:
 5. Canlı fiyat değişikliği.
 
 Bağımsız P0/P1 (yerel test, doküman, cross-build, fixture) devam eder.
+
+## 2026-12-18 06:45 TR update
+
+- dongu7 tip `33c89994` (PR #5 merged). Work on `cursor/kanus-nihai-ac-8475`.
+- Overall NO-GO; commercial_ready=false.
+- Next blockers: license webhook (AC-09), GCP auth (AC-12/13), Windows host (AC-07), Hostinger file put (AC-11).

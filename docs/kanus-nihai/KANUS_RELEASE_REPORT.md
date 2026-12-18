@@ -30,3 +30,9 @@ cursor:
 ## Non-claims
 
 Cross-compile ≠ native. Reconstruction ≠ `.12` continuity. Fixture paid ≠ live paid.
+
+## 2026-12-18 06:45 TR
+
+- PR #5 merged into dongu7 (`33c89994`).
+- New commercial version **not** opened to customers.
+- `commercial_ready=false` · Overall **NO-GO**.

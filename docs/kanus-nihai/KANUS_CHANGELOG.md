@@ -7,7 +7,15 @@ cursor:
 
 ## 2026-12-18 (Europe/Istanbul)
 
-### `4f81d85` — PR #5
+### Post-merge nihai AC (`cursor/kanus-nihai-ac-8475`)
+
+- PR #5 merged → dongu7 tip `33c89994` (includes `39f1c35`).  
+- Shopify canlı: order `#1004` PAID + onay e-postası; lisans webhook yok → AC-09 FAIL (kısmi).  
+- AC-07/11/12 BLOCKED (Windows yok; Hostinger tek-dosya put yok; gcloud credential yok).  
+- AC-13 legal HTTP 200; FLUX BLOCKED.  
+- `commercial_ready=false` · Overall NO-GO.
+
+### `4f81d85` — PR #5 (merged)
 
 - `.12` attach kapasite kapıları (12 / 256 KiB / 1 MiB).  
 - HTTP MCP bağlantı profili CRUD/select/probe (`conn-*`).  

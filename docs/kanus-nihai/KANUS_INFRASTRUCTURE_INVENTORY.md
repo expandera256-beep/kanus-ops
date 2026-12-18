@@ -55,3 +55,9 @@ Yerel: `/agent/repos/kanus-ops`, `/agent/repos/kanus-ops-aryan`
 
 - Windows EXE SHA `7a826392097b…`  
 - Site HTML `78aac6c962…` · JS `265beadacd8d…`
+
+## 2026-12-18 06:45 TR refresh
+
+- Hostinger VPS: `srv1662550` Ubuntu 24.04, `srv2133566` Ubuntu 26.04 — **no Windows**.
+- Shopify connected: `kanus-test` (webhookSubscriptions empty).
+- GCP: gcloud CLI present; **no accounts**.
