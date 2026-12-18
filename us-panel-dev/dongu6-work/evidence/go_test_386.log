@@ -1,0 +1,6 @@
+?   	kiyas/cmd/us-pricing-gen	[no test files]
+ok  	kiyas	36.769s
+ok  	kiyas/cmd/us-license-hook	0.371s
+ok  	kiyas/imagegate	0.037s
+ok  	kiyas/licensesrv	16.318s
+go386_rc=0

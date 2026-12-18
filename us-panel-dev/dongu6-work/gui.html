@@ -1,0 +1,1488 @@
+<!doctype html>
+<!-- RECONSTRUCTED — NOT ORIGINAL (Döngü 5 geliştirme, 2026-12-18) -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAN.US — US Panel</title>
+<style>
+:root {
+  --bg-0: #07131a;
+  --bg-1: #0b1c26;
+  --bg-2: #123041;
+  --bg-3: #1a4156;
+  --border: #234858;
+  --border-hi: #3a6f88;
+  --text-0: #f4fbf7;
+  --text-1: #c5ddd4;
+  --text-2: #7fa296;
+  --cyan: #2ee6a6;
+  --indigo: #1ec8e0;
+  --accent: #e8ff6b;
+  --green: #2ee6a6;
+  --green-bg: rgba(46, 230, 166, 0.14);
+  --red: #ff5c7a;
+  --red-bg: rgba(255, 92, 122, 0.14);
+  --amber: #ffb020;
+  --amber-bg: rgba(255, 176, 32, 0.16);
+  --radius: 12px;
+  --sans: "Bahnschrift", "Segoe UI Variable", "Avenir Next", "Trebuchet MS", sans-serif;
+  --display: "Bahnschrift SemiBold", "Segoe UI", "Futura", "Trebuchet MS", sans-serif;
+  --mono: "Cascadia Code", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+  --glow: 0 0 28px rgba(46, 230, 166, 0.22);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(46, 230, 166, 0.18), transparent 55%),
+    radial-gradient(900px 500px at 92% 0%, rgba(30, 200, 224, 0.16), transparent 50%),
+    radial-gradient(700px 420px at 70% 110%, rgba(232, 255, 107, 0.08), transparent 45%),
+    var(--bg-0);
+  color: var(--text-0);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.45;
+  animation: ambience 18s ease-in-out infinite alternate;
+}
+@keyframes ambience {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 40px -20px, -30px 10px, 20px -30px; }
+}
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46, 230, 166, 0.55); }
+  50% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(46, 230, 166, 0); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+button, input, textarea, select {
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--text-0);
+  background: rgba(18, 48, 65, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  outline: none;
+}
+input:focus, textarea:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(46, 230, 166, 0.15);
+}
+button {
+  cursor: pointer;
+  padding: 6px 12px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  transition: transform 0.15s ease, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+button:hover { background: var(--bg-3); border-color: var(--border-hi); transform: translateY(-1px); }
+button:active { transform: translateY(0); }
+button.primary {
+  background: linear-gradient(120deg, #15c98a, #1ec8e0 55%, #e8ff6b);
+  background-size: 180% 180%;
+  animation: shimmer 4s ease infinite alternate;
+  border-color: transparent;
+  color: #042018;
+  box-shadow: var(--glow);
+}
+button.primary:hover { filter: brightness(1.06); }
+button.success { background: #0f9f6e; border-color: #2ee6a6; color: #042018; }
+button.danger { background: #c41f45; border-color: #ff5c7a; color: #fff; }
+button.ghost { background: transparent; border-color: var(--border); color: var(--text-1); }
+button.sm { padding: 4px 9px; font-size: 11.5px; }
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  animation: rise-in 0.45s ease both;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, rgba(11, 28, 38, 0.92), rgba(11, 28, 38, 0.72));
+  border-bottom: 1px solid rgba(46, 230, 166, 0.18);
+  backdrop-filter: blur(10px);
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  font-size: 15px;
+  white-space: nowrap;
+  text-shadow: 0 0 24px rgba(46, 230, 166, 0.25);
+}
+.brand-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--accent));
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+.root-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+  max-width: 440px;
+}
+.root-bar input { width: 100%; padding: 5px 9px; font-family: var(--mono); font-size: 12px; }
+.token-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 150px;
+}
+.token-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-2);
+  font-family: var(--mono);
+}
+.token-track {
+  height: 6px;
+  background: var(--bg-3);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.token-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--cyan), var(--accent));
+  transition: width 0.35s cubic-bezier(.2,.8,.2,1);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  background: rgba(18, 48, 65, 0.7);
+  border: 1px solid var(--border);
+  color: var(--text-1);
+  white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s;
+}
+.badge.ok { border-color: rgba(46,230,166,0.55); color: #9af5d0; background: var(--green-bg); }
+.badge.warn { border-color: rgba(255,176,32,0.55); color: #ffd78a; background: var(--amber-bg); }
+.badge.err { border-color: rgba(255,92,122,0.55); color: #ffb0bf; background: var(--red-bg); }
+
+.warming-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--amber-bg);
+  border-bottom: 1px solid rgba(245,158,11,0.45);
+  color: #fde68a;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.warming-banner[hidden] { display: none; }
+
+.notice-bar {
+  padding: 6px 16px;
+  background: linear-gradient(90deg, rgba(46, 230, 166, 0.1), rgba(30, 200, 224, 0.06));
+  border-bottom: 1px solid rgba(46, 230, 166, 0.2);
+  color: var(--cyan);
+  font-size: 12px;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  animation: rise-in 0.5s ease 0.08s both;
+}
+
+.workspace-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 290px minmax(360px, 1fr) 340px;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 1100px) {
+  .workspace-grid {
+    grid-template-columns: 240px 1fr;
+    grid-template-rows: 1fr 280px;
+  }
+  .right-pane { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); }
+}
+@media (max-width: 760px) {
+  .workspace-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; overflow-y: auto; }
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgba(11, 28, 38, 0.78);
+  border-right: 1px solid rgba(46, 230, 166, 0.12);
+  backdrop-filter: blur(8px);
+}
+.pane:last-child { border-right: none; }
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 11px;
+  background: rgba(18, 48, 65, 0.85);
+  border-bottom: 1px solid rgba(46, 230, 166, 0.12);
+}
+.tabs { display: flex; gap: 4px; }
+.tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-2);
+  padding: 4px 9px;
+  font-size: 12px;
+}
+.tab-btn.active {
+  background: rgba(46, 230, 166, 0.12);
+  border-color: rgba(46, 230, 166, 0.35);
+  color: var(--accent);
+}
+.pane-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.search-input { width: 100%; padding: 6px 9px; }
+
+.tree-list, .map-list, .task-list, .journal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tree-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-1);
+  background: transparent;
+  border: 1px solid transparent;
+  text-align: left;
+}
+.tree-item:hover { background: var(--bg-2); border-color: var(--border); color: var(--text-0); }
+.file-preview {
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow: auto;
+  color: var(--text-1);
+}
+.sym-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 9px;
+}
+.sym-file { font-family: var(--mono); font-size: 12px; color: var(--cyan); font-weight: 700; margin-bottom: 4px; cursor: pointer; }
+.sym-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 2px 0;
+  color: var(--text-1);
+}
+.sym-kind {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(99, 102, 241, 0.22);
+  color: #a5b4fc;
+  text-transform: uppercase;
+}
+.sym-line { color: var(--text-2); margin-left: auto; }
+
+.center-pane { background: transparent; }
+.chat-stream {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.msg {
+  background: rgba(11, 28, 38, 0.82);
+  border: 1px solid rgba(46, 230, 166, 0.14);
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  animation: rise-in 0.28s ease both;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.msg.user {
+  border-color: rgba(46, 230, 166, 0.4);
+  background: linear-gradient(145deg, rgba(18, 48, 65, 0.95), rgba(7, 19, 26, 0.9));
+}
+.msg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.msg-body { white-space: pre-wrap; word-break: break-word; color: var(--text-0); }
+.code-block {
+  margin-top: 8px;
+  background: #060910;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-2);
+}
+.code-pre {
+  margin: 0;
+  padding: 9px;
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre;
+  color: #e2e8f0;
+}
+
+.diff-card {
+  margin: 0 14px 10px;
+  background: var(--bg-1);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.diff-card[hidden] { display: none; }
+.diff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.diff-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.diff-files {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.diff-file-box {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.diff-file-title {
+  padding: 4px 8px;
+  background: var(--bg-2);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--cyan);
+}
+.diff-lines {
+  background: #060910;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 4px 0;
+  overflow-x: auto;
+}
+.diff-line { padding: 1px 10px; white-space: pre; }
+.diff-line.add { background: var(--green-bg); color: #6ee7b7; }
+.diff-line.del { background: var(--red-bg); color: #fda4af; }
+.diff-line.ctx { color: var(--text-2); }
+
+.composer {
+  border-top: 1px solid rgba(46, 230, 166, 0.18);
+  background: linear-gradient(180deg, rgba(11, 28, 38, 0.7), rgba(7, 19, 26, 0.92));
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.composer textarea {
+  width: 100%;
+  min-height: 72px;
+  max-height: 180px;
+  resize: vertical;
+  padding: 10px 12px;
+  background: rgba(7, 19, 26, 0.88);
+  border-color: rgba(46, 230, 166, 0.22);
+}
+.composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.kbd-hint { font-size: 11px; color: var(--text-2); font-family: var(--mono); }
+
+.term-box {
+  background: #060910;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 110px;
+  max-height: 200px;
+  overflow: auto;
+  color: #cbd5e1;
+}
+.row { display: flex; gap: 6px; align-items: center; }
+.row input { flex: 1; padding: 5px 8px; }
+.section-card {
+  background: rgba(18, 48, 65, 0.72);
+  border: 1px solid rgba(46, 230, 166, 0.16);
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.section-card:hover {
+  border-color: rgba(46, 230, 166, 0.32);
+  box-shadow: 0 0 0 1px rgba(46, 230, 166, 0.08);
+}
+.section-card h2, .section-card h3 {
+  margin: 0;
+  font-size: 11.5px;
+  font-family: var(--display);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
+details summary { cursor: pointer; font-weight: 650; color: var(--text-1); font-size: 12px; }
+.small-muted { font-size: 11.5px; color: var(--text-2); margin: 0; }
+.palette {
+  position: fixed; z-index: 40; left: 50%; top: 16%; transform: translateX(-50%);
+  width: min(560px, 92vw);
+  background: rgba(11, 28, 38, 0.96);
+  border: 1px solid rgba(46, 230, 166, 0.28);
+  border-radius: 14px; padding: 12px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.45), var(--glow);
+  animation: rise-in 0.2s ease both;
+}
+.palette input { width: 100%; margin-bottom: 8px; }
+body[data-theme="light"] {
+  --bg-0: #eef7f3; --bg-1: #ffffff; --bg-2: #f3faf7; --bg-3: #e4f3ec;
+  --text-0: #0d221c; --text-1: #23483c; --text-2: #5b7a6e; --line: #c9e4d8;
+  --border: #b7d8c8; --border-hi: #7eb89a; --cyan: #0f9f6e; --accent: #0b6b4f;
+  color-scheme: light;
+}
+body[data-theme="light"] {
+  background:
+    radial-gradient(900px 500px at 10% -5%, rgba(46, 230, 166, 0.18), transparent 55%),
+    radial-gradient(700px 420px at 95% 0%, rgba(30, 200, 224, 0.12), transparent 50%),
+    var(--bg-0);
+}
+body[data-theme="light"] .app-shell { color: var(--text-0); }
+#mode-bar .on {
+  background: linear-gradient(120deg, #e8ff6b, #2ee6a6);
+  color: #042018;
+  border-color: transparent;
+  box-shadow: var(--glow);
+}
+.commercial-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  background: linear-gradient(90deg, rgba(255, 176, 32, 0.14), rgba(46, 230, 166, 0.08));
+  border-bottom: 1px solid rgba(255, 176, 32, 0.35);
+  animation: rise-in 0.35s ease both;
+}
+.commercial-strip[hidden] { display: none; }
+.onboarding {
+  margin: 10px 16px 0;
+  animation: rise-in 0.4s ease 0.05s both;
+}
+.onboarding[hidden] { display: none; }
+.onboarding-steps {
+  margin: 6px 0 0;
+  padding-left: 1.2rem;
+  color: var(--text-1);
+  line-height: 1.55;
+}
+.onboarding-steps b { color: var(--accent); font-weight: 700; }
+.field-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-top: 4px;
+}
+.welcome-card {
+  background: linear-gradient(145deg, rgba(18, 48, 65, 0.95), rgba(7, 19, 26, 0.88));
+  border: 1px solid rgba(46, 230, 166, 0.28);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  animation: rise-in 0.35s ease both;
+}
+.welcome-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 16px;
+  color: var(--accent);
+}
+.welcome-card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text-1);
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span id="app-title">KAN.US — US Panel</span>
+    </div>
+    <div class="root-bar">
+      <input id="root-input" type="text" placeholder="Proje klasörü / Workspace root">
+      <button type="button" id="btn-goto" class="sm">Aç</button>
+    </div>
+    <div class="token-box" title="Bağlam / Token Bütçesi">
+      <div class="token-meta">
+        <span id="lbl-tokens">Bağlam</span>
+        <span id="token-label">0 / 1125</span>
+      </div>
+      <div class="token-track"><div id="token-bar-fill" class="token-fill"></div></div>
+    </div>
+    <span id="allowance-badge" class="badge">Lisans bekleniyor</span>
+    <div id="mode-bar" class="pill-row" role="group" aria-label="Studio mode">
+      <button type="button" id="mode-agent" class="sm on" data-mode="agent">Agent</button>
+      <button type="button" id="mode-plan" class="sm" data-mode="plan">Plan</button>
+      <button type="button" id="mode-ask" class="sm" data-mode="ask">Ask</button>
+      <button type="button" id="mode-debug" class="sm" data-mode="debug">Debug</button>
+    </div>
+    <button type="button" id="btn-theme" class="ghost sm">Tema</button>
+    <button type="button" id="btn-palette" class="ghost sm" title="Ctrl+Shift+P">Komut</button>
+    <button type="button" id="btn-lang" class="ghost sm">TR / EN</button>
+    <button type="button" id="btn-cancel" class="danger sm">İptal Et</button>
+  </header>
+  <div id="command-palette" class="palette" hidden>
+    <input id="palette-input" type="text" placeholder="/plan /fix /test · @file @symbol">
+    <div id="palette-list" class="tree-list"></div>
+  </div>
+  <div id="at-suggest" class="palette" hidden>
+    <div id="at-list" class="tree-list"></div>
+  </div>
+  <div id="inline-k" class="section-card" hidden>
+    <strong id="lbl-inline-k">Ctrl+K satır içi düzenleme</strong>
+    <pre id="inline-before" class="file-preview"></pre>
+    <pre id="inline-after" class="file-preview"></pre>
+    <div class="row">
+      <button type="button" id="btn-inline-accept" class="success sm">Kabul</button>
+      <button type="button" id="btn-inline-reject" class="danger sm">Reddet</button>
+    </div>
+  </div>
+  <div id="plan-card" class="section-card" hidden>
+    <strong id="lbl-plan-title">Plan</strong>
+    <pre id="plan-body" class="file-preview"></pre>
+    <button type="button" id="btn-plan-apply" class="primary sm">Planı Uygula</button>
+  </div>
+  <p id="credit-meter" class="small-muted">Token / kredi: 0</p>
+  <p id="shortcut-guide" class="small-muted">Ctrl+Enter gönder · Ctrl+K satır içi · Ctrl+Shift+P komut · @ bağlam</p>
+
+  <div id="gpu-warming-banner" class="warming-banner" hidden>
+    <span id="gpu-warming-text">GPU ısınıyor — Kredi düşülmedi.</span>
+    <span id="gpu-warming-badge" class="badge warn">503 Warming · Kredi düşülmedi</span>
+  </div>
+
+  <div class="notice-bar">
+    <span id="notice-text">Hazır — çalışma alanı bekleniyor.</span>
+    <span id="worker-badge" class="badge">a100</span>
+  </div>
+
+  <div id="commercial-strip" class="commercial-strip" hidden>
+    <span id="commercial-badge" class="badge warn">Ticari</span>
+    <span id="commercial-hint" class="small-muted">Hesap oturumu bekleniyor.</span>
+    <span id="commercial-next" class="small-muted"></span>
+  </div>
+
+  <section id="onboarding-dev" class="onboarding section-card">
+    <strong id="onboarding-title">Hızlı başlangıç</strong>
+    <ol id="onboarding-steps" class="onboarding-steps">
+      <li>Üst çubuktan <b>proje klasörünü</b> seçip Aç’a basın</li>
+      <li>Soldan hesap/lisans ile giriş yapın (gerekirse)</li>
+      <li>Ortadaki kutuya görev yazıp <b>Ctrl+Enter</b> ile gönderin</li>
+    </ol>
+    <p id="onboarding-tips" class="small-muted">İpucu: Ask = salt okuma · Plan = adım planı · Agent = uygulama · Debug = teşhis</p>
+  </section>
+  <section id="onboarding-commercial" class="onboarding section-card" hidden>
+    <strong id="onboarding-commercial-title">Ticari sürüm — giriş gerekli</strong>
+    <ol class="onboarding-steps">
+      <li>HTTPS kapı adresini kaydedin (örn. api.kanus.org)</li>
+      <li>E-posta + parola ile <b>Giriş</b> yapın</li>
+      <li>Proje klasörünü açıp göreve başlayın</li>
+    </ol>
+    <p class="small-muted">Krediler sunucuda düşülür. GPU ısınıyor (503) iken kredi düşülmez.</p>
+  </section>
+
+  <main class="workspace-grid">
+    <!-- LEFT PANE: Workspace & Code Intelligence -->
+    <aside class="pane left-pane">
+      <div class="pane-head">
+        <div class="tabs">
+          <button type="button" id="tab-files" class="tab-btn active">Dosya Gezgini</button>
+          <button type="button" id="tab-map" class="tab-btn">Proje Haritası</button>
+        </div>
+        <button type="button" id="btn-refresh" class="ghost sm">Yenile</button>
+      </div>
+      <div class="pane-body">
+        <div id="panel-files">
+          <input id="file-search" class="search-input" type="text" placeholder="Dosya ara...">
+          <div id="file-tree" class="tree-list"></div>
+          <div class="section-card">
+            <h3 id="preview-title">Dosya Önizleme</h3>
+            <pre id="file-preview" class="file-preview">Bir dosya seçin.</pre>
+          </div>
+        </div>
+
+        <div id="panel-map" hidden>
+          <div class="row">
+            <input id="map-search" class="search-input" type="text" placeholder="Sembol / AST ara (func, class, def)...">
+            <button type="button" id="btn-map-load" class="sm">Tara</button>
+          </div>
+          <p id="map-stats" class="small-muted">AST / Sembol haritası hazır.</p>
+          <div id="map-list" class="map-list"></div>
+        </div>
+
+        <section id="studio" class="section-card">
+          <h2>Stüdyo</h2>
+          <div class="pill-row">
+            <button type="button" id="btn-attach" class="sm">İliştir</button>
+            <button type="button" id="btn-canvas" class="sm">Tuval</button>
+            <button type="button" id="btn-github" class="sm">GitHub</button>
+            <button type="button" id="btn-overview" class="sm">Bakış</button>
+            <button type="button" id="btn-rea" class="sm">Tersten incele</button>
+            <button type="button" id="btn-trial-turkdini" class="sm primary">Deneme: turkdini.com</button>
+          </div>
+          <div id="attached-list" class="pill-row"></div>
+          <pre id="rea-panel" class="file-preview" hidden>REA çıktısı burada.</pre>
+        </section>
+
+        <details id="settings-panel" class="section-card">
+          <summary id="lbl-settings">Hesap, Lisans ve Ağ</summary>
+          <p id="pricing" class="small-muted">{{US_FIYAT}}</p>
+          <label class="field-label" for="gateway-input">Kapı (HTTPS)</label>
+          <form id="gatewayform" class="row"><input id="gateway-input" name="gateway" placeholder="https://api.kanus.org" autocomplete="url"><button type="submit" class="sm">Kaydet</button></form>
+          <label class="field-label" for="acc-email">Hesap</label>
+          <form id="accountform">
+            <input id="acc-email" name="email" placeholder="E-posta" autocomplete="username">
+            <input id="acc-pass" name="password" type="password" placeholder="Parola (en az 12 karakter)" autocomplete="current-password">
+            <div class="pill-row">
+              <button type="submit" class="sm primary" id="btn-account-login">Giriş</button>
+              <button type="button" class="sm" id="btn-account-register">Hesap aç</button>
+              <button type="button" class="sm ghost" id="btn-account-logout">Çıkış</button>
+              <button type="button" class="sm" id="btn-account-balance">Bakiye</button>
+            </div>
+          </form>
+          <p id="account-hint" class="small-muted">Geliştirmede kalıcı admin UserConfigDir/us altındadır. Ticari sürümde yalnız HTTPS hesap oturumu geçerlidir.</p>
+          <label class="field-label" for="license-token">Lisans anahtarı (geliştirme / hook)</label>
+          <input id="accesskey" type="password" placeholder="Erişim anahtarı (isteğe bağlı)" autocomplete="off">
+          <form id="licenseform" class="row"><input id="license-token" name="token" placeholder="us1.*" autocomplete="off"><button type="submit" class="sm">Kaydet</button></form>
+          <section id="accountrequests"></section>
+          <section id="accountworkers"></section>
+        </details>
+      </div>
+    </aside>
+
+    <!-- CENTER PANE: AI Engineering Chat & Visual Diff Reviewer -->
+    <section class="pane center-pane">
+      <div class="pane-head">
+        <strong id="lbl-chat-title">AI Mühendislik Sohbeti</strong>
+        <div class="row">
+          <button type="button" id="btn-undo" class="ghost sm" title="Son değişikliği geri al (Ctrl+Z)">Geri Al (Undo)</button>
+          <button type="button" id="btn-run-app" class="ghost sm">Çalıştır</button>
+        </div>
+      </div>
+
+      <div id="chat-stream" class="chat-stream"></div>
+
+      <section id="diff-card" class="diff-card" hidden>
+        <div class="diff-head">
+          <strong id="lbl-diff-title">Bekleyen Değişiklik Önerisi (Atomik Diff)</strong>
+          <div class="diff-actions">
+            <button type="button" id="btn-proposal-apply" class="success sm">Atomik Uygula</button>
+            <button type="button" id="btn-proposal-reject" class="danger sm">Reddet</button>
+          </div>
+        </div>
+        <div id="diff-files" class="diff-files"></div>
+      </section>
+
+      <div class="composer">
+        <textarea id="prompt-input" placeholder="Ne yapmak istiyorsunuz? Örn: giriş formunu sadeleştir ve test ekle"></textarea>
+        <div class="composer-bar">
+          <span id="kbd-hint" class="kbd-hint">Ctrl+Enter gönder · @ dosya · /plan /ask · Ctrl+K satır içi</span>
+          <button type="button" id="btn-send" class="primary">Gönder</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: Terminal, Tests & Auto-Repair Monitor -->
+    <aside class="pane right-pane">
+      <div class="pane-head">
+        <strong id="lbl-right-title">Terminal, Test ve İzleyici</strong>
+        <span id="term-status" class="badge">Boşta</span>
+      </div>
+      <div class="pane-body">
+        <div class="section-card">
+          <h3 id="lbl-terminal">Terminal</h3>
+          <div class="row">
+            <input id="term-cmd" type="text" placeholder="go test ./...">
+            <button type="button" id="btn-term-start" class="sm primary">Çalıştır</button>
+            <button type="button" id="btn-term-stop" class="sm danger">Durdur</button>
+          </div>
+          <pre id="term-output" class="term-box">Terminal çıktısı burada görünür.</pre>
+        </div>
+
+        <div class="section-card">
+          <div class="row" style="justify-content:space-between">
+            <h3 id="lbl-tests">Derleme &amp; Test</h3>
+            <div class="row">
+              <span id="test-status" class="badge">Hazır</span>
+              <button type="button" id="btn-test-run" class="sm">Test Koş</button>
+            </div>
+          </div>
+          <pre id="test-output" class="term-box">Henüz test koşulmadı.</pre>
+        </div>
+
+        <div class="section-card">
+          <h3 id="lbl-tasks">Görev Geçmişi &amp; Onarım</h3>
+          <div id="task-list" class="task-list"></div>
+        </div>
+
+        <section id="journal" class="section-card">
+          <h2>Günlük</h2>
+          <p class="small-muted">çalışma alanı</p>
+          <div id="journal-list" class="journal-list"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const I18N = {
+    tr: {
+      title: 'KAN.US — US Panel',
+      tokens: 'Bağlam',
+      cancel: 'İptal Et',
+      tabFiles: 'Dosya Gezgini',
+      tabMap: 'Proje Haritası',
+      refresh: 'Yenile',
+      chatTitle: 'AI Mühendislik Sohbeti',
+      undo: 'Geri Al (Undo)',
+      runApp: 'Çalıştır',
+      diffTitle: 'Bekleyen Değişiklik Önerisi (Atomik Diff)',
+      apply: 'Atomik Uygula',
+      reject: 'Reddet',
+      send: 'Gönder',
+      rightTitle: 'Terminal, Test ve İzleyici',
+      terminal: 'Terminal',
+      tests: 'Derleme & Test',
+      tasks: 'Görev Geçmişi & Onarım',
+      settings: 'Hesap, Lisans ve Ağ',
+      copy: 'Kopyala',
+      copied: 'Kopyalandı',
+      noChat: 'Henüz mesaj yok.',
+      welcomeTitle: 'Merhaba — KAN.US hazır',
+      welcomeTips: ['Proje klasörünü açın', 'Ask / Plan / Agent modunu seçin', 'Görevi yazıp Ctrl+Enter ile gönderin'],
+      noFiles: 'Dosya bulunamadı — üstten klasör açın.',
+      noTasks: 'Kayıtlı görev yok.',
+      warmingBadge: '503 Warming · Kredi düşülmedi',
+      commercialOk: 'Oturum hazır',
+      commercialNeed: 'Giriş gerekli'
+    },
+    en: {
+      title: 'KAN.US — US Panel',
+      tokens: 'Context',
+      cancel: 'Cancel',
+      tabFiles: 'File Explorer',
+      tabMap: 'Project Map',
+      refresh: 'Refresh',
+      chatTitle: 'AI Engineering Chat',
+      undo: 'Undo (Rollback)',
+      runApp: 'Run',
+      diffTitle: 'Pending Change Proposal (Atomic Diff)',
+      apply: 'Atomic Apply',
+      reject: 'Reject',
+      send: 'Send',
+      rightTitle: 'Terminal, Tests & Monitor',
+      terminal: 'Terminal',
+      tests: 'Build & Tests',
+      tasks: 'Task History & Repair',
+      settings: 'Account, License & Network',
+      copy: 'Copy',
+      copied: 'Copied',
+      noChat: 'No messages yet.',
+      welcomeTitle: 'Hello — KAN.US is ready',
+      welcomeTips: ['Open a project folder', 'Pick Ask / Plan / Agent', 'Write a task and press Ctrl+Enter'],
+      noFiles: 'No files — open a folder above.',
+      noTasks: 'No recorded tasks.',
+      warmingBadge: '503 Warming · No credits deducted',
+      commercialOk: 'Session ready',
+      commercialNeed: 'Sign-in required'
+    }
+  };
+
+  let lang = 'tr';
+  let theme = 'dark';
+  let studioMode = 'agent';
+  let lastState = null;
+
+  const $ = (sel) => document.querySelector(sel);
+
+  function clearEl(el) {
+    while (el && el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function applyLang() {
+    const t = I18N[lang];
+    $('#app-title').textContent = t.title;
+    $('#lbl-tokens').textContent = t.tokens;
+    $('#btn-cancel').textContent = t.cancel;
+    $('#tab-files').textContent = t.tabFiles;
+    $('#tab-map').textContent = t.tabMap;
+    $('#btn-refresh').textContent = t.refresh;
+    $('#lbl-chat-title').textContent = t.chatTitle;
+    $('#btn-undo').textContent = t.undo;
+    $('#btn-run-app').textContent = t.runApp;
+    $('#lbl-diff-title').textContent = t.diffTitle;
+    $('#btn-proposal-apply').textContent = t.apply;
+    $('#btn-proposal-reject').textContent = t.reject;
+    $('#btn-send').textContent = t.send;
+    $('#lbl-right-title').textContent = t.rightTitle;
+    $('#lbl-terminal').textContent = t.terminal;
+    $('#lbl-tests').textContent = t.tests;
+    $('#lbl-tasks').textContent = t.tasks;
+    $('#lbl-settings').textContent = t.settings;
+    $('#gpu-warming-badge').textContent = t.warmingBadge;
+    if (lastState) renderState(lastState);
+  }
+
+  async function apiState() {
+    const res = await fetch('/api/state', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    lastState = data;
+    renderState(data);
+    return data;
+  }
+
+  async function apiAct(payload) {
+    const res = await fetch('/api/act', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const msg = await res.text();
+      $('#notice-text').textContent = msg || ('Hata: HTTP ' + res.status);
+      return null;
+    }
+    const data = await res.json();
+    lastState = data;
+    renderState(data);
+    return data;
+  }
+
+  async function loadProjectMap() {
+    const q = ($('#map-search').value || '').trim();
+    const url = q ? ('/api/project-map?q=' + encodeURIComponent(q)) : '/api/project-map';
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) {
+        $('#map-stats').textContent = await res.text();
+        return;
+      }
+      const data = await res.json();
+      $('#map-stats').textContent = data.fileCount + ' dosya · ' + data.symbolCount + ' sembol (' + data.elapsedMs + ' ms)' + (data.truncated ? ' [sınırlı]' : '');
+      const list = $('#map-list');
+      clearEl(list);
+      for (const f of (data.files || [])) {
+        const card = document.createElement('div');
+        card.className = 'sym-card';
+        const head = document.createElement('div');
+        head.className = 'sym-file';
+        head.textContent = f.path + ' (' + f.language + ')';
+        head.addEventListener('click', () => apiAct({ op: 'read', path: f.path }));
+        card.appendChild(head);
+        for (const sym of (f.symbols || [])) {
+          const row = document.createElement('div');
+          row.className = 'sym-row';
+          const kind = document.createElement('span');
+          kind.className = 'sym-kind';
+          kind.textContent = sym.kind;
+          const name = document.createElement('span');
+          name.textContent = sym.signature || sym.name;
+          const line = document.createElement('span');
+          line.className = 'sym-line';
+          line.textContent = 'L' + sym.line;
+          row.appendChild(kind);
+          row.appendChild(name);
+          row.appendChild(line);
+          card.appendChild(row);
+        }
+        list.appendChild(card);
+      }
+    } catch (e) {
+      $('#map-stats').textContent = String(e);
+    }
+  }
+
+  function renderFileTree(files) {
+    const q = ($('#file-search').value || '').trim().toLowerCase();
+    const tree = $('#file-tree');
+    clearEl(tree);
+    const filtered = (files || []).filter((p) => !q || p.toLowerCase().includes(q));
+    if (filtered.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'small-muted';
+      empty.textContent = I18N[lang].noFiles;
+      tree.appendChild(empty);
+      return;
+    }
+    for (const rel of filtered.slice(0, 120)) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tree-item';
+      const label = document.createElement('span');
+      label.textContent = rel;
+      btn.appendChild(label);
+      btn.addEventListener('click', () => apiAct({ op: 'read', path: rel }));
+      tree.appendChild(btn);
+    }
+  }
+
+  function appendMessageBody(container, text) {
+    const raw = String(text || '');
+    const fence = String.fromCharCode(96, 96, 96);
+    const parts = raw.split(fence);
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      if (i % 2 === 0) {
+        if (part) {
+          const p = document.createElement('div');
+          p.className = 'msg-body';
+          p.textContent = part;
+          container.appendChild(p);
+        }
+      } else {
+        const nl = part.indexOf('\n');
+        const langTag = nl >= 0 ? part.slice(0, nl).trim() : '';
+        const code = nl >= 0 ? part.slice(nl + 1) : part;
+        const wrap = document.createElement('div');
+        wrap.className = 'code-block';
+        const head = document.createElement('div');
+        head.className = 'code-head';
+        const tag = document.createElement('span');
+        tag.textContent = langTag || 'code';
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'ghost sm';
+        copyBtn.textContent = I18N[lang].copy;
+        copyBtn.addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => {
+              copyBtn.textContent = I18N[lang].copied;
+              setTimeout(() => { copyBtn.textContent = I18N[lang].copy; }, 1200);
+            }).catch(() => {});
+          }
+        });
+        head.appendChild(tag);
+        head.appendChild(copyBtn);
+        const pre = document.createElement('pre');
+        pre.className = 'code-pre';
+        pre.textContent = code;
+        wrap.appendChild(head);
+        wrap.appendChild(pre);
+        container.appendChild(wrap);
+      }
+    }
+  }
+
+  function renderChat(turns) {
+    const stream = $('#chat-stream');
+    clearEl(stream);
+    if (!turns || turns.length === 0) {
+      const card = document.createElement('div');
+      card.className = 'welcome-card';
+      const h = document.createElement('h3');
+      h.textContent = I18N[lang].welcomeTitle;
+      card.appendChild(h);
+      const ul = document.createElement('ul');
+      for (const tip of (I18N[lang].welcomeTips || [])) {
+        const li = document.createElement('li');
+        li.textContent = tip;
+        ul.appendChild(li);
+      }
+      card.appendChild(ul);
+      const hint = document.createElement('p');
+      hint.className = 'small-muted';
+      hint.textContent = I18N[lang].noChat;
+      card.appendChild(hint);
+      stream.appendChild(card);
+      return;
+    }
+    for (const turn of turns) {
+      const card = document.createElement('article');
+      const isUser = turn.role === 'kullanıcı' || turn.role === 'user';
+      card.className = 'msg' + (isUser ? ' user' : '');
+      const head = document.createElement('div');
+      head.className = 'msg-head';
+      const who = document.createElement('span');
+      who.textContent = turn.role || 'assistant';
+      head.appendChild(who);
+      card.appendChild(head);
+      appendMessageBody(card, turn.text || '');
+      stream.appendChild(card);
+    }
+    stream.scrollTop = stream.scrollHeight;
+  }
+
+  function buildLineDiff(oldText, newText) {
+    const oldLines = oldText ? oldText.split('\n') : [];
+    const newLines = newText ? newText.split('\n') : [];
+    const out = [];
+    const maxLen = Math.max(oldLines.length, newLines.length);
+    for (let i = 0; i < maxLen && out.length < 300; i++) {
+      const o = i < oldLines.length ? oldLines[i] : null;
+      const n = i < newLines.length ? newLines[i] : null;
+      if (o === n && o !== null) {
+        out.push({ kind: 'ctx', text: '  ' + o });
+      } else {
+        if (o !== null) out.push({ kind: 'del', text: '- ' + o });
+        if (n !== null) out.push({ kind: 'add', text: '+ ' + n });
+      }
+    }
+    return out;
+  }
+
+  function renderDiff(proposalFiles, proposalText) {
+    const card = $('#diff-card');
+    const box = $('#diff-files');
+    clearEl(box);
+    const hasStructured = Array.isArray(proposalFiles) && proposalFiles.length > 0;
+    if (!hasStructured && !proposalText) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    if (hasStructured) {
+      for (const pf of proposalFiles) {
+        const fbox = document.createElement('div');
+        fbox.className = 'diff-file-box';
+        const title = document.createElement('div');
+        title.className = 'diff-file-title';
+        title.textContent = (pf.existed ? 'M ' : 'A ') + pf.path;
+        fbox.appendChild(title);
+        const linesWrap = document.createElement('div');
+        linesWrap.className = 'diff-lines';
+        for (const d of buildLineDiff(pf.old || '', pf.new || '')) {
+          const row = document.createElement('div');
+          row.className = 'diff-line ' + d.kind;
+          row.textContent = d.text;
+          linesWrap.appendChild(row);
+        }
+        fbox.appendChild(linesWrap);
+        box.appendChild(fbox);
+      }
+    } else {
+      const pre = document.createElement('pre');
+      pre.className = 'code-pre';
+      pre.textContent = proposalText;
+      box.appendChild(pre);
+    }
+  }
+
+  function renderState(s) {
+    if (!s) return;
+    const rootInput = $('#root-input');
+    if (document.activeElement !== rootInput && s.root) {
+      rootInput.value = s.root;
+    }
+    $('#worker-badge').textContent = s.worker || 'a100';
+    $('#notice-text').textContent = s.notice || s.loadLine || 'Hazır';
+    $('#allowance-badge').textContent = s.allowance || s.licenseNote || 'Lisans bekleniyor';
+    if (s.admin) {
+      $('#allowance-badge').className = 'badge ok';
+      if (!(s.allowance || s.licenseNote)) $('#allowance-badge').textContent = 'Admin';
+    }
+
+    const used = Number(s.tokenUsed || 0);
+    const max = Math.max(1, Number(s.tokenMax || 1125));
+    const pct = Math.min(100, Math.round((used / max) * 100));
+    $('#token-label').textContent = used + ' / ' + max;
+    const fill = $('#token-bar-fill');
+    fill.style.width = pct + '%';
+    fill.style.background = pct > 85 ? '#ff5c7a' : (pct > 65 ? '#ffb020' : 'linear-gradient(90deg, #2ee6a6, #e8ff6b)');
+
+    const c = s.commercial || {};
+    const strip = $('#commercial-strip');
+    const onboardDev = $('#onboarding-dev');
+    const onboardCom = $('#onboarding-commercial');
+    if (c.required || c.channel === 'commercial') {
+      strip.hidden = false;
+      const badge = $('#commercial-badge');
+      badge.className = 'badge ' + (c.sessionReady ? 'ok' : 'warn');
+      badge.textContent = c.sessionReady ? I18N[lang].commercialOk : I18N[lang].commercialNeed;
+      $('#commercial-hint').textContent = (lang === 'en' ? (c.hintEN || c.hintTR) : (c.hintTR || '')) || '';
+      $('#commercial-next').textContent = (lang === 'en' ? (c.nextStepEN || c.nextStepTR) : (c.nextStepTR || '')) || '';
+      if (onboardDev) onboardDev.hidden = true;
+      if (onboardCom) onboardCom.hidden = !!c.sessionReady;
+      const settings = $('#settings-panel');
+      if (settings && !c.sessionReady) settings.open = true;
+    } else {
+      strip.hidden = true;
+      if (onboardCom) onboardCom.hidden = true;
+      if (onboardDev) onboardDev.hidden = !!(s.root && (s.turns || []).length > 0);
+    }
+
+    const warmBanner = $('#gpu-warming-banner');
+    if (s.gpuWarming && s.gpuWarming.active) {
+      warmBanner.hidden = false;
+      $('#gpu-warming-text').textContent = s.gpuWarming.message || 'GPU ısınıyor — Kredi düşülmedi.';
+    } else {
+      warmBanner.hidden = true;
+    }
+
+    renderFileTree(s.files || []);
+    $('#preview-title').textContent = s.openPath ? ('Önizleme: ' + s.openPath) : 'Dosya Önizleme';
+    $('#file-preview').textContent = s.openText || 'Bir dosya seçin.';
+    if (s.rea) {
+      const box = $('#rea-panel');
+      if (box) {
+        box.hidden = false;
+        box.textContent = s.rea;
+      }
+    }
+
+    const att = $('#attached-list');
+    clearEl(att);
+    for (const p of (s.attached || [])) {
+      const b = document.createElement('span');
+      b.className = 'badge';
+      b.textContent = p;
+      att.appendChild(b);
+    }
+
+    renderChat(s.turns || []);
+    renderDiff(s.proposalFiles || [], s.proposal || '');
+
+    const term = s.terminal || {};
+    const termBadge = $('#term-status');
+    termBadge.className = 'badge ' + (term.running ? 'warn' : (term.exitCode ? 'err' : 'ok'));
+    termBadge.textContent = term.running ? 'Çalışıyor' : ('RC=' + (term.exitCode || 0));
+    $('#term-output').textContent = term.output || 'Terminal çıktısı burada görünür.';
+
+    const testBadge = $('#test-status');
+    testBadge.className = 'badge ' + (s.testing ? 'warn' : 'ok');
+    testBadge.textContent = s.testing ? 'Koşuyor...' : 'Hazır';
+    if (s.testReport) $('#test-output').textContent = s.testReport;
+
+    const taskList = $('#task-list');
+    clearEl(taskList);
+    const tasks = s.tasks || [];
+    if (tasks.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'small-muted';
+      p.textContent = I18N[lang].noTasks;
+      taskList.appendChild(p);
+    } else {
+      for (const tk of tasks) {
+        const row = document.createElement('div');
+        row.className = 'sym-row';
+        const st = document.createElement('span');
+        st.className = 'sym-kind';
+        st.textContent = tk.status || 'ok';
+        const tx = document.createElement('span');
+        tx.textContent = (tk.kind || '') + (tk.summary ? (' — ' + tk.summary) : '');
+        row.appendChild(st);
+        row.appendChild(tx);
+        taskList.appendChild(row);
+      }
+    }
+
+    const jList = $('#journal-list');
+    clearEl(jList);
+    for (const item of (s.journal || []).slice(-12).reverse()) {
+      const row = document.createElement('div');
+      row.className = 'small-muted';
+      row.textContent = '[' + (item.kind || 'log') + '] ' + (item.text || '');
+      jList.appendChild(row);
+    }
+  }
+
+  function setMode(mode) {
+    studioMode = mode || 'agent';
+    ['agent', 'plan', 'ask', 'debug'].forEach((m) => {
+      const btn = $('#mode-' + m);
+      if (!btn) return;
+      if (m === studioMode) btn.classList.add('on');
+      else btn.classList.remove('on');
+    });
+    apiAct({ op: 'set-mode', text: studioMode }).catch(() => {});
+  }
+  ['agent', 'plan', 'ask', 'debug'].forEach((m) => {
+    const btn = $('#mode-' + m);
+    if (btn) btn.addEventListener('click', () => setMode(m));
+  });
+  $('#btn-theme').addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    document.body.setAttribute('data-theme', theme);
+    $('#btn-theme').textContent = theme === 'dark' ? (lang === 'tr' ? 'Açık Tema' : 'Light') : (lang === 'tr' ? 'Koyu Tema' : 'Dark');
+  });
+  function showPalette(show) {
+    const el = $('#command-palette');
+    if (!el) return;
+    el.hidden = !show;
+    if (show) {
+      $('#palette-input').value = '';
+      clearEl($('#palette-list'));
+      ['/plan', '/fix', '/test', '/review', '/explain', '/refactor', '/commit'].forEach((cmd) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sm';
+        b.textContent = cmd;
+        b.addEventListener('click', () => {
+          $('#prompt-input').value = cmd + ' ';
+          el.hidden = true;
+          $('#prompt-input').focus();
+        });
+        $('#palette-list').appendChild(b);
+      });
+      $('#palette-input').focus();
+    }
+  }
+  $('#btn-palette').addEventListener('click', () => showPalette(true));
+  $('#btn-plan-apply').addEventListener('click', () => {
+    apiAct({ op: 'plan-apply', text: ($('#plan-body').textContent || '') }).catch(() => {});
+    setMode('agent');
+  });
+  $('#btn-inline-accept').addEventListener('click', () => {
+    apiAct({ op: 'inline-accept' }).catch(() => {});
+    $('#inline-k').hidden = true;
+  });
+  $('#btn-inline-reject').addEventListener('click', () => {
+    apiAct({ op: 'inline-reject' }).catch(() => {});
+    $('#inline-k').hidden = true;
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.ctrlKey && ev.shiftKey && (ev.key === 'P' || ev.key === 'p')) {
+      ev.preventDefault();
+      showPalette(true);
+    }
+    if (ev.ctrlKey && (ev.key === 'k' || ev.key === 'K')) {
+      ev.preventDefault();
+      $('#inline-k').hidden = false;
+      $('#lbl-inline-k').textContent = 'Ctrl+K';
+      $('#inline-before').textContent = ($('#file-preview').textContent || '').slice(0, 400);
+      $('#inline-after').textContent = ($('#inline-before').textContent || '') + '\n// ctrl-k';
+    }
+    if (ev.key === 'Escape') {
+      showPalette(false);
+      $('#at-suggest').hidden = true;
+    }
+  });
+  $('#prompt-input').addEventListener('input', () => {
+    const v = $('#prompt-input').value || '';
+    const at = v.lastIndexOf('@');
+    if (at >= 0 && v.slice(at).length < 40) {
+      $('#at-suggest').hidden = false;
+      clearEl($('#at-list'));
+      ['@file', '@folder', '@symbol', '@git', '@terminal', '@errors', '@docs'].forEach((hint) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sm';
+        b.textContent = hint;
+        b.addEventListener('click', () => {
+          $('#prompt-input').value = v.slice(0, at) + hint + ' ';
+          $('#at-suggest').hidden = true;
+          $('#prompt-input').focus();
+        });
+        $('#at-list').appendChild(b);
+      });
+    } else {
+      $('#at-suggest').hidden = true;
+    }
+    const tokens = Math.ceil(v.length / 4);
+    $('#credit-meter').textContent = (lang === 'tr' ? 'Token / kredi: ' : 'Tokens / credits: ') + tokens + ' / ~' + (tokens / 4000).toFixed(3);
+  });
+  document.body.setAttribute('data-theme', theme);
+  $('#btn-lang').addEventListener('click', () => {
+    lang = lang === 'tr' ? 'en' : 'tr';
+    applyLang();
+  });
+  $('#btn-goto').addEventListener('click', () => apiAct({ op: 'goto', text: $('#root-input').value }));
+  $('#btn-cancel').addEventListener('click', () => {
+    apiAct({ op: 'model-stop' });
+    apiAct({ op: 'tests-stop' });
+  });
+  $('#btn-refresh').addEventListener('click', () => apiState().catch(() => {}));
+  $('#tab-files').addEventListener('click', () => {
+    $('#tab-files').classList.add('active');
+    $('#tab-map').classList.remove('active');
+    $('#panel-files').hidden = false;
+    $('#panel-map').hidden = true;
+  });
+  $('#tab-map').addEventListener('click', () => {
+    $('#tab-map').classList.add('active');
+    $('#tab-files').classList.remove('active');
+    $('#panel-map').hidden = false;
+    $('#panel-files').hidden = true;
+    loadProjectMap();
+  });
+  $('#btn-map-load').addEventListener('click', () => loadProjectMap());
+  $('#file-search').addEventListener('input', () => {
+    if (lastState) renderFileTree(lastState.files || []);
+  });
+  $('#btn-attach').addEventListener('click', () => {
+    if (lastState && lastState.openPath) apiAct({ op: 'attach', path: lastState.openPath });
+  });
+  $('#btn-canvas').addEventListener('click', () => apiAct({ op: 'render', path: 'board.svg' }));
+  $('#btn-github').addEventListener('click', () => apiAct({ op: 'github' }));
+  $('#btn-overview').addEventListener('click', () => apiAct({ op: 'auto', text: 'bakış' }));
+  $('#btn-rea').addEventListener('click', () => {
+    const path = (lastState && lastState.openPath) ? lastState.openPath : '';
+    apiAct({ op: 'rea', text: 'tersten incele', path }).then((st) => {
+      if (st && st.rea) {
+        const box = $('#rea-panel');
+        box.hidden = false;
+        box.textContent = st.rea;
+      }
+    }).catch(() => {});
+  });
+  $('#btn-trial-turkdini').addEventListener('click', () => {
+    apiAct({ op: 'trial-build', text: 'turkdini.com' });
+  });
+
+  $('#btn-send').addEventListener('click', () => {
+    const inp = $('#prompt-input');
+    const txt = (inp.value || '').trim();
+    if (!txt) return;
+    inp.value = '';
+    apiAct({ op: 'task', text: txt });
+  });
+  $('#btn-proposal-apply').addEventListener('click', () => apiAct({ op: 'proposal-apply' }));
+  $('#btn-proposal-reject').addEventListener('click', () => apiAct({ op: 'proposal-reject' }));
+  $('#btn-undo').addEventListener('click', () => apiAct({ op: 'undo' }));
+  $('#btn-run-app').addEventListener('click', () => apiAct({ op: 'run' }));
+
+  $('#btn-term-start').addEventListener('click', () => apiAct({ op: 'terminal-start', text: $('#term-cmd').value }));
+  $('#btn-term-stop').addEventListener('click', () => apiAct({ op: 'terminal-stop' }));
+  $('#btn-test-run').addEventListener('click', () => apiAct({ op: 'project-tests' }));
+
+  $('#licenseform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    apiAct({ op: 'license', text: $('#license-token').value });
+  });
+  $('#gatewayform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    apiAct({ op: 'gateway', text: $('#gateway-input').value });
+  });
+  $('#accountform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    apiAct({ op: 'account-login', text: $('#acc-email').value, password: $('#acc-pass').value });
+  });
+  $('#btn-account-register').addEventListener('click', () => {
+    apiAct({ op: 'account-register', text: $('#acc-email').value, password: $('#acc-pass').value });
+  });
+  $('#btn-account-logout').addEventListener('click', () => {
+    apiAct({ op: 'account-logout' });
+  });
+  $('#btn-account-balance').addEventListener('click', () => {
+    apiAct({ op: 'account-balance' });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'Enter') {
+      e.preventDefault();
+      $('#btn-send').click();
+    } else if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+      e.preventDefault();
+      apiAct({ op: 'proposal-apply' });
+    } else if (e.ctrlKey && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (tag !== 'input' && tag !== 'textarea') {
+        e.preventDefault();
+        apiAct({ op: 'undo' });
+      }
+    }
+  });
+
+  apiState().catch(() => {});
+  setInterval(() => {
+    if (lastState && (lastState.testing || (lastState.terminal && lastState.terminal.running))) {
+      apiState().catch(() => {});
+    }
+  }, 1500);
+})();
+</script>
+</body>
+</html>
