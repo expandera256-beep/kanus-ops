@@ -25,7 +25,7 @@ const (
 	initialWireBudget = 3200
 	promptWireBudget  = 4500
 	outputLimitError  = "model yanıt uzunluk sınırına takıldı"
-	programSystem     = "Sen bir yazılım geliştirme motorusun. Yalnızca istenen dosyaları DOSYA yol biçiminde veya geçerli model eylemi olarak üret; eksik/yarım çıktı üretme."
+	programSystem     = "Sen bir yazılım geliştirme motorusun. Her dosyayı satır başında DOSYA relative/path ile ver; markdown fence, ```html veya <!-- FILE --> kullanma. Eksik/yarım çıktı üretme. Site işlerinde index.html + CSS/JS dosyalarını DOSYA bloklarıyla yaz ve BİTTİ de."
 	readPhaseSystem   = "Yalnızca incelemen gereken mevcut dosyaları read_file veya OKU <yol> ile iste. Başka açıklama yazma."
 )
 
@@ -53,9 +53,51 @@ func expandFences(body string) string {
 		if strings.HasPrefix(trim, "```") {
 			continue
 		}
-		out = append(out, line)
+		out = append(out, normalizeFileMarkerLine(line))
 	}
 	return strings.Join(out, "\n")
+}
+
+// normalizeFileMarkerLine maps common model FILE markers onto DOSYA <path>.
+func normalizeFileMarkerLine(line string) string {
+	trim := strings.TrimSpace(line)
+	if trim == "" {
+		return line
+	}
+	upper := strings.ToUpper(trim)
+	if strings.HasPrefix(upper, "DOSYA ") || strings.HasPrefix(upper, "DOSYA:") {
+		return line
+	}
+	if path := extractFileMarkerPath(trim); path != "" {
+		return "DOSYA " + path
+	}
+	return line
+}
+
+func extractFileMarkerPath(trim string) string {
+	upper := strings.ToUpper(trim)
+	if strings.HasPrefix(trim, "<!--") && strings.HasSuffix(trim, "-->") {
+		inner := strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(trim, "<!--"), "-->"))
+		return extractFileMarkerPath(inner)
+	}
+	for _, prefix := range []string{"FILE ", "FILE:", "# FILE ", "# FILE:"} {
+		if strings.HasPrefix(upper, strings.ToUpper(prefix)) {
+			rest := strings.TrimSpace(trim[len(prefix):])
+			if rest != "" && !strings.ContainsAny(rest, "<>") && !strings.Contains(rest, " ") {
+				return rest
+			}
+			// allow paths with folders: index.html, css/site.css
+			if rest != "" && !strings.ContainsAny(rest, "<>") && len(strings.Fields(rest)) == 1 {
+				return rest
+			}
+		}
+	}
+	return ""
+}
+
+func replyHasFileBlocks(body string) bool {
+	expanded := expandFences(body)
+	return strings.Contains(expanded, "DOSYA ") || strings.Contains(expanded, "DOSYA:")
 }
 
 func readCompletion(raw string) (string, string, string) {
@@ -182,9 +224,14 @@ func postCompletionContext(ctx context.Context, base string, worker workerID, ke
 	if maxTokens <= 0 {
 		maxTokens = 2048
 	}
+	useStream := true
+	// Direct SSH tunnel to ds-a100 drops mid-SSE often; non-stream is more reliable.
+	if strings.TrimSpace(os.Getenv("US_DEV_DIRECT_MODEL")) == "1" {
+		useStream = false
+	}
 	payload := map[string]any{
 		"model":      selectedModel(worker),
-		"stream":     true,
+		"stream":     useStream,
 		"max_tokens": maxTokens,
 		"messages": []map[string]string{
 			{"role": "system", "content": system},
@@ -341,6 +388,9 @@ func (s *session) watchProgram(worker workerID, key, wire string, round int) mod
 	if round == -1 {
 		sys = readPhaseSystem
 		maxTok = 512
+	} else if wantsSite(wire) || wantsSocialCasino(wire) || strings.Contains(foldText(wire), "cikti kurali") {
+		// Multi-file HTML/CSS/JS sites need more headroom than a single patch.
+		maxTok = 8192
 	}
 	return postDoorContext(ctx, worker, key, wire, sys, maxTok, "", round, s.noteLive, defaultContextLimits())
 }
@@ -648,6 +698,9 @@ func (s *session) askModel(task string, in intent) {
 	hashes := map[string]string{}
 	var readList []string
 	wire := boundedChatWire(task, s.root, taskNeedsPaths(task), limits.initialBytes)
+	if wantsSite(task) || wantsSocialCasino(task) {
+		wire += "\nÇIKTI KURALI: Her dosya için satır başında DOSYA relative/path yaz (ör. DOSYA index.html). Markdown fence veya <!-- FILE --> kullanma. Sosyal kasino ise yalnızca sanal jeton; gerçek para/ödeme yok. Sayfada 'US deneme sitesi ayakta' metni olsun. Bitince BİTTİ yaz."
+	}
 	s.noteLog("istem", task+" — İş modele gitti.")
 	var last modelResult
 	explicitTargets := extractExplicitTargets(s.root, task)
@@ -683,7 +736,7 @@ func (s *session) askModel(task string, in intent) {
 				}
 			}
 		}
-		hasDosya := strings.Contains(expandFences(res.body), "DOSYA ") || strings.Contains(expandFences(res.body), "DOSYA:")
+		hasDosya := replyHasFileBlocks(res.body)
 		if len(reads) > 0 && !hasDosya {
 			for _, rel := range reads {
 				if len(wire) > limits.promptBytes/2 && strings.Contains(wire, "\n\nÇALIŞMA ALANI DOSYALARI") {
@@ -782,6 +835,15 @@ func (s *session) askModel(task string, in intent) {
 				}
 			}
 			s.noteJobSummary(task, readList, writtenNotes, "tamam")
+			if wantsSite(task) || wantsSocialCasino(task) {
+				if url, err := s.serveSite(s.root); err == nil {
+					if err2 := pageUp(url); err2 == nil {
+						note = note + " · Site ayakta: " + url
+					} else {
+						note = note + " · Yayın: " + url + " (doğrulama: " + err2.Error() + ")"
+					}
+				}
+			}
 			s.finishReply(task, "Uygulandı", note)
 			return
 		}
@@ -789,6 +851,10 @@ func (s *session) askModel(task string, in intent) {
 		if isRepair && len(readList) == 0 && !askedReadOnce {
 			askedReadOnce = true
 			wire += "\nÖnce değiştireceğin dosyaları OKU <yol> ile oku."
+			continue
+		}
+		if (wantsSite(task) || wantsSocialCasino(task)) && !hasDosya && round < 5 {
+			wire += "\nÖnceki yanıt dosya yazmadı. Şimdi yalnızca DOSYA yol satırlarıyla index.html, styles.css ve app.js ver; markdown kullanma; BİTTİ ile bitir."
 			continue
 		}
 		if isRepair {
