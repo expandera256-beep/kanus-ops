@@ -240,8 +240,27 @@ class LifecycleController:
             elif vm['status']=='RUNNING' and self.provider.model_ready(p):
                 if cancel.is_set():raise LifecycleError('request cancelled')
                 if self.clock()>=min(lease['deadline'],started+p.boot_seconds):raise LifecycleError('worker startup deadline exceeded')
-                self.store.event(p.key,'model_ready','verified model metadata',self.clock());return
+                self.store.event(p.key,'model_ready','verified model metadata',self.clock())
+                return self._start_request_window(p,reservation)
             self.sleep(1)
+
+    def _start_request_window(self,p,reservation):
+        # Demir 2026-11-08 00:30: the request window starts when the model is
+        # READY, not when the lease was taken, so a cold start does not eat it.
+        now=self.clock()
+        def rebase(s):
+            self._account(s,now)
+            lease=s['leases'].get(reservation)
+            if lease is None:raise LifecycleError('request lease expired')
+            if lease.get('ready_at'):return copy.deepcopy(lease)
+            deadline=now+p.request_seconds
+            if s.get('run_since'):deadline=min(deadline,s['run_since']+p.max_uptime_seconds-30)
+            deadline=min(deadline,now+max(0,p.daily_runtime_seconds-s.get('day_seconds',0)))
+            lease['deadline']=max(lease['deadline'],deadline)
+            lease['ready_at']=now;lease['expires']=min(lease['deadline'],now+p.lease_seconds)
+            s['last_activity']=now
+            return copy.deepcopy(lease)
+        return self.store.change(p.key,rebase)
 
     def reconcile(self,external=False):
         results=[]

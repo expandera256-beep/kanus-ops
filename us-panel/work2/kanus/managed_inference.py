@@ -19,7 +19,7 @@ class ManagedResponse:
         self.headers={'Content-Type':'text/event-stream' if stream else 'application/json'}
         self.stream=stream;self.body=body;self.upstream=upstream
         self.queue=queue.Queue(maxsize=8);self.stop=threading.Event();self.response=None
-        self.closed=False;self.lock=threading.Lock();self.release_lock=threading.Lock();self.released=False;self.buffer=b'';self.ended=False
+        self.ready_monotonic=None;self.closed=False;self.lock=threading.Lock();self.release_lock=threading.Lock();self.released=False;self.buffer=b'';self.ended=False
         self.worker=threading.Thread(target=self._run,daemon=True);self.worker.start()
 
     def _put(self,item):
@@ -29,7 +29,9 @@ class ManagedResponse:
 
     def _run(self):
         try:
-            self.controller.ensure_ready(self.policy,self.reservation,self.stop)
+            ready_lease=self.controller.ensure_ready(self.policy,self.reservation,self.stop)
+            if isinstance(ready_lease,dict) and ready_lease.get('deadline'):
+                self.lease=ready_lease;self.ready_monotonic=time.monotonic()
             if self.stop.is_set():return
             response=self.upstream(self.body)
             with self.lock:

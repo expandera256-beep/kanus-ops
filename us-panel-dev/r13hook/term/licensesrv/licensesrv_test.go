@@ -32,7 +32,7 @@ func setup(t *testing.T) (*Handler, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	now := time.Date(2026, 11, 6, 0, 0, 0, 0, time.UTC)
+	now := time.Now().UTC().Truncate(time.Second)
 	st.commitGrace = 0 // legacy TTL expire for existing suite; api-0012 tests set grace explicitly
 	return &Handler{Store: st, Cfg: Config{WebhookSecret: "whsec", LicenseSecret: "lic", Plans: map[int64]Plan{42: {Kind: "sub", Days: 30, Prompts: 500, Credits: 500}}, Now: func() time.Time { return now }}}, path
 }
@@ -103,7 +103,7 @@ func (f *fakeSender) Send(m Mail) error {
 func TestOutboxRetryAndSend(t *testing.T) {
 	h, _ := setup(t)
 	post(h, payload, sign("whsec", payload), "w1")
-	now := time.Date(2026, 11, 6, 0, 0, 0, 0, time.UTC)
+	now := h.now()
 	f := &fakeSender{fail: true}
 	if s, fl := h.Store.FlushOutbox(f, now); s != 0 || fl != 1 {
 		t.Fatal(s, fl)
